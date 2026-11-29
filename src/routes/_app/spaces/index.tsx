@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDeviceStatus } from "@/lib/live-devices";
+import { useOnlineCount } from "@/lib/devices";
 import { timeAgo, useSpaces } from "@/lib/spaces";
 import type { Space } from "@/lib/spaces";
 
@@ -72,8 +72,7 @@ function SpacesPage() {
 }
 
 function SpaceCard({ space }: { space: Space }) {
-  const status = useDeviceStatus(space);
-  const online = space.devices.filter((d) => status(d) === "online").length;
+  const online = useOnlineCount(space.deviceIds);
 
   return (
     <Link to="/spaces/$spaceId" params={{ spaceId: space.id }}>
@@ -86,7 +85,7 @@ function SpaceCard({ space }: { space: Space }) {
         </CardHeader>
         <CardFooter className="mt-auto gap-3 text-xs text-muted-foreground">
           <span>
-            {online}/{space.devices.length} devices online
+            {online}/{space.deviceIds.length} devices online
           </span>
           <span className="ml-auto">Updated {timeAgo(space.updatedAt)}</span>
         </CardFooter>

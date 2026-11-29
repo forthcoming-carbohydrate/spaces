@@ -2,7 +2,8 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { loginSchema } from "../src/lib/auth-schema";
 import { assistantFromLockFile } from "./agent";
-import { devices } from "./devices";
+import { deviceRoutes } from "./devices";
+import { gatewayRoutes } from "./gateway";
 import { demoSeed } from "./seed";
 import { policyReviewer } from "./policy";
 import { setupAgentFromLockFile } from "./setup-agent";
@@ -24,6 +25,7 @@ export const app = new Hono()
   .route("/auth", auth)
   .route("/", spaceRoutes(store, assistantFromLockFile()))
   .route("/", setupRoutes(store, setupAgentFromLockFile(), policyReviewer()))
-  .route("/", devices);
+  .route("/", deviceRoutes(store))
+  .route("/", gatewayRoutes);
 
 export type AppType = typeof app;

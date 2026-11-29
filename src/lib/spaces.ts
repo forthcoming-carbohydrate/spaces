@@ -11,7 +11,6 @@ import { api } from "@/lib/api";
 import type { SetupAnswer, SetupCreateInput } from "@/lib/setup-schema";
 import type {
   FindingQuery,
-  NewDeviceInput,
   NewSpaceInput,
   SpaceUpdate,
 } from "@/lib/space-schema";
@@ -19,14 +18,12 @@ import type {
 export type {
   Conversation,
   ConversationSummary,
-  Device,
   Finding,
   Message,
-  NewDeviceInput,
   NewSpaceInput,
   Space,
 } from "@/lib/space-schema";
-export { newDeviceSchema, newSpaceSchema } from "@/lib/space-schema";
+export { newSpaceSchema } from "@/lib/space-schema";
 
 export class ApiError extends Error {
   constructor(
@@ -53,7 +50,7 @@ function toApiError(error: unknown) {
 
 // parseResponse narrows the body to the success statuses; errors come back as
 // ApiError carrying the server's `{ error }` message.
-async function data<T extends ClientResponse<unknown>>(request: Promise<T>) {
+export async function data<T extends ClientResponse<unknown>>(request: Promise<T>) {
   try {
     return await parseResponse(request);
   } catch (error) {
@@ -64,7 +61,9 @@ async function data<T extends ClientResponse<unknown>>(request: Promise<T>) {
 export const isNotFound = (error: unknown) =>
   error instanceof ApiError && error.status === 404;
 
-const keys = {
+export const keys = {
+  devices: ["devices"] as const,
+  device: (id: string) => ["devices", id] as const,
   spaces: ["spaces"] as const,
   space: (id: string) => ["spaces", id] as const,
   findings: (spaceId: string, query: FindingQuery = {}) =>
@@ -137,7 +136,7 @@ export function useConversation(conversationId: string) {
 
 // Every mutation refetches the space lists; the data set is small enough that
 // precise cache updates aren't worth the bookkeeping.
-function useInvalidate() {
+export function useInvalidate() {
   const client = useQueryClient();
   return (...queryKeys: Array<ReadonlyArray<unknown>>) =>
     Promise.all(
@@ -205,33 +204,6 @@ export function useDeleteSpace() {
         client.invalidateQueries({ queryKey: keys.conversations }),
       ]);
     },
-  });
-}
-
-export function useAddDevice(spaceId: string) {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: (input: NewDeviceInput) =>
-      data(
-        api.spaces[":spaceId"].devices.$post({
-          param: { spaceId },
-          json: input,
-        }),
-      ),
-    onSuccess: () => invalidate(keys.spaces),
-  });
-}
-
-export function useRemoveDevice(spaceId: string) {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: (deviceId: string) =>
-      data(
-        api.spaces[":spaceId"].devices[":deviceId"].$delete({
-          param: { spaceId, deviceId },
-        }),
-      ),
-    onSuccess: () => invalidate(keys.spaces),
   });
 }
 

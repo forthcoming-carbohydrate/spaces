@@ -35,23 +35,26 @@ Each space is a three.js scene plus a Rapier physics world, stepped together at
 
 ## Protocol
 
-`src/lib/device-protocol.ts` is the contract. Each space's gateway
+`src/lib/device-protocol.ts` is the contract. Each scene's gateway
 (`engine/gateway.ts`) opens a WebSocket to `/api/gateway`, announces its devices
-(including self-describing actions), streams state and binary camera frames, and
-runs the actions Klaus sends down. The cloud side lives in `server/devices.ts`:
+(with serial number, firmware and self-describing actions), streams state and
+camera frames, and runs the actions Klaus sends down. The cloud side lives in
+`server/gateway.ts`, which keeps the latest frame per camera.
+
+Klaus matches gateway devices to stored devices by id, and exposes each one as
+an MCP server for its type in the device library (`server/hardware.ts`):
 
 ```
-GET  /api/spaces/:spaceId/devices
-POST /api/spaces/:spaceId/devices/:deviceId/actions/:action   {args}
-GET  /api/spaces/:spaceId/devices/:deviceId/snapshot.jpg
-WS   /api/spaces/:spaceId/live
+GET  /api/devices/:deviceId/status            online, device info, tools
+POST /api/devices/:deviceId/tools/:tool       {args}
+ALL  /api/devices/:deviceId/mcp               MCP (streamable HTTP)
 ```
 
 ```sh
-curl -X POST localhost:3000/api/spaces/home/devices/vacuum/actions/clean \
-  -H 'content-type: application/json' -d '{"room":"Kitchen"}'
-curl -X POST localhost:3000/api/spaces/workshop/devices/arm/actions/pick \
-  -H 'content-type: application/json' -d '{"object":"walnut"}'
+curl -X POST localhost:3000/api/devices/vacuum/tools/clean \
+  -H 'content-type: application/json' -d '{"args":{"room":"Kitchen"}}'
+curl -X POST localhost:3000/api/devices/arm/tools/pick \
+  -H 'content-type: application/json' -d '{"args":{"object":"walnut"}}'
 ```
 
 ## Assets

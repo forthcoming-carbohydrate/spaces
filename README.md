@@ -42,7 +42,9 @@ src/lib/api.ts         Typed Hono RPC client
 src/lib/auth-schema.ts Zod schemas shared with the server
 src/components/ui/     shadcn/ui components
 src/lib/device-protocol.ts  Contract between hardware gateways and Klaus
-server/devices.ts      Device hub: gateway socket, device API, live feeds
+server/gateway.ts      Device hub: gateway socket to hardware
+server/devices.ts      Device API and per-device MCP endpoints
+server/hardware.ts     Device library: hardware types and their MCP tools
 server/setup.ts        New-space wizard API, driven by the agent's new-space skill
 skills/new-space/      The skill the agent follows in the wizard
 policy/                Klaus Space Guidelines, checked before a space is created

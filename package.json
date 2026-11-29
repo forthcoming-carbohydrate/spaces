@@ -19,6 +19,7 @@
     "@fontsource-variable/source-serif-4": "^5.3.1",
     "@hono/bun": "^1.0.1",
     "@hono/zod-validator": "^0.9.1",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-router": "^1.170.46",
     "class-variance-authority": "^0.7.1",

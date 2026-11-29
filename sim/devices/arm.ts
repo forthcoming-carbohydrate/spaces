@@ -7,6 +7,7 @@ import type {
 } from "@/lib/device-protocol";
 import type { SimDevice, SimSpace } from "../engine/space";
 import { lensCamera } from "./camera";
+import { serialNumber } from "./serial";
 
 const SHOULDER = 0.16;
 const L1 = 0.4;
@@ -69,7 +70,9 @@ export class Arm implements SimDevice {
       name: "Bench arm",
       kind: "arm" as const,
       area: "Bench",
-      model: "5-axis arm with parallel gripper and wrist camera",
+      model: "Kestrel RA-5",
+      serialNumber: serialNumber("RA5", "arm"),
+      firmwareVersion: "5.4.2",
       video: true,
       actions: [
         {
