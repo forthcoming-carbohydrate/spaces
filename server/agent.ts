@@ -1,4 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
 import type { Message, Space } from "../src/lib/space-schema";
 
 export type AgentTurn = {
@@ -105,9 +107,23 @@ export class ManagedAgentAssistant implements Assistant {
   }
 }
 
-export function assistantFromEnv(): Assistant | undefined {
-  const agentId = process.env.SPACES_AGENT_ID;
-  const environmentId = process.env.SPACES_ENVIRONMENT_ID;
+// `ant apply` records the ids of the resources in agents/ and environments/
+// here, keyed by file path.
+const lockFileSchema = z.object({
+  resources: z.record(z.string(), z.object({ id: z.string() })),
+});
+
+export function assistantFromLockFile(
+  path = "claude-lock.json",
+): Assistant | undefined {
+  if (!existsSync(path)) {
+    return undefined;
+  }
+  const { resources } = lockFileSchema.parse(
+    JSON.parse(readFileSync(path, "utf8")),
+  );
+  const agentId = resources["./agents/klaus-assistant.md"]?.id;
+  const environmentId = resources["./environments/klaus-assistant.yaml"]?.id;
   if (!agentId || !environmentId) {
     return undefined;
   }

@@ -579,7 +579,7 @@ describe("conversations", () => {
       body: JSON.stringify({ text: "Hi" }),
     });
     expect(res.status).toBe(502);
-    expect(await res.text()).toContain("bun run setup:agent");
+    expect(await res.text()).toContain("ant apply");
   });
 
   test("long prompts get a truncated title", async () => {

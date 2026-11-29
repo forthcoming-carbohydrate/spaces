@@ -41,7 +41,7 @@ export function spaceRoutes(
     if (!assistant) {
       return {
         ok: false,
-        error: "The agent isn't set up. Run `bun run setup:agent`.",
+        error: "The agent isn't set up. Run `ant apply agents environments`.",
       };
     }
     try {

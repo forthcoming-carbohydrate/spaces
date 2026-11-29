@@ -9,8 +9,7 @@
     "build": "bunx --bun vite build",
     "start": "NODE_ENV=production bun server/index.ts",
     "lint": "bun --bun oxlint .",
-    "test": "bun test",
-    "setup:agent": "bun run scripts/setup-agent.ts"
+    "test": "bun test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

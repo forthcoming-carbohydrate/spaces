@@ -1,0 +1,6 @@
+# The agent has no tools, so its container needs no network access.
+name: klaus-assistant
+config:
+  type: cloud
+  networking:
+    type: limited
