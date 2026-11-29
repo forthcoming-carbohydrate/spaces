@@ -1,8 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { ChatView } from "@/components/chat-view";
 import { Composer } from "@/components/composer";
 import { KlausMark } from "@/components/klaus-mark";
-import { useSpaces, useStartConversation } from "@/lib/spaces";
+import { useSpaces } from "@/lib/spaces";
+import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/")({
   component: HomePage,
@@ -21,26 +23,21 @@ function greeting() {
 
 function HomePage() {
   const { data: spaces } = useSpaces();
-  const navigate = useNavigate();
-  const startConversation = useStartConversation();
   const [picked, setPicked] = useState<string>();
   const spaceId = picked ?? spaces?.[0]?.id;
+  const chat = useStartChat(spaceId);
 
-  function submit(text: string) {
-    if (!spaceId) {
-      void navigate({ to: "/spaces/new" });
-      return;
-    }
-    startConversation.mutate(
-      { spaceId, text },
-      {
-        onSuccess: (chat) => {
-          void navigate({
-            to: "/spaces/$spaceId/chat/$chatId",
-            params: { spaceId, chatId: chat.id },
-          });
-        },
-      },
+  if (spaceId && chat.pendingText !== undefined) {
+    return (
+      <ChatView
+        spaceId={spaceId}
+        spaceName={spaces?.find((s) => s.id === spaceId)?.name}
+        title={chat.pendingText}
+        messages={[]}
+        pendingText={chat.pendingText}
+        onDraftChange={chat.setDraft}
+        onSubmit={chat.submit}
+      />
     );
   }
 
@@ -53,17 +50,13 @@ function HomePage() {
         </h1>
         <Composer
           autoFocus
+          initialText={chat.failedText}
           placeholder="What's happening in your space?"
-          onSubmit={submit}
+          onSubmit={chat.submit}
           space={{ value: spaceId, onChange: setPicked }}
         />
-        {startConversation.isPending && (
-          <p className="mt-3 text-sm text-muted-foreground">Asking Klaus…</p>
-        )}
-        {startConversation.error && (
-          <p className="mt-3 text-sm text-destructive">
-            {startConversation.error.message}
-          </p>
+        {chat.error && (
+          <p className="mt-3 text-sm text-destructive">{chat.error}</p>
         )}
       </div>
     </div>

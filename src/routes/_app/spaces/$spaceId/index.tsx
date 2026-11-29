@@ -11,6 +11,7 @@ import {
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
+import { ChatView } from "@/components/chat-view";
 import { Composer } from "@/components/composer";
 import { NotFound } from "@/components/not-found";
 import { Button } from "@/components/ui/button";
@@ -52,10 +53,10 @@ import {
   useSetFindingSeen,
   useSpace,
   useSpaceConversations,
-  useStartConversation,
   useUpdateSpace,
 } from "@/lib/spaces";
 import type { Finding, NewDeviceInput, Space } from "@/lib/spaces";
+import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
   component: SpacePage,
@@ -87,20 +88,19 @@ function SpacePage() {
 }
 
 function SpaceView({ space }: { space: Space }) {
-  const navigate = useNavigate();
-  const startConversation = useStartConversation();
+  const chat = useStartChat(space.id);
 
-  function ask(text: string) {
-    startConversation.mutate(
-      { spaceId: space.id, text },
-      {
-        onSuccess: (chat) => {
-          void navigate({
-            to: "/spaces/$spaceId/chat/$chatId",
-            params: { spaceId: space.id, chatId: chat.id },
-          });
-        },
-      },
+  if (chat.pendingText !== undefined) {
+    return (
+      <ChatView
+        spaceId={space.id}
+        spaceName={space.name}
+        title={chat.pendingText}
+        messages={[]}
+        pendingText={chat.pendingText}
+        onDraftChange={chat.setDraft}
+        onSubmit={chat.submit}
+      />
     );
   }
 
@@ -122,14 +122,13 @@ function SpaceView({ space }: { space: Space }) {
         </div>
 
         <div className="mt-8">
-          <Composer placeholder={`Ask about ${space.name}…`} onSubmit={ask} />
-          {startConversation.isPending && (
-            <p className="mt-3 text-sm text-muted-foreground">Asking Klaus…</p>
-          )}
-          {startConversation.error && (
-            <p className="mt-3 text-sm text-destructive">
-              {startConversation.error.message}
-            </p>
+          <Composer
+            placeholder={`Ask about ${space.name}…`}
+            initialText={chat.failedText}
+            onSubmit={chat.submit}
+          />
+          {chat.error && (
+            <p className="mt-3 text-sm text-destructive">{chat.error}</p>
           )}
         </div>
 

@@ -17,6 +17,10 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;
   }
+  interface HistoryState {
+    justAnswered?: boolean;
+    draft?: string;
+  }
 }
 
 const root = document.getElementById("root");

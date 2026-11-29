@@ -22,27 +22,33 @@ import { Link } from "@tanstack/react-router";
 
 type ComposerProps = {
   placeholder?: string;
-  onSubmit: (text: string) => void;
+  initialText?: string;
+  onDraftChange?: (text: string) => void;
+  onSubmit: (text: string) => Promise<void>;
+  busy?: boolean;
   autoFocus?: boolean;
   space?: { value: string | undefined; onChange: (spaceId: string) => void };
 };
 
 export function Composer({
   placeholder,
+  initialText,
+  onDraftChange,
   onSubmit,
   autoFocus,
+  busy,
   space,
 }: ComposerProps) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText ?? "");
   const trimmed = text.trim();
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
-    if (!trimmed) {
+    if (!trimmed || busy) {
       return;
     }
-    onSubmit(trimmed);
     setText("");
+    onSubmit(trimmed).catch(() => setText((current) => current || trimmed));
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -61,7 +67,10 @@ export function Composer({
         <Textarea
           variant="ghost"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            onDraftChange?.(e.target.value);
+          }}
           onKeyDown={onKeyDown}
           placeholder={placeholder ?? "How can I help you today?"}
           autoFocus={autoFocus}
@@ -78,7 +87,13 @@ export function Composer({
           </Button>
           <div className="ml-auto flex items-center gap-1">
             {trimmed ? (
-              <Button type="submit" size="icon" aria-label="Send">
+              <Button
+                type="submit"
+                size="icon"
+                aria-label="Send"
+                disabled={busy}
+                className="animate-in duration-150 zoom-in-75 fade-in"
+              >
                 <ArrowUp />
               </Button>
             ) : (
@@ -106,12 +121,7 @@ export function Composer({
       </form>
       <div className="mt-2 flex items-center px-2 text-sm">
         {space && <SpacePicker {...space} />}
-        <div className="ml-auto flex items-center gap-3">
-          <span>
-            Opus 5.5 <span className="text-muted-foreground">Medium</span>
-          </span>
-          <span>Manual</span>
-        </div>
+        <span className="ml-auto">Haiku 5.5</span>
       </div>
     </div>
   );
