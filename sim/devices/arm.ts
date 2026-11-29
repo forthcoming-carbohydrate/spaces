@@ -1,6 +1,10 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
-import type { ActionResult, DeviceState } from "@/lib/device-protocol";
+import type {
+  ActionResult,
+  DeviceDescriptor,
+  DeviceState,
+} from "@/lib/device-protocol";
 import type { SimDevice, SimSpace } from "../engine/space";
 import { lensCamera } from "./camera";
 
@@ -30,7 +34,7 @@ type Joints = { yaw: number; shoulder: number; elbow: number; wrist: number };
 
 export class Arm implements SimDevice {
   readonly camera = lensCamera(72);
-  readonly descriptor;
+  readonly descriptor: DeviceDescriptor;
   private base: THREE.Vector3;
   private yaw = new THREE.Group();
   private shoulder = new THREE.Group();

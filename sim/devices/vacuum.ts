@@ -1,6 +1,10 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
-import type { ActionResult, DeviceState } from "@/lib/device-protocol";
+import type {
+  ActionResult,
+  DeviceDescriptor,
+  DeviceState,
+} from "@/lib/device-protocol";
 import { NavGrid } from "../engine/nav";
 import type { SimDevice, SimSpace } from "../engine/space";
 import { lensCamera } from "./camera";
@@ -95,7 +99,7 @@ type Mode = "docked" | "idle" | "cleaning" | "moving" | "returning" | "docking";
 
 export class Vacuum implements SimDevice {
   readonly camera = lensCamera(100);
-  readonly descriptor;
+  readonly descriptor: DeviceDescriptor;
   private body: RAPIER.RigidBody;
   private turret: THREE.Object3D;
   private led: THREE.MeshBasicMaterial;
