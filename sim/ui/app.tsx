@@ -3,6 +3,7 @@ import {
   Disc3,
   ExternalLink,
   Grab,
+  Power,
   RotateCcw,
   Sparkles,
   Thermometer,
@@ -173,6 +174,7 @@ const kindIcon = {
   vacuum: Disc3,
   arm: Grab,
   sensor: Thermometer,
+  switch: Power,
 } as const satisfies Record<DeviceKind, LucideIcon>;
 
 function DeviceRow({

@@ -2,6 +2,8 @@ import { encodeFrame, gatewayCommandSchema } from "@/lib/device-protocol";
 import type { GatewayCommand, GatewayMessage } from "@/lib/device-protocol";
 import type { SimSpace } from "./space";
 
+export type GatewaySource = Pick<SimSpace, "id" | "devices">;
+
 const STATE_INTERVAL_MS = 250;
 
 export class Gateway {
@@ -11,7 +13,7 @@ export class Gateway {
   private retry = 500;
 
   constructor(
-    private space: SimSpace,
+    private space: GatewaySource,
     private onChange: () => void,
   ) {
     this.connect();

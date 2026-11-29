@@ -4,6 +4,9 @@ import { loginSchema } from "../src/lib/auth-schema";
 import { assistantFromLockFile } from "./agent";
 import { devices } from "./devices";
 import { demoSeed } from "./seed";
+import { policyReviewer } from "./policy";
+import { setupAgentFromLockFile } from "./setup-agent";
+import { setupRoutes } from "./setup";
 import { spaceRoutes } from "./spaces";
 import { MemoryStore } from "./store";
 
@@ -13,11 +16,14 @@ const auth = new Hono().post("/login", zValidator("json", loginSchema), (c) => {
   return c.json({ user: { email } });
 });
 
+const store = new MemoryStore(demoSeed());
+
 export const app = new Hono()
   .basePath("/api")
   .get("/health", (c) => c.json({ ok: true }))
   .route("/auth", auth)
-  .route("/", spaceRoutes(new MemoryStore(demoSeed()), assistantFromLockFile()))
+  .route("/", spaceRoutes(store, assistantFromLockFile()))
+  .route("/", setupRoutes(store, setupAgentFromLockFile(), policyReviewer()))
   .route("/", devices);
 
 export type AppType = typeof app;

@@ -17,7 +17,7 @@ export interface Assistant {
 export class AgentError extends Error {}
 
 // Sessions are capped so a runaway conversation can't spend more than this.
-const SESSION_BUDGET_CENTS = "100";
+export const SESSION_BUDGET_CENTS = "100";
 
 function spaceContext(space: Space, history: Array<Message>) {
   const devices = space.devices.length
@@ -113,9 +113,7 @@ const lockFileSchema = z.object({
   resources: z.record(z.string(), z.object({ id: z.string() })),
 });
 
-export function assistantFromLockFile(
-  path = "claude-lock.json",
-): Assistant | undefined {
+export function lockedIds(path: string) {
   if (!existsSync(path)) {
     return undefined;
   }
@@ -127,5 +125,15 @@ export function assistantFromLockFile(
   if (!agentId || !environmentId) {
     return undefined;
   }
-  return new ManagedAgentAssistant(new Anthropic(), agentId, environmentId);
+  return { agentId, environmentId, resources };
+}
+
+export function assistantFromLockFile(
+  path = "claude-lock.json",
+): Assistant | undefined {
+  const ids = lockedIds(path);
+  return (
+    ids &&
+    new ManagedAgentAssistant(new Anthropic(), ids.agentId, ids.environmentId)
+  );
 }

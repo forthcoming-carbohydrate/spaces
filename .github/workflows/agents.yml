@@ -1,12 +1,13 @@
 name: Agents
 
-# Applies changes to the Managed Agents resources in agents/ and environments/
+# Applies changes to the Managed Agents resources in agents/, environments/
+# and skills/
 # on merge to main. The API key lives in the "anthropic" environment, which
 # only main can use, so this can't run from pull requests or other branches.
 on:
   push:
     branches: [main]
-    paths: [agents/**, environments/**, .github/workflows/agents.yml]
+    paths: [agents/**, environments/**, skills/**, .github/workflows/agents.yml]
 
 permissions:
   contents: read
@@ -44,7 +45,7 @@ jobs:
       # `ant apply` and the lock file lands through a pull request.
       - name: Refuse to create resources
         run: |
-          plan="$(ant apply --dry-run agents environments)"
+          plan="$(ant apply --dry-run agents environments skills)"
           echo "$plan"
           if grep -q "to create" <<<"$plan"; then
             echo "::error::This would create resources. Run ant apply locally and commit claude-lock.json in a pull request."
@@ -52,4 +53,4 @@ jobs:
           fi
 
       - name: Apply
-        run: ant apply --yes agents environments
+        run: ant apply --yes agents environments skills

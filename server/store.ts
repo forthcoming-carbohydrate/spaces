@@ -7,6 +7,7 @@ import type {
   Message,
   NewDeviceInput,
   NewFindingInput,
+  NewSpace,
   Space,
   SpaceUpdate,
 } from "../src/lib/space-schema";
@@ -14,7 +15,7 @@ import type {
 export interface SpaceStore {
   listSpaces(): Promise<Array<Space>>;
   getSpace(id: string): Promise<Space | undefined>;
-  createSpace(input: { name: string; instructions: string }): Promise<Space>;
+  createSpace(input: NewSpace): Promise<Space>;
   updateSpace(id: string, patch: SpaceUpdate): Promise<Space | undefined>;
   deleteSpace(id: string): Promise<boolean>;
 
@@ -105,13 +106,14 @@ export class MemoryStore implements SpaceStore, ConversationStore {
     return space && structuredClone(space);
   }
 
-  async createSpace(input: { name: string; instructions: string }) {
+  async createSpace(input: NewSpace) {
     const now = this.now();
     const space: Space = {
       id: newId(),
       name: input.name,
       instructions: input.instructions,
-      devices: [],
+      devices: (input.devices ?? []).map((d) => ({ id: newId(), ...d })),
+      guidelinesAcceptedAt: input.guidelinesAcceptedAt,
       createdAt: now,
       updatedAt: now,
     };

@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-export const deviceKinds = ["camera", "sensor", "vacuum", "arm"] as const;
+export const deviceKinds = [
+  "camera",
+  "sensor",
+  "switch",
+  "vacuum",
+  "arm",
+] as const;
 export type DeviceKind = (typeof deviceKinds)[number];
 
 const paramSchema = z.object({

@@ -125,6 +125,12 @@ export function runAction(
   });
 }
 
+export function connectedDevices() {
+  return [...hubs].flatMap(([hub, h]) =>
+    h.gateway ? [...h.devices.values()].map((device) => ({ hub, device })) : [],
+  );
+}
+
 const argsSchema = z.record(z.string(), z.union([z.string(), z.number()]));
 
 export const devices = new Hono()

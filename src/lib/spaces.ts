@@ -8,6 +8,7 @@ import { DetailedError, parseResponse } from "hono/client";
 import type { ClientResponse } from "hono/client";
 import { z } from "zod";
 import { api } from "@/lib/api";
+import type { SetupAnswer, SetupCreateInput } from "@/lib/setup-schema";
 import type {
   FindingQuery,
   NewDeviceInput,
@@ -149,6 +150,36 @@ export function useCreateSpace() {
   return useMutation({
     mutationFn: (input: NewSpaceInput) =>
       data(api.spaces.$post({ json: input })),
+    onSuccess: () => invalidate(keys.spaces),
+  });
+}
+
+export function useStartSetup() {
+  return useMutation({ mutationFn: () => data(api.setup.$post()) });
+}
+
+export function useAnswerSetup(setupId: string) {
+  return useMutation({
+    mutationFn: (answer: SetupAnswer) =>
+      data(
+        api.setup[":setupId"].answer.$post({
+          param: { setupId },
+          json: answer,
+        }),
+      ),
+  });
+}
+
+export function useCreateFromSetup(setupId: string) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (input: SetupCreateInput) =>
+      data(
+        api.setup[":setupId"].create.$post({
+          param: { setupId },
+          json: input,
+        }),
+      ),
     onSuccess: () => invalidate(keys.spaces),
   });
 }

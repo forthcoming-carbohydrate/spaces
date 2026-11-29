@@ -647,7 +647,10 @@ describe("conversations", () => {
 describe("store isolation", () => {
   test("mutating a returned space doesn't change the store", async () => {
     const store = new MemoryStore();
-    const space = await store.createSpace({ name: "A", instructions: "" });
+    const space = await store.createSpace({
+      name: "A",
+      instructions: "",
+    });
     space.name = "Mutated";
     space.devices.push({ id: "x", name: "x", mcpUrl: "https://x" });
     expect(await store.getSpace(space.id)).toMatchObject({

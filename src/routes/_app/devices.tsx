@@ -35,7 +35,7 @@ function DevicesPage() {
 }
 
 function SpaceDevices({ space }: { space: Space }) {
-  const status = useDeviceStatus(space.id);
+  const status = useDeviceStatus(space);
 
   return space.devices.map((device) => (
     <li key={device.id} className="flex items-center gap-3 px-1 py-3">
@@ -52,8 +52,8 @@ function SpaceDevices({ space }: { space: Space }) {
       >
         {space.name}
       </Link>
-      <Badge variant={status(device.id) === "online" ? "secondary" : "outline"}>
-        {status(device.id)}
+      <Badge variant={status(device) === "online" ? "secondary" : "outline"}>
+        {status(device)}
       </Badge>
     </li>
   ));

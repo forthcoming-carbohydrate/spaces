@@ -456,9 +456,9 @@ function InstructionsCard({ space }: { space: Space }) {
 
 function DevicesCard({ space }: { space: Space }) {
   const [open, setOpen] = useState(false);
-  const status = useDeviceStatus(space.id);
+  const status = useDeviceStatus(space);
   const removeDevice = useRemoveDevice(space.id);
-  const online = space.devices.filter((d) => status(d.id) === "online").length;
+  const online = space.devices.filter((d) => status(d) === "online").length;
 
   return (
     <Card size="sm">
@@ -490,11 +490,11 @@ function DevicesCard({ space }: { space: Space }) {
               >
                 <span
                   className={
-                    status(d.id) === "online"
+                    status(d) === "online"
                       ? "size-2 shrink-0 rounded-full bg-green-500"
                       : "size-2 shrink-0 rounded-full bg-muted-foreground/40"
                   }
-                  title={status(d.id)}
+                  title={status(d)}
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{d.name}</span>

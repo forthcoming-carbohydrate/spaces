@@ -7,14 +7,19 @@ const mcpUrl = z.url({
   error: "Enter an http(s) MCP server URL",
 });
 
+// `source` names the gateway device this record stands for. Without it, the
+// device reports through the gateway whose id is the space id.
+const deviceSourceSchema = z.object({ hub: z.string(), deviceId: z.string() });
+
 export const deviceSchema = z.object({
   id: z.string(),
   name,
   mcpUrl,
+  source: deviceSourceSchema.optional(),
 });
 export type Device = z.infer<typeof deviceSchema>;
 
-export const newDeviceSchema = deviceSchema.omit({ id: true });
+export const newDeviceSchema = deviceSchema.omit({ id: true, source: true });
 export type NewDeviceInput = z.infer<typeof newDeviceSchema>;
 export const deviceUpdateSchema = newDeviceSchema.partial();
 
@@ -23,6 +28,7 @@ export const spaceSchema = z.object({
   name,
   instructions,
   devices: z.array(deviceSchema),
+  guidelinesAcceptedAt: z.number().optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });
@@ -33,6 +39,12 @@ export const newSpaceSchema = z.object({
   instructions: instructions.default(""),
 });
 export type NewSpaceInput = z.input<typeof newSpaceSchema>;
+// Only the setup wizard adds gateway devices, after checking the guidelines and
+// which devices are free; the public create route can't.
+export type NewSpace = z.output<typeof newSpaceSchema> & {
+  devices?: Array<Omit<Device, "id">>;
+  guidelinesAcceptedAt?: number;
+};
 export const spaceUpdateSchema = z.object({ name, instructions }).partial();
 export type SpaceUpdate = z.infer<typeof spaceUpdateSchema>;
 

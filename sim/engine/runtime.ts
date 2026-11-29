@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { FRAME_HEIGHT, FRAME_WIDTH } from "../devices/camera";
 import { Apartment } from "../spaces/apartment";
+import { outbuildingsHub } from "../spaces/outbuildings";
 import { Woodshop } from "../spaces/woodshop";
 import { loadAssets } from "./assets";
 import { Gateway } from "./gateway";
@@ -77,6 +78,8 @@ export class Runtime {
       }
       this.gateways.set(space.id, new Gateway(space, () => this.emit()));
     }
+    const hub = outbuildingsHub();
+    this.gateways.set(hub.id, new Gateway(hub, () => this.emit()));
     this.show(first.id);
     this.resize();
     window.addEventListener("resize", () => this.resize());
