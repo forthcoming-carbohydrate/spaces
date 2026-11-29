@@ -16,7 +16,8 @@ bun install
 bun run dev        # Hono API on :3000 + Vite on :5173 (proxies /api)
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173, and the hardware simulator at http://localhost:5173/sim/.
+Set `PORT` (API) and `VITE_PORT` (client) to run a second copy side by side.
 
 ## Scripts
 
@@ -38,6 +39,9 @@ src/routes/            TanStack Router file routes (/ redirects to /login)
 src/lib/api.ts         Typed Hono RPC client
 src/lib/auth-schema.ts Zod schemas shared with the server
 src/components/ui/     shadcn/ui components
+src/lib/device-protocol.ts  Contract between hardware gateways and Spaces
+server/devices.ts      Device hub: gateway socket, device API, live feeds
+sim/                   Hardware simulator (stands in for real spaces; see sim/README.md)
 ```
 
 > Auth is a stub for now: `POST /api/auth/login` validates input and echoes the user back.
