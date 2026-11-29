@@ -15,29 +15,27 @@ function CapabilityPage() {
         continuously observe, understand, and reason about the physical world
         without environment- or task-specific training.
       </p>
-      <p>These models will</p>
+      <p>Their core capabilities:</p>
       <ul>
         <li>
-          <strong>Continuous perception:</strong> Understand objects,
-          activities, spatial relationships, and changes in an environment in
-          near real time.
+          <strong>Continuous perception:</strong> Consume a continuous video
+          stream rather than discrete still images, and respond in near real
+          time. Instead of uploading a clip and asking a question, developers
+          give the model a task, stream video in, and get a stream of outputs
+          back.
         </li>
         <li>
-          <strong>Persistent world state:</strong> Maintain an evolving
-          understanding of the environment, including historical events and
-          temporarily unobservable objects.
+          <strong>Persistent world state:</strong> Keep an evolving picture of
+          the environment over time, including past events and objects
+          temporarily out of view.
         </li>
         <li>
-          <strong>Physical understanding:</strong> Understand physical
+          <strong>Physical understanding:</strong> Grasp physical
           relationships and the immediate consequences of actions.
         </li>
         <li>
-          <strong>Anticipation:</strong> Recognize trends and patterns over
-          time, identifying emerging problems before they materialize.
-        </li>
-        <li>
-          <strong>Proactive agency:</strong> Independently determine when to
-          reason, communicate, invoke tools, or request human intervention.
+          <strong>Anticipation:</strong> Spot emerging problems from trends and
+          patterns before they materialize.
         </li>
       </ul>
 
@@ -45,16 +43,19 @@ function CapabilityPage() {
       <p>Physical intelligence sits at the confluence of important forces</p>
       <ul>
         <li>
-          <strong>Widely accepted importance:</strong> Robotics and
-          physical-AI venture funding reached{" "}
+          <strong>Widely accepted importance:</strong> Automated American
+          factories are attracting record capital.{" "}
+          <a href="https://www.axios.com/2026/08/06/hadrian-series-d-defense-production">
+            Hadrian raised $1.37B
+          </a>{" "}
+          to build automated factories for defense and aerospace parts, and{" "}
+          <a href="https://siliconangle.com/?p=851285">Arda raised $230M</a> to
+          automate US manufacturing lines. Robotics and physical-AI venture
+          funding reached{" "}
           <a href="https://pitchbook.com/news/reports/q2-2026-robotics-physical-ai-report-the-money-is-in-the-motion">
             ~$48B by October 2026
           </a>
-          , up from $27.6B in all of 2025, including{" "}
-          <a href="https://www.technologyreview.com/2026/01/22/1131661/yann-lecuns-new-venture-ami-labs/amp/">
-            $1B+ bets on general world models
-          </a>
-          . The US and China both treat embodied AI as a strategic priority.
+          , up from $27.6B in all of 2025.
         </li>
         <li>
           <strong>Commercial lab signals:</strong> Within one quarter of 2026,
@@ -135,12 +136,17 @@ function CapabilityPage() {
           reliably simulate physical dynamics far ahead. Foresight comes from
           patterns over time, not physical simulation.
         </li>
-      </ul>
-
-      <h2>Safety</h2>
-      <ul>
-        <li>Discrete? I hope not!</li>
-        <li>Single-perspective:</li>
+        <li>
+          <strong>Single perspective:</strong> Input will initially be one
+          video stream at a time. The camera can move, and any lens works, from
+          wide-angle to fisheye, but models won&apos;t reliably fuse several
+          simultaneous viewpoints into one understanding of a space.
+        </li>
+        <li>
+          <strong>Safety:</strong> Safety concerns will slow initial rollout.
+          Continuous observation of physical spaces will need very strong
+          guardrails before broad adoption.
+        </li>
       </ul>
     </InterviewPage>
   );
