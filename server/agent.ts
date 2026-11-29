@@ -2,12 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { DeviceSnapshot } from "../src/lib/device-schema";
-import type { Message, Space } from "../src/lib/space-schema";
-import {
-  deviceFilePath,
-  SPACE_FILES_DIR,
-  spaceFiles,
-} from "./space-files";
+import type { Message, Space, Step } from "../src/lib/space-schema";
+import { TurnRecorder } from "./agent-steps";
+import { deviceFilePath, SPACE_FILES_DIR, spaceFiles } from "./space-files";
 import type { SpaceFile } from "./space-files";
 
 export type AgentTurn = {
@@ -19,7 +16,9 @@ export type AgentTurn = {
 };
 
 export interface Assistant {
-  reply(turn: AgentTurn): Promise<{ sessionId: string; text: string }>;
+  reply(
+    turn: AgentTurn,
+  ): Promise<{ sessionId: string; text: string; steps: Array<Step> }>;
 }
 
 export class AgentError extends Error {}
@@ -154,17 +153,20 @@ export class ManagedAgentAssistant implements Assistant {
     const stream = await this.client.beta.sessions.events.stream(sessionId);
     await this.client.beta.sessions.events.send(sessionId, { events });
 
-    const parts: Array<string> = [];
+    const turn = new TurnRecorder();
     let lastError: string | undefined;
     for await (const event of stream) {
       if (event.type === "agent.tool_use") {
-        // Text before a tool call is narration ("Let me check…"); the reply
-        // is what the agent writes after its last one.
-        parts.length = 0;
+        turn.toolUse(event.id, event.name, event.input);
+      } else if (event.type === "agent.tool_result") {
+        const output = (event.content ?? [])
+          .flatMap((block) => (block.type === "text" ? [block.text] : []))
+          .join("\n");
+        turn.toolResult(event.tool_use_id, output, event.is_error === true);
       } else if (event.type === "agent.message") {
         for (const block of event.content) {
           if (block.type === "text") {
-            parts.push(block.text);
+            turn.text(block.text);
           }
         }
       } else if (event.type === "session.error") {
@@ -186,11 +188,11 @@ export class ManagedAgentAssistant implements Assistant {
       }
     }
 
-    const reply = parts.join("\n\n").trim();
+    const { reply, steps } = turn.finish();
     if (!reply) {
       throw new AgentError(lastError ?? "The agent didn't reply.");
     }
-    return { sessionId, text: reply };
+    return { sessionId, text: reply, steps };
   }
 }
 

@@ -36,13 +36,15 @@ export function spaceRoutes(
       };
     }
     try {
-      const { sessionId, text } = await assistant.reply(turn);
+      const { sessionId, text, steps } = await assistant.reply(turn);
       return {
         ok: true,
         sessionId,
         messages: [
           { role: "user", text: turn.text },
-          { role: "assistant", text },
+          steps.length > 0
+            ? { role: "assistant", text, steps }
+            : { role: "assistant", text },
         ],
       };
     } catch (error) {

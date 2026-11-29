@@ -2,10 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { ChatSteps } from "@/components/chat-steps";
 import { Composer } from "@/components/composer";
 import { KlausMark } from "@/components/klaus-mark";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Message } from "@/lib/spaces";
+import type { Message, Step } from "@/lib/spaces";
 
 type ChatViewProps = {
   spaceId: string;
@@ -80,7 +81,7 @@ export function ChatView({
                 {m.role === "user" ? (
                   <UserMessage text={m.text} />
                 ) : (
-                  <AssistantMessage text={m.text} />
+                  <AssistantMessage text={m.text} steps={m.steps} />
                 )}
               </Appear>
             ))}
@@ -123,11 +124,20 @@ function UserMessage({ text }: { text: string }) {
   );
 }
 
-function AssistantMessage({ text }: { text: string }) {
+function AssistantMessage({
+  text,
+  steps,
+}: {
+  text: string;
+  steps: Array<Step> | undefined;
+}) {
   return (
     <div className="flex gap-3">
       <KlausMark className="mt-1 size-5 shrink-0" />
-      <p className="leading-relaxed whitespace-pre-wrap">{text}</p>
+      <div className="min-w-0 flex-1">
+        {steps && steps.length > 0 && <ChatSteps steps={steps} />}
+        <p className="leading-relaxed whitespace-pre-wrap">{text}</p>
+      </div>
     </div>
   );
 }
