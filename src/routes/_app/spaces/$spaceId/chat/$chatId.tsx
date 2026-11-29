@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { Composer } from "@/components/composer";
 import { NotFound } from "@/components/not-found";
-import { SpacesMark } from "@/components/spaces-mark";
+import { KlausMark } from "@/components/klaus-mark";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isNotFound, useConversation, useReply, useSpace } from "@/lib/spaces";
 
@@ -59,7 +59,7 @@ function ChatPage() {
               </div>
             ) : (
               <div key={i} className="flex gap-3">
-                <SpacesMark className="mt-1 size-5 shrink-0" />
+                <KlausMark className="mt-1 size-5 shrink-0" />
                 <p className="leading-relaxed whitespace-pre-wrap">{m.text}</p>
               </div>
             ),

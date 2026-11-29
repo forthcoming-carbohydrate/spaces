@@ -50,7 +50,7 @@ function NewSpacePage() {
       </Link>
       <p className="mb-8 text-muted-foreground">
         A space is a physical place, like a workshop, a home, or a storefront.
-        Connect its cameras and sensors so Claude can see what&apos;s going on
+        Connect its cameras and sensors so Klaus can see what&apos;s going on
         and report what it finds.
       </p>
 
@@ -75,7 +75,7 @@ function NewSpacePage() {
           <Textarea
             id="instructions"
             name="instructions"
-            placeholder="How this space runs and what Claude should watch for."
+            placeholder="How this space runs and what Klaus should watch for."
           />
         </div>
 

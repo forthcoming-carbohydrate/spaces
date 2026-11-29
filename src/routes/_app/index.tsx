@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Composer } from "@/components/composer";
-import { SpacesMark } from "@/components/spaces-mark";
+import { KlausMark } from "@/components/klaus-mark";
 import { useSpaces, useStartConversation } from "@/lib/spaces";
 
 export const Route = createFileRoute("/_app/")({
@@ -48,7 +48,7 @@ function HomePage() {
     <div className="flex flex-1 flex-col items-center justify-center px-4 pb-[12vh]">
       <div className="w-full max-w-2xl">
         <h1 className="mb-8 flex items-center justify-center gap-3 font-heading text-4xl font-normal tracking-tight">
-          <SpacesMark className="size-9" />
+          <KlausMark className="size-9" />
           {greeting()}
         </h1>
         <Composer

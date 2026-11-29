@@ -288,7 +288,7 @@ function FindingsSection({ space }: { space: Space }) {
         <Skeleton className="h-12" />
       ) : findings.length === 0 ? (
         <p className="py-6 text-sm text-muted-foreground">
-          Nothing found yet. Findings show up here when Claude notices something
+          Nothing found yet. Findings show up here when Klaus notices something
           in this space.
         </p>
       ) : (
@@ -404,7 +404,7 @@ function InstructionsCard({ space }: { space: Space }) {
       <CardContent>
         <p className="whitespace-pre-wrap text-muted-foreground">
           {space.instructions ||
-            "Tell Claude how this space runs: rules, routines, what to watch for."}
+            "Tell Klaus how this space runs: rules, routines, what to watch for."}
         </p>
       </CardContent>
 
@@ -413,7 +413,7 @@ function InstructionsCard({ space }: { space: Space }) {
           <DialogHeader>
             <DialogTitle>Instructions for {space.name}</DialogTitle>
             <DialogDescription>
-              Claude follows these in every chat and check in this space.
+              Klaus follows these in every chat and check in this space.
             </DialogDescription>
           </DialogHeader>
           <Textarea

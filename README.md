@@ -1,4 +1,4 @@
-# Spaces
+# Klaus
 
 ## Stack
 
@@ -39,7 +39,7 @@ src/routes/            TanStack Router file routes (/ redirects to /login)
 src/lib/api.ts         Typed Hono RPC client
 src/lib/auth-schema.ts Zod schemas shared with the server
 src/components/ui/     shadcn/ui components
-src/lib/device-protocol.ts  Contract between hardware gateways and Spaces
+src/lib/device-protocol.ts  Contract between hardware gateways and Klaus
 server/devices.ts      Device hub: gateway socket, device API, live feeds
 sim/                   Hardware simulator (stands in for real spaces; see sim/README.md)
 ```

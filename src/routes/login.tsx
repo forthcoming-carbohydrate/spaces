@@ -4,7 +4,7 @@ import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
-import { SpacesMark } from "@/components/spaces-mark";
+import { KlausMark } from "@/components/klaus-mark";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -60,8 +60,8 @@ function LoginPage() {
     <main className="flex min-h-svh items-center justify-center bg-muted/40 px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex items-center justify-center gap-2 font-heading text-2xl">
-          <SpacesMark />
-          Spaces
+          <KlausMark />
+          Klaus
         </div>
 
         <Card>

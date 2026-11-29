@@ -29,7 +29,7 @@ function SpacesPage() {
 
   return (
     <Page
-      title="Spaces"
+      title="Klaus Spaces"
       actions={
         <Button render={<Link to="/spaces/new" />}>
           <Plus data-icon="inline-start" />

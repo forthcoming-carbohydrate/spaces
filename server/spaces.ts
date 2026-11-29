@@ -29,7 +29,7 @@ function validate<T extends z.ZodType, Target extends "json" | "query">(
 const notFound = (what: string) => ({ error: `${what} not found` });
 
 const MOCK_REPLY =
-  "There's no model behind this yet. Once connected, Claude will answer using this space's devices, instructions and findings.";
+  "There's no model behind this yet. Once connected, Klaus will answer using this space's devices, instructions and findings.";
 
 function exchange(text: string): Array<Message> {
   return [

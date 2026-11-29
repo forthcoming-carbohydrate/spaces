@@ -18,6 +18,7 @@ import {
   SidebarMenuItem,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { KlausMark } from "@/components/klaus-mark";
 import { useConversations } from "@/lib/spaces";
 
 const nav = [
@@ -34,9 +35,10 @@ export function AppSidebar() {
         <SidebarTrigger />
         <Link
           to="/"
-          className="font-heading text-xl font-medium tracking-tight group-data-[collapsible=icon]:hidden"
+          className="flex items-center gap-1.5 font-heading text-xl font-medium tracking-tight group-data-[collapsible=icon]:hidden"
         >
-          Spaces
+          <KlausMark className="size-5" />
+          Klaus
         </Link>
       </SidebarHeader>
 

@@ -1,9 +1,9 @@
 # Hardware simulator
 
 Stands in for the physical world during development. In the real product this
-folder would not exist: real cameras, sensors and robots would connect to Spaces
+folder would not exist: real cameras, sensors and robots would connect to Klaus
 instead. Nothing in `src/` imports from here, and the simulator only reaches
-Spaces through the device protocol.
+Klaus through the device protocol.
 
 It is a separate page in the same Vite build: open `/sim/` alongside the app.
 
@@ -33,7 +33,7 @@ Each space is a three.js scene plus a Rapier physics world, stepped together at
 `src/lib/device-protocol.ts` is the contract. Each space's gateway
 (`engine/gateway.ts`) opens a WebSocket to `/api/gateway`, announces its devices
 (including self-describing actions), streams state and binary camera frames, and
-runs the actions Spaces sends down. The cloud side lives in `server/devices.ts`:
+runs the actions Klaus sends down. The cloud side lives in `server/devices.ts`:
 
 ```
 GET  /api/spaces/:spaceId/devices
