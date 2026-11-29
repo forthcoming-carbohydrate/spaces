@@ -115,25 +115,25 @@ function CapabilityPage() {
       <h2>Limitations</h2>
       <ul>
         <li>
-          <strong>Short-horizon physical prediction:</strong> Models describe
-          what is happening far better than they simulate what happens next.
-          They score near chance on{" "}
-          <a href="https://arxiv.org/abs/2506.09849">intuitive physics</a>, and
-          useful prediction horizons can be under a second. Foresight comes
-          from patterns over time, not physical simulation.
+          <strong>Latency:</strong> ~500 ms end-to-end, since inference is
+          still cloud-hosted. Not suited to real-time applications through the
+          API.
         </li>
         <li>
-          <strong>Object permanence:</strong> Tracking objects through
-          occlusion remains unreliable.
+          <strong>Uptime:</strong> ~Two nines, similar to today&apos;s model
+          APIs. Not suited to mission-critical applications.
         </li>
         <li>
-          <strong>Proactive timing:</strong> Deciding when to speak up is the
-          least mature capability.
+          <strong>Short spatial window:</strong> Full spatial context will
+          only fit in a sliding window of minutes, almost certainly under an
+          hour. Anything older will depend on compression into text, losing
+          spatial detail.
         </li>
         <li>
-          <strong>Throughput:</strong> Commercial streaming runs at ~1 frame
-          per second, so fast events can be missed. Cloud-hosted inference is
-          not suited to mission-critical or real-time control.
+          <strong>Short-horizon physical prediction:</strong> Models will
+          understand the immediate consequences of actions, but won&apos;t
+          reliably simulate physical dynamics far ahead. Foresight comes from
+          patterns over time, not physical simulation.
         </li>
       </ul>
 

@@ -32,10 +32,10 @@ Making intelligence ambiently available in the physical world will fundamentally
 
 ## Limitations
 
-- **Short-horizon physical prediction:** Models describe what is happening far better than they simulate what happens next. They score near chance on [intuitive physics](https://arxiv.org/abs/2506.09849), and useful prediction horizons can be under a second. Foresight comes from patterns over time, not physical simulation.
-- **Object permanence:** Tracking objects through occlusion remains unreliable.
-- **Proactive timing:** Deciding when to speak up is the least mature capability.
-- **Throughput:** Commercial streaming runs at ~1 frame per second, so fast events can be missed. Cloud-hosted inference is not suited to mission-critical or real-time control.
+- **Latency:** ~500 ms end-to-end, since inference is still cloud-hosted. Not suited to real-time applications through the API.
+- **Uptime:** ~Two nines, similar to today's model APIs. Not suited to mission-critical applications.
+- **Short spatial window:** Full spatial context will only fit in a sliding window of minutes, almost certainly under an hour. Anything older will depend on compression into text, losing spatial detail.
+- **Short-horizon physical prediction:** Models will understand the immediate consequences of actions, but won't reliably simulate physical dynamics far ahead. Foresight comes from patterns over time, not physical simulation.
 
 ## Safety
 
