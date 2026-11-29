@@ -1,23 +1,23 @@
 name: Agents
 
-# Keeps the Managed Agents resources in agents/ and environments/ in sync with
-# the Anthropic workspace: pull requests show the plan, merges to main apply it.
+# Applies changes to the Managed Agents resources in agents/ and environments/
+# on merge to main. The API key lives in the "anthropic" environment, which
+# only main can use, so this can't run from pull requests or other branches.
 on:
-  pull_request:
-    paths: [agents/**, environments/**, .github/workflows/agents.yml]
   push:
     branches: [main]
     paths: [agents/**, environments/**, .github/workflows/agents.yml]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: agents-${{ github.ref }}
+  group: agents
 
 jobs:
   apply:
     runs-on: ubuntu-latest
+    environment: anthropic
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       ANT_VERSION: 2.14.0
@@ -35,19 +35,17 @@ jobs:
           sudo tar -xzf "$archive" -C /usr/local/bin ant
           ant --version
 
-      - name: Show plan
-        if: github.event_name == 'pull_request'
-        run: ant apply --dry-run -v agents environments
+      # CI can't commit to main, so it can't record new ids in
+      # claude-lock.json. New resources are created locally with
+      # `ant apply` and the lock file lands through a pull request.
+      - name: Refuse to create resources
+        run: |
+          plan="$(ant apply --dry-run agents environments)"
+          echo "$plan"
+          if grep -q "to create" <<<"$plan"; then
+            echo "::error::This would create resources. Run ant apply locally and commit claude-lock.json in a pull request."
+            exit 1
+          fi
 
       - name: Apply
-        if: github.event_name == 'push'
         run: ant apply --yes agents environments
-
-      - name: Commit claude-lock.json
-        if: github.event_name == 'push'
-        run: |
-          if git diff --quiet -- claude-lock.json; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update claude-lock.json" -- claude-lock.json
-          git push
