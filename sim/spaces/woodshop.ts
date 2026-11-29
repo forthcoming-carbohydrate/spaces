@@ -8,9 +8,6 @@ import type { Graspable, PlaceSpot } from "../devices/arm";
 import { securityCamera } from "../devices/camera";
 import { airMonitor } from "../devices/sensors";
 
-// A 7 x 5 m detached-garage woodshop. The arm is bolted to the back of the
-// workbench, with offcuts, a tape measure and a parts crate within reach.
-
 const W = 7;
 const D = 5;
 const H = 2.8;
@@ -105,7 +102,6 @@ export class Woodshop extends SimSpace {
     ];
   }
 
-  // Put every offcut back where it started.
   resetBench() {
     for (const item of this.items) {
       if (item.body.bodyType() !== RAPIER.RigidBodyType.Dynamic) {
@@ -151,7 +147,6 @@ export class Woodshop extends SimSpace {
     this.wall([t, H, D], [-W / 2 - t / 2, H / 2, 0], [-1, 0, 0], plaster);
     this.wall([t, H, D], [W / 2 + t / 2, H / 2, 0], [1, 0, 0], plaster);
     this.wall([W + 2 * t, t, D + 2 * t], [0, H + t / 2, 0], [0, 1, 0], plaster);
-    // Plywood sheathing behind the bench, where tools hang.
     const ply = surface("plywood", [1, 1], { color: 0xf6_ea_d8 });
     this.slab([3.6, 1.3, 0.018], [0.5, 1.55, -D / 2 + 0.009], ply, {
       collide: false,
@@ -193,7 +188,6 @@ export class Woodshop extends SimSpace {
       { uvScale: 0.6 },
     );
 
-    // A pendant over each end of the bench; the right one throws real shadows.
     for (const lx of [-0.6, 1.2]) {
       this.place(
         "hanging_industrial_lamp",
@@ -384,7 +378,6 @@ export class Woodshop extends SimSpace {
     this.place("wooden_crate_01", { x: 2.9, z: 1.9, rot: -0.2 });
   }
 
-  // A contractor table saw: cabinet, cast-iron top, blade and rip fence.
   private tableSaw(x: number, z: number) {
     const paint = new THREE.MeshStandardMaterial({
       color: 0x46_52_4a,
@@ -444,7 +437,6 @@ export class Woodshop extends SimSpace {
     this.fixedBox({ x, y: 0.41, z }, { x: 0.5, y: 0.41, z: 0.38 });
   }
 
-  // Rough-sawn boards stacked on stickers.
   private lumber(x: number, z: number) {
     const woods = [
       surface("oak_veneer_01", [1, 1], { color: 0xf0_dc_c0 }),

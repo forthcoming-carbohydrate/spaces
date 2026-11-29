@@ -75,7 +75,6 @@ button {
   color: var(--muted);
 }
 
-/* Brand / space switcher */
 .brand {
   top: 16px;
   left: 16px;
@@ -145,7 +144,6 @@ button {
   color: var(--brand);
 }
 
-/* Devices */
 .devices {
   top: 16px;
   right: 16px;
@@ -249,7 +247,6 @@ button {
   background: oklch(0.2 0.01 60 / 0.55);
 }
 
-/* World controls */
 .world {
   left: 16px;
   bottom: 16px;
@@ -285,7 +282,6 @@ button {
   color: white;
 }
 
-/* Loading */
 .loading {
   position: absolute;
   inset: 0;

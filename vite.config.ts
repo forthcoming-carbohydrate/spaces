@@ -30,7 +30,6 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      // Two pages, one build: the Spaces app and the hardware simulator.
       input: {
         app: path.resolve(import.meta.dirname, "index.html"),
         sim: path.resolve(import.meta.dirname, "sim/index.html"),

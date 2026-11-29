@@ -1,9 +1,4 @@
-// Downloads the simulator's models and textures from Poly Haven (all CC0) and
-// packs them into small self-contained files under sim/assets/.
-//
-//   bun run sim/tools/fetch-assets.ts
-//
-// Models become single .glb files (meshopt + WebP). Textures become 1k WebPs.
+// Usage: bun run sim/tools/fetch-assets.ts
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -14,7 +9,6 @@ const root = path.resolve(import.meta.dirname, "../assets");
 
 // Poly Haven id -> max texture size for the packed model.
 const models = {
-  // Woodshop
   drill_press_01: 1024,
   metal_tool_chest: 1024,
   tool_cart: 1024,
@@ -29,7 +23,6 @@ const models = {
   handsaw_wood: 512,
   plastic_crate_01: 512,
   security_camera_02: 512,
-  // Apartment
   sofa_02: 1024,
   mid_century_lounge_chair: 1024,
   modern_coffee_table_01: 1024,

@@ -1,6 +1,5 @@
 import { cn } from "cn";
 
-// Product mark: a radial burst, rendered in the brand color.
 export function SpacesMark({ className }: { className?: string }) {
   const rays = 12;
   return (

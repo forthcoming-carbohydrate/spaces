@@ -25,7 +25,6 @@ const glass = new THREE.MeshPhysicalMaterial({
   clearcoat: 1,
 });
 
-// A round wall thermostat with a dark glass face.
 export function thermostat(
   space: SimSpace,
   opts: {
@@ -76,7 +75,6 @@ export function thermostat(
   };
 }
 
-// A small wall-mounted air quality monitor with a status light.
 export function airMonitor(
   space: SimSpace,
   opts: {

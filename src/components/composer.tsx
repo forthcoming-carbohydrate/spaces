@@ -25,7 +25,6 @@ type ComposerProps = {
   placeholder?: string;
   onSubmit: (text: string) => void;
   autoFocus?: boolean;
-  /** When provided, shows a space picker under the input. */
   space?: { value: string | undefined; onChange: (spaceId: string) => void };
 };
 

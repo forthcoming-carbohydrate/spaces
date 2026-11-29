@@ -2,10 +2,6 @@ import { encodeFrame, gatewayCommandSchema } from "@/lib/device-protocol";
 import type { GatewayCommand, GatewayMessage } from "@/lib/device-protocol";
 import type { SimSpace } from "./space";
 
-// The space's hub: one WebSocket to the Spaces cloud carrying every device's
-// state and frames up, and actions down. Real hardware would speak the same
-// protocol (src/lib/device-protocol.ts).
-
 const STATE_INTERVAL_MS = 250;
 
 export class Gateway {

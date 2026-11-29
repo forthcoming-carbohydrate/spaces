@@ -10,7 +10,6 @@ const HEIGHT = 0.085;
 const SPEED = 0.32;
 const LANE = 0.3;
 
-// Crumbs on the floor, drawn as one instanced mesh.
 export class Dirt {
   readonly mesh: THREE.InstancedMesh;
   private points: Array<THREE.Vector2 | null> = [];
@@ -157,7 +156,6 @@ export class Vacuum implements SimDevice {
       ],
     };
 
-    // Dock pose: the robot's centre sits just in front of the dock's back plate.
     const forward = new THREE.Vector2(
       Math.sin(dock.heading),
       Math.cos(dock.heading),
@@ -375,7 +373,6 @@ export class Vacuum implements SimDevice {
       SPEED * Math.min(1, 0.4 + dist / 0.3),
     );
 
-    // If the bumper is pressed against something, give up on this waypoint.
     this.stuck.timer += dt;
     if (this.stuck.timer > 2.5) {
       if (p.distanceTo(this.stuck.at) < 0.03) {
@@ -407,7 +404,6 @@ export class Vacuum implements SimDevice {
 
   private finishLeg() {
     if (this.mode === "cleaning") {
-      // Done with the room: head home like a real one would.
       this.mode = "returning";
       this.target = "dock";
       this.goals = [this.approachPoint()];
@@ -421,7 +417,6 @@ export class Vacuum implements SimDevice {
     this.settle({ ok: true, result: this.state() });
   }
 
-  // Final approach: turn to face away from the dock, then reverse onto it.
   private dock(p: THREE.Vector2, heading: number) {
     const err = Math.atan2(
       Math.sin(this.dockPose.heading - heading),
@@ -456,7 +451,6 @@ const ok = (result: DeviceState): Promise<ActionResult> =>
 const fail = (error: string): Promise<ActionResult> =>
   Promise.resolve({ ok: false, error });
 
-// A rounded puck: white lid, graphite bumper, spinning lidar turret.
 function vacuumModel() {
   const group = new THREE.Group();
   const white = new THREE.MeshPhysicalMaterial({
@@ -475,7 +469,6 @@ function vacuumModel() {
     clearcoat: 1,
   });
 
-  // Lathe profile: flat base, vertical side, rounded top edge.
   const r = RADIUS;
   const h = HEIGHT - 0.012;
   const pts = [

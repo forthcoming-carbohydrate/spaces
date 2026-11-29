@@ -4,22 +4,19 @@ import type { ActionResult, DeviceState } from "@/lib/device-protocol";
 import type { SimDevice, SimSpace } from "../engine/space";
 import { lensCamera } from "./camera";
 
-// A bench-mounted 5-axis arm: base yaw, shoulder, elbow, wrist pitch (kept so
-// the tool points straight down) and wrist roll, plus a parallel gripper.
-
 const SHOULDER = 0.16;
 const L1 = 0.4;
 const L2 = 0.36;
-const TOOL = 0.17; // wrist pivot to fingertip centre
+const WRIST_TO_TIP = 0.17;
 const MAX_OPEN = 0.11;
-const SPEED = 0.35; // m/s at the tool tip
+const TIP_SPEED = 0.35;
 const CLEARANCE = 0.14;
 
 export type Graspable = {
   id: string;
   name: string;
   body: RAPIER.RigidBody;
-  half: THREE.Vector3; // half extents in the object's own frame
+  half: THREE.Vector3;
 };
 
 export type PlaceSpot = {
@@ -49,7 +46,7 @@ export class Arm implements SimDevice {
   private rollGoal = 0;
   private open = MAX_OPEN;
   private openGoal = MAX_OPEN;
-  private speed = SPEED;
+  private speed = TIP_SPEED;
   private reached: (() => void) | null = null;
 
   private busy: string | null = null;
@@ -202,7 +199,6 @@ export class Arm implements SimDevice {
     if (!this.reachable(target)) {
       return { ok: false, error: `${dest.name} is out of reach` };
     }
-    // Lower until the held object's underside meets whatever is below it.
     const below = this.tip.y - this.bottomOf(held);
     const surface = spot?.drop ?? this.surfaceAt(at, held.body);
     const release = surface + below + 0.006;
@@ -231,7 +227,7 @@ export class Arm implements SimDevice {
     await this.move(target, roll);
   }
 
-  private move(target: THREE.Vector3, roll: number, speed = SPEED) {
+  private move(target: THREE.Vector3, roll: number, speed = TIP_SPEED) {
     this.goal.copy(target);
     this.rollGoal = roll;
     this.speed = speed;
@@ -245,7 +241,6 @@ export class Arm implements SimDevice {
     return r > 0.14 && r < L1 + L2 - 0.03;
   }
 
-  // Where and how to grip: across the object's narrower horizontal side.
   private graspOf(item: Graspable) {
     const t = item.body.translation();
     const q = new THREE.Quaternion().copy(item.body.rotation());
@@ -266,7 +261,6 @@ export class Arm implements SimDevice {
     };
   }
 
-  // Wrist roll that lines the fingers up with world direction `psi`.
   private rollFor(psi: number, at: THREE.Vector3) {
     const yaw = Math.atan2(at.x - this.base.x, at.z - this.base.z);
     let roll = psi + yaw;
@@ -373,13 +367,12 @@ export class Arm implements SimDevice {
     }
   }
 
-  // Inverse kinematics for the tip position with the tool pointing down.
   private solve(tip: THREE.Vector3): Joints | null {
     const wx = tip.x - this.base.x;
     const wz = tip.z - this.base.z;
     const yaw = Math.atan2(wx, wz);
     const r = Math.hypot(wx, wz);
-    const h = tip.y + TOOL - (this.base.y + SHOULDER);
+    const h = tip.y + WRIST_TO_TIP - (this.base.y + SHOULDER);
     const d2 = r * r + h * h;
     const cos = (d2 - L1 * L1 - L2 * L2) / (2 * L1 * L2);
     if (cos < -1 || cos > 1) {
@@ -430,7 +423,6 @@ export class Arm implements SimDevice {
       metalness: 0.9,
     });
 
-    // A joint housing: a short cylinder lying along X with an accent ring.
     const joint = (radius: number, width: number) => {
       const g = new THREE.Group();
       const body = mesh(
@@ -457,7 +449,6 @@ export class Arm implements SimDevice {
       g.add(body, cap, ring);
       return g;
     };
-    // A link along +Z from 0 to length.
     const link = (length: number, radius: number) => {
       const m = mesh(
         new THREE.CapsuleGeometry(radius, length - radius * 2, 8, 32),
@@ -527,10 +518,9 @@ export class Arm implements SimDevice {
       this.fingers.push(finger);
       this.roll.add(finger);
     }
-    this.tipMarker.position.z = TOOL;
+    this.tipMarker.position.z = WRIST_TO_TIP;
     this.roll.add(this.tipMarker);
 
-    // Wrist camera, beside the palm, looking along the fingers.
     const camBody = mesh(new THREE.BoxGeometry(0.03, 0.022, 0.03), graphite);
     camBody.position.set(0, 0.032, 0.07);
     this.roll.add(camBody);

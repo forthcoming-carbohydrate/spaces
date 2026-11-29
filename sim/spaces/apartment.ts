@@ -6,13 +6,10 @@ import { securityCamera } from "../devices/camera";
 import { thermostat } from "../devices/sensors";
 import { Dirt, Vacuum } from "../devices/vacuum";
 
-// A 9 x 6 m open-plan apartment: living room on the left, kitchen and dining
-// on the right, with a robot vacuum docked by the partition wall.
-
 const W = 9;
 const D = 6;
 const H = 2.7;
-const SPLIT = 0.6; // x of the living/kitchen boundary
+const PARTITION_X = 0.6;
 
 export class Apartment extends SimSpace {
   readonly id = "home";
@@ -34,11 +31,11 @@ export class Apartment extends SimSpace {
       {
         name: "Living room",
         min: new THREE.Vector2(-W / 2, -D / 2),
-        max: new THREE.Vector2(SPLIT, D / 2),
+        max: new THREE.Vector2(PARTITION_X, D / 2),
       },
       {
         name: "Kitchen",
-        min: new THREE.Vector2(SPLIT, -D / 2),
+        min: new THREE.Vector2(PARTITION_X, -D / 2),
         max: new THREE.Vector2(W / 2, D / 2),
       },
     );
@@ -77,7 +74,7 @@ export class Apartment extends SimSpace {
       thermostat(this, {
         id: "thermostat",
         area: "Living room",
-        position: [SPLIT - 0.06, 1.45, -2.0],
+        position: [PARTITION_X - 0.06, 1.45, -2.0],
         facing: -Math.PI / 2,
       }),
     );
@@ -95,7 +92,6 @@ export class Apartment extends SimSpace {
     ];
   }
 
-  // Sim-only: scatter crumbs somewhere on the floor.
   spill() {
     const room = this.rooms[Math.floor(Math.random() * this.rooms.length)];
     if (!room) {
@@ -138,11 +134,9 @@ export class Apartment extends SimSpace {
     this.wall([t, H, D], [W / 2 + t / 2, H / 2, 0], [1, 0, 0], plaster);
     // Ceiling: only the room's own cameras ever see it.
     this.wall([W + 2 * t, t, D + 2 * t], [0, H + t / 2, 0], [0, 1, 0], plaster);
-    // Partition between living room and kitchen.
-    this.slab([0.1, H, 1.4], [SPLIT, H / 2, -D / 2 + 0.7], plaster, {
+    this.slab([0.1, H, 1.4], [PARTITION_X, H / 2, -D / 2 + 0.7], plaster, {
       uvScale: 2,
     });
-    // Skirting boards along the back walls.
     const skirting = new THREE.MeshStandardMaterial({
       color: 0xf7_f4_ef,
       roughness: 0.5,
@@ -156,7 +150,7 @@ export class Apartment extends SimSpace {
   }
 
   private living() {
-    // Rug first, so it sits under everything; no collider, the vacuum drives over it.
+    // No collider: the vacuum drives over the rug.
     const rug = new THREE.Mesh(
       worldBox(2.2, 0.004, 3.0, 0.7),
       surface("poly_wool_herringbone", [1, 1], { color: 0xe8_e0_d4 }),
@@ -274,14 +268,13 @@ export class Apartment extends SimSpace {
       roughness: 0.3,
       metalness: 1,
     });
-    const x0 = SPLIT + 0.15;
+    const x0 = PARTITION_X + 0.15;
     const x1 = W / 2 - 0.8;
     const len = x1 - x0;
     const cx = (x0 + x1) / 2;
     const z = -D / 2 + 0.31;
 
     this.slab([len, 0.1, 0.54], [cx, 0.05, z - 0.03], kick);
-    // Doors with shadow gaps, a drawer row on top.
     const doors = Math.round(len / 0.6);
     const dw = len / doors;
     for (let i = 0; i < doors; i++) {
@@ -308,7 +301,6 @@ export class Apartment extends SimSpace {
       collide: false,
       uvScale: 1.4,
     });
-    // Upper cabinets.
     for (let i = 0; i < doors; i++) {
       this.slab(
         [dw - 0.006, 0.7, 0.34],
@@ -317,7 +309,6 @@ export class Apartment extends SimSpace {
         { collide: false },
       );
     }
-    // Sink and cooktop.
     const sinkX = cx - len * 0.22;
     const sink = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.004, 0.36), steel);
     sink.position.set(sinkX, 0.932, z + 0.02);
@@ -359,7 +350,6 @@ export class Apartment extends SimSpace {
       ring.position.set(cx + len * 0.25 + hx, 0.939, z + 0.02 + hz);
       this.add(ring);
     }
-    // Fridge.
     const fridge = new THREE.Mesh(
       new RoundedBoxGeometry(0.72, 2.0, 0.66, 3, 0.02),
       steel,

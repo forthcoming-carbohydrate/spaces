@@ -20,14 +20,11 @@ type Feed = {
   encoding: boolean;
 };
 
-// Owns the renderer and steps every space, visible or not: the spaces keep
-// running (and streaming) while you look at the Spaces app in another tab.
 export class Runtime {
   readonly renderer: THREE.WebGLRenderer;
   spaces: Array<SimSpace> = [];
   gateways = new Map<string, Gateway>();
   active!: SimSpace;
-  // Device id whose camera fills the view, or null for the free orbit view.
   viewing: string | null = null;
   timeScale = 1;
 
@@ -241,7 +238,6 @@ export class Runtime {
       ? this.active.devices.find((d) => d.descriptor.id === this.viewing)
       : undefined;
     if (device?.camera) {
-      // Letterboxed, exactly what the device sees.
       this.active.cutaway(null);
       const scale = Math.min(w / FRAME_WIDTH, h / FRAME_HEIGHT) * 0.9;
       const fw = FRAME_WIDTH * scale;

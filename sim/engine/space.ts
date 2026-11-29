@@ -8,9 +8,6 @@ import type {
 } from "@/lib/device-protocol";
 import { model, modelSize } from "./assets";
 
-// One physical space: a three.js scene and a Rapier world stepped together,
-// plus the devices installed in it.
-
 export interface SimDevice {
   descriptor: DeviceDescriptor;
   state(): DeviceState;
@@ -19,7 +16,6 @@ export interface SimDevice {
     action: string,
     args: Record<string, string | number>,
   ): Promise<ActionResult>;
-  // Devices with `descriptor.video` render through this camera.
   camera?: THREE.PerspectiveCamera;
 }
 
@@ -43,12 +39,10 @@ export abstract class SimSpace {
   readonly world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   readonly devices: Array<SimDevice> = [];
   readonly rooms: Array<Room> = [];
-  // Overview camera framing, used by the simulator's free view.
   overview = {
     position: new THREE.Vector3(6, 6, 6),
     target: new THREE.Vector3(),
   };
-  // Floor extent, used for navigation.
   bounds = { min: new THREE.Vector2(-4, -3), max: new THREE.Vector2(4, 3) };
   time = 0;
 
@@ -69,7 +63,6 @@ export abstract class SimSpace {
 
   abstract build(): void;
 
-  // Sim-only controls for poking the world, shown in the simulator's footer.
   worldActions(): Array<WorldAction> {
     return [];
   }
@@ -93,8 +86,6 @@ export abstract class SimSpace {
     }
   }
 
-  // Hide walls between the overview camera and the room, dollhouse style.
-  // Pass null to show every wall (device cameras see the real room).
   cutaway(camera: THREE.Camera | null) {
     for (const wall of this.walls) {
       wall.mesh.visible =
@@ -108,8 +99,6 @@ export abstract class SimSpace {
       (r) => x >= r.min.x && x <= r.max.x && z >= r.min.y && z <= r.max.y,
     );
   }
-
-  // ---- Building helpers -------------------------------------------------
 
   add<T extends THREE.Object3D>(object: T): T {
     this.scene.add(object);
@@ -129,7 +118,6 @@ export abstract class SimSpace {
     return body;
   }
 
-  // A textured box with world-scaled UVs and a matching fixed collider.
   slab(
     size: [number, number, number],
     position: [number, number, number],
@@ -150,7 +138,6 @@ export abstract class SimSpace {
     return mesh;
   }
 
-  // A wall that hides itself when the overview camera is on its outer side.
   wall(
     size: [number, number, number],
     position: [number, number, number],
@@ -166,8 +153,6 @@ export abstract class SimSpace {
     return mesh;
   }
 
-  // Place a Poly Haven model. With `collide`, adds a fixed box collider
-  // matching its bounds (or the given half extents).
   place(
     id: string,
     at: { x: number; z: number; y?: number; rot?: number; scale?: number },
@@ -189,7 +174,6 @@ export abstract class SimSpace {
     return object;
   }
 
-  // A dynamic body whose transform drives `object`.
   dynamic(
     object: THREE.Object3D,
     collider: RAPIER.ColliderDesc,
@@ -212,7 +196,6 @@ export abstract class SimSpace {
     this.synced.push({ body, object });
   }
 
-  // Warm key light from the open side plus soft fill. Shadows fit `extent`.
   lights(extent: number, key: [number, number, number], intensity = 2.2) {
     const hemi = new THREE.HemisphereLight(0xff_f6_ea, 0x8a_7f_72, 0.55);
     this.add(hemi);
@@ -239,7 +222,6 @@ export function yawQuat(rotY: number) {
   return { x: 0, y: Math.sin(rotY / 2), z: 0, w: Math.cos(rotY / 2) };
 }
 
-// BoxGeometry with UVs in world units (one texture tile per `scale` metres).
 export function worldBox(w: number, h: number, d: number, scale = 1) {
   const geo = new THREE.BoxGeometry(w, h, d);
   const uv = geo.getAttribute("uv");

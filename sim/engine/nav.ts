@@ -1,10 +1,6 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 
-// Occupancy grid for a ground robot, built by probing the physics world, so
-// anything with a fixed collider is an obstacle and nothing else needs to know
-// about navigation.
-
 export class NavGrid {
   readonly cell = 0.05;
   readonly cols: number;
@@ -70,7 +66,6 @@ export class NavGrid {
     return this.free(...this.cellOf(p));
   }
 
-  // Closest free cell to p (breadth-first), or null if none within reach.
   nearestFree(p: THREE.Vector2, maxSteps = 4000): [number, number] | null {
     const [c0, r0] = this.cellOf(p);
     if (this.free(c0, r0)) {
@@ -123,7 +118,6 @@ export class NavGrid {
     return true;
   }
 
-  // A* over 8-connected cells, then string-pulled to a few waypoints.
   path(from: THREE.Vector2, to: THREE.Vector2): Array<THREE.Vector2> | null {
     const start = this.nearestFree(from);
     const goal = this.nearestFree(to);
@@ -160,7 +154,6 @@ export class NavGrid {
           if ((dc === 0 && dr === 0) || !this.free(c + dc, r + dr)) {
             continue;
           }
-          // No corner cutting.
           if (
             dc !== 0 &&
             dr !== 0 &&
@@ -187,7 +180,6 @@ export class NavGrid {
       cells.push(this.center(k % this.cols, Math.floor(k / this.cols)));
     }
     cells.reverse();
-    // String pulling: keep only the waypoints needed for line of sight.
     const first = cells[0];
     if (!first) {
       return null;
@@ -208,7 +200,6 @@ export class NavGrid {
     return out;
   }
 
-  // Back-and-forth lanes across a rectangle, keeping only reachable stretches.
   coverage(min: THREE.Vector2, max: THREE.Vector2, spacing: number) {
     const points: Array<THREE.Vector2> = [];
     let flip = false;

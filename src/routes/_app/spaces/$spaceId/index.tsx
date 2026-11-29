@@ -5,7 +5,6 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
 import { Composer } from "@/components/composer";
-import { LiveDevices } from "@/components/live-devices";
 import { deviceTypeMeta, spaceKindMeta } from "@/components/space-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -97,8 +96,6 @@ function SpacePage() {
         {space.description && (
           <p className="mt-4 max-w-prose">{space.description}</p>
         )}
-
-        <LiveDevices spaceId={space.id} />
 
         <div className="mt-8">
           <Composer placeholder={`Ask about ${space.name}…`} onSubmit={ask} />

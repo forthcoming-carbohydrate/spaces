@@ -9,7 +9,6 @@ export function lensCamera(fov: number) {
   return new THREE.PerspectiveCamera(fov, FRAME_WIDTH / FRAME_HEIGHT, 0.02, 40);
 }
 
-// A wall-mounted security camera aimed at `target`.
 export function securityCamera(
   space: SimSpace,
   opts: {

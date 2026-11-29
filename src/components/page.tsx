@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
-/** Standard content page: centered column with a serif title row. */
 export function Page({
   title,
   actions,

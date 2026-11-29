@@ -15,9 +15,7 @@ import type {
   LiveMessage,
 } from "../src/lib/device-protocol";
 
-// Device hub: the cloud side of the device protocol. Gateways (one per space)
-// connect over /api/gateway; apps read and drive devices through the routes
-// below. State is in memory, which is fine for a single-process prototype.
+// In-memory state: fine for a single-process prototype.
 
 const ACTION_TIMEOUT_MS = 90_000;
 

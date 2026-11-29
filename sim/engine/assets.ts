@@ -46,8 +46,6 @@ export async function loadAssets(onProgress: (fraction: number) => void) {
   );
 }
 
-// Wrap a model so it is at real-world scale, its footprint is centred on the
-// origin and it sits on y = 0.
 function normalize(scene: THREE.Object3D, height: number | undefined) {
   let box = new THREE.Box3().setFromObject(scene);
   if (height) {
@@ -102,7 +100,6 @@ function texture(id: string, repeat: [number, number], color = false) {
   return t;
 }
 
-// A PBR material from a Poly Haven texture set. `repeat` is in tiles per UV unit.
 // With `paint`, only the relief is kept: a flat colour over the texture's bumps.
 export function surface(
   id: string,

@@ -1,26 +1,15 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
-import {
-  actionResultSchema,
-  decodeFrame,
-  isArrayBuffer,
-  liveMessageSchema,
-} from "@/lib/device-protocol";
-import type { ActionResult, LiveDevice } from "@/lib/device-protocol";
-
-// Live view of a space's hardware, via the Spaces device API. One socket per
-// space, shared by every component that asks for it.
+import { useEffect, useSyncExternalStore } from "react";
+import { liveMessageSchema } from "@/lib/device-protocol";
+import type { LiveDevice } from "@/lib/device-protocol";
 
 type Snapshot = {
-  connected: boolean; // socket to the Spaces API is open
-  online: boolean; // the space's gateway is connected
+  online: boolean;
   devices: Array<LiveDevice>;
 };
 
 class LiveSpace {
-  snapshot: Snapshot = { connected: false, online: false, devices: [] };
-  private frames = new Map<string, string>();
+  snapshot: Snapshot = { online: false, devices: [] };
   private listeners = new Set<() => void>();
-  private frameListeners = new Set<() => void>();
   private ws: WebSocket | null = null;
   private users = 0;
   private closed = true;
@@ -51,33 +40,6 @@ class LiveSpace {
     };
   };
 
-  subscribeFrames = (listener: () => void) => {
-    this.frameListeners.add(listener);
-    return () => {
-      this.frameListeners.delete(listener);
-    };
-  };
-
-  frame(deviceId: string) {
-    return this.frames.get(deviceId);
-  }
-
-  async run(
-    deviceId: string,
-    action: string,
-    args: Record<string, string | number> = {},
-  ): Promise<ActionResult> {
-    const res = await fetch(
-      `/api/spaces/${encodeURIComponent(this.spaceId)}/devices/${encodeURIComponent(deviceId)}/actions/${encodeURIComponent(action)}`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(args),
-      },
-    );
-    return actionResultSchema.parse(await res.json());
-  }
-
   private set(next: Partial<Snapshot>) {
     this.snapshot = { ...this.snapshot, ...next };
     for (const listener of this.listeners) {
@@ -92,11 +54,9 @@ class LiveSpace {
     );
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
     const ws = new WebSocket(url);
-    ws.binaryType = "arraybuffer";
     this.ws = ws;
-    ws.addEventListener("open", () => this.set({ connected: true }));
     ws.addEventListener("close", () => {
-      this.set({ connected: false });
+      this.set({ online: false });
       if (!this.closed) {
         this.retry = setTimeout(() => this.connect(), 1500);
       }
@@ -104,21 +64,6 @@ class LiveSpace {
     ws.addEventListener("message", (event: MessageEvent<unknown>) => {
       if (typeof event.data === "string") {
         this.receive(event.data);
-        return;
-      }
-      if (isArrayBuffer(event.data)) {
-        const { deviceId, jpeg } = decodeFrame(event.data);
-        const previous = this.frames.get(deviceId);
-        this.frames.set(
-          deviceId,
-          URL.createObjectURL(new Blob([jpeg], { type: "image/jpeg" })),
-        );
-        if (previous) {
-          URL.revokeObjectURL(previous);
-        }
-        for (const listener of this.frameListeners) {
-          listener();
-        }
       }
     });
   }
@@ -155,38 +100,5 @@ function liveSpace(spaceId: string) {
 export function useLiveSpace(spaceId: string) {
   const space = liveSpace(spaceId);
   useEffect(() => space.acquire(), [space]);
-  const snapshot = useSyncExternalStore(space.subscribe, () => space.snapshot);
-  return { ...snapshot, space };
+  return useSyncExternalStore(space.subscribe, () => space.snapshot);
 }
-
-export function useFrame(space: LiveSpace, deviceId: string) {
-  return useSyncExternalStore(space.subscribeFrames, () =>
-    space.frame(deviceId),
-  );
-}
-
-// Run a device action, tracking whether it's in flight and how it ended.
-export function useDeviceAction(space: LiveSpace, deviceId: string) {
-  const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  async function run(
-    action: string,
-    args: Record<string, string | number> = {},
-  ) {
-    setPending(action);
-    setError(null);
-    try {
-      const result = await space.run(deviceId, action, args);
-      if (!result.ok) {
-        setError(result.error);
-      }
-    } catch {
-      setError("Couldn't reach Spaces");
-    } finally {
-      setPending(null);
-    }
-  }
-  return { pending, error, run };
-}
-
-export type { LiveSpace };

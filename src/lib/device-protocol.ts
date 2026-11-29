@@ -1,13 +1,5 @@
 import { z } from "zod";
 
-// The contract between hardware in a space and the Spaces cloud.
-//
-// A gateway (a hub in the space; in development, the simulator in sim/) opens a
-// WebSocket to /api/gateway and announces its space and devices. Devices then
-// stream state and camera frames up, and the cloud sends actions down. Apps
-// (and later, Claude) never talk to hardware directly: they go through the
-// REST and live endpoints in server/devices.ts.
-
 export const deviceKinds = ["camera", "sensor", "vacuum", "arm"] as const;
 export type DeviceKind = (typeof deviceKinds)[number];
 
@@ -34,7 +26,6 @@ export const deviceDescriptorSchema = z.object({
   kind: z.enum(deviceKinds),
   area: z.string(),
   model: z.string(),
-  // True when the device streams camera frames.
   video: z.boolean().default(false),
   actions: z.array(actionSchema).default([]),
 });
@@ -52,7 +43,6 @@ export const actionResultSchema = z.discriminatedUnion("ok", [
 ]);
 export type ActionResult = z.infer<typeof actionResultSchema>;
 
-// Gateway -> cloud.
 export const gatewayMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("hello"),
@@ -74,7 +64,6 @@ export const gatewayMessageSchema = z.discriminatedUnion("type", [
 ]);
 export type GatewayMessage = z.infer<typeof gatewayMessageSchema>;
 
-// Cloud -> gateway.
 export const gatewayCommandSchema = z.object({
   type: z.literal("action"),
   requestId: z.string(),
@@ -84,7 +73,6 @@ export const gatewayCommandSchema = z.object({
 });
 export type GatewayCommand = z.infer<typeof gatewayCommandSchema>;
 
-// Cloud -> app, over /api/spaces/:spaceId/live.
 const liveDeviceSchema = deviceDescriptorSchema.extend({ state: stateSchema });
 export type LiveDevice = z.infer<typeof liveDeviceSchema>;
 
