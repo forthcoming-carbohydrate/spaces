@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
 import { Composer } from "@/components/composer";
+import { LiveDevices } from "@/components/live-devices";
 import { deviceTypeMeta, spaceKindMeta } from "@/components/space-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,8 @@ import {
   timeAgo,
   useSpace,
 } from "@/lib/spaces";
-import type { DeviceType, NewDeviceInput, Space } from "@/lib/spaces";
+import { useLiveSpace } from "@/lib/live-devices";
+import type { Device, DeviceType, NewDeviceInput, Space } from "@/lib/spaces";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
   component: SpacePage,
@@ -95,6 +97,8 @@ function SpacePage() {
         {space.description && (
           <p className="mt-4 max-w-prose">{space.description}</p>
         )}
+
+        <LiveDevices spaceId={space.id} />
 
         <div className="mt-8">
           <Composer placeholder={`Ask about ${space.name}…`} onSubmit={ask} />
@@ -199,7 +203,15 @@ function InstructionsCard({ space }: { space: Space }) {
 
 function DevicesCard({ space }: { space: Space }) {
   const [open, setOpen] = useState(false);
-  const online = space.devices.filter((d) => d.status === "online").length;
+  const live = useLiveSpace(space.id);
+  // Devices the space's gateway reports are authoritative for status.
+  const status = (d: Device) =>
+    live.devices.some((l) => l.id === d.id)
+      ? live.online
+        ? "online"
+        : "offline"
+      : d.status;
+  const online = space.devices.filter((d) => status(d) === "online").length;
 
   return (
     <Card size="sm">
@@ -240,11 +252,11 @@ function DevicesCard({ space }: { space: Space }) {
                   </span>
                   <span
                     className={
-                      d.status === "online"
+                      status(d) === "online"
                         ? "size-2 shrink-0 rounded-full bg-green-500"
                         : "size-2 shrink-0 rounded-full bg-muted-foreground/40"
                     }
-                    title={d.status}
+                    title={status(d)}
                   />
                   <Button
                     variant="ghost"

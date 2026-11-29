@@ -20,6 +20,7 @@ export const deviceTypes = [
   "speaker",
   "lock",
   "display",
+  "robot",
 ] as const;
 export type DeviceType = (typeof deviceTypes)[number];
 
@@ -62,7 +63,7 @@ export type Space = NewSpaceInput & {
   conversations: Array<Conversation>;
 };
 
-const STORAGE_KEY = "spaces.v1";
+const STORAGE_KEY = "spaces.v2";
 const storedSpacesSchema = z.array(
   z.custom<Space>(
     (v) => typeof v === "object" && v !== null && "id" in v && "devices" in v,
@@ -70,6 +71,7 @@ const storedSpacesSchema = z.array(
 );
 const HOUR = 60 * 60 * 1000;
 
+// Device ids match the hardware the simulator (sim/) reports for each space.
 function seed(): Array<Space> {
   const now = Date.now();
   return [
@@ -79,38 +81,38 @@ function seed(): Array<Space> {
       kind: "workshop",
       location: "Detached garage",
       description:
-        "Furniture builds and repairs. Table saw, planer, and a finishing corner.",
+        "Furniture builds and repairs. Table saw, drill press, and a bench arm for fetching parts.",
       instructions:
         "Flag anyone at the table saw without eye protection. Keep humidity between 35–50% for stock acclimation.",
-      areas: ["Bench", "Saw station", "Finishing corner"],
+      areas: ["Bench", "Shop floor"],
       devices: [
         {
-          id: "d1",
-          name: "Overhead cam",
+          id: "arm",
+          name: "Bench arm",
+          type: "robot",
+          area: "Bench",
+          status: "online",
+        },
+        {
+          id: "bench-cam",
+          name: "Bench camera",
           type: "camera",
           area: "Bench",
           status: "online",
         },
         {
-          id: "d2",
-          name: "Saw cam",
+          id: "shop-cam",
+          name: "Shop camera",
           type: "camera",
-          area: "Saw station",
+          area: "Shop floor",
           status: "online",
         },
         {
-          id: "d3",
-          name: "Hygrometer",
+          id: "air",
+          name: "Air quality monitor",
           type: "sensor",
-          area: "Finishing corner",
+          area: "Shop floor",
           status: "online",
-        },
-        {
-          id: "d4",
-          name: "Dust collector plug",
-          type: "sensor",
-          area: "Saw station",
-          status: "offline",
         },
       ],
       conversations: [
@@ -125,7 +127,7 @@ function seed(): Array<Space> {
             },
             {
               role: "assistant",
-              text: "Looking at the saw cam from the last run, the boards are dropping as they leave the outfeed roller. Try supporting the outfeed end level with the bed, and feed boards butted end to end.",
+              text: "Looking at the shop camera from the last run, the boards are dropping as they leave the outfeed roller. Try supporting the outfeed end level with the bed, and feed boards butted end to end.",
             },
           ],
         },
@@ -135,49 +137,55 @@ function seed(): Array<Space> {
     },
     {
       id: "home",
-      name: "Home",
+      name: "Apartment",
       kind: "home",
       location: "Oakland, CA",
-      description: "The house: kitchen, living room, and the back garden.",
-      instructions:
-        "Quiet hours 10pm–7am. Don't announce anything on speakers then.",
-      areas: ["Kitchen", "Living room", "Entry", "Back garden"],
+      description: "Open-plan apartment: living room, kitchen, and dining.",
+      instructions: "Quiet hours 10pm–7am. Don't run the vacuum then.",
+      areas: ["Living room", "Kitchen"],
       devices: [
         {
-          id: "d5",
-          name: "Front door",
-          type: "lock",
-          area: "Entry",
+          id: "vacuum",
+          name: "Robot vacuum",
+          type: "robot",
+          area: "Living room",
           status: "online",
         },
         {
-          id: "d6",
-          name: "Kitchen speaker",
-          type: "speaker",
+          id: "living-cam",
+          name: "Living room camera",
+          type: "camera",
+          area: "Living room",
+          status: "online",
+        },
+        {
+          id: "kitchen-cam",
+          name: "Kitchen camera",
+          type: "camera",
           area: "Kitchen",
           status: "online",
         },
         {
-          id: "d7",
-          name: "Garden cam",
-          type: "camera",
-          area: "Back garden",
+          id: "thermostat",
+          name: "Thermostat",
+          type: "sensor",
+          area: "Living room",
           status: "online",
         },
       ],
       conversations: [
         {
           id: "c2",
-          title: "Did the tomatoes get watered?",
+          title: "Is the floor under the table clean?",
           updatedAt: now - 26 * HOUR,
           messages: [
             {
               role: "user",
-              text: "Did the tomatoes get watered this morning?",
+              text: "Is the floor under the dining table clean?",
             },
             {
               role: "assistant",
-              text: "Yes. The garden cam shows the drip line running from 6:02 to 6:20am, and the soil looks dark around all four plants.",
+              text: "Not quite. The kitchen camera shows crumbs under the table, mostly around the chairs. The vacuum is docked at 100%, so I can send it to clean the kitchen.",
             },
           ],
         },

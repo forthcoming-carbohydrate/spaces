@@ -1,4 +1,5 @@
 import {
+  Bot,
   Briefcase,
   Camera,
   Hammer,
@@ -37,4 +38,5 @@ export const deviceTypeMeta: Record<
   speaker: { label: "Speaker", icon: Volume2 },
   lock: { label: "Lock", icon: Lock },
   display: { label: "Display", icon: Monitor },
+  robot: { label: "Robot", icon: Bot },
 };

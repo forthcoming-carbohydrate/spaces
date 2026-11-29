@@ -10,4 +10,11 @@ export default defineConfig({
     "src/components/ui/**",
     "src/routeTree.gen.ts",
   ],
+  overrides: [
+    {
+      // three.js (`import * as THREE`) and Rapier are idiomatically namespace-imported.
+      files: ["sim/**"],
+      rules: { "import/no-namespace": "off" },
+    },
+  ],
 });
