@@ -43,7 +43,7 @@ beforeEach(() => {
   assistant = new FakeAssistant();
   app = new Hono()
     .basePath("/api")
-    .route("/", spaceRoutes(store, assistant))
+    .route("/", spaceRoutes(store, assistant, offline))
     .route("/", deviceRoutes(store, offline));
 });
 
@@ -547,7 +547,25 @@ describe("conversations", () => {
       name: "Woodshop",
       instructions: "Wear goggles.",
     });
-    expect(first?.devices).toMatchObject([{ name: "Saw cam" }]);
+    expect(first?.devices).toEqual([
+      {
+        id: expect.any(String),
+        name: "Saw cam",
+        kind: "camera",
+        manufacturer: "Lumen",
+        model: "W2",
+        description: expect.any(String),
+        online: false,
+        serialNumber: null,
+        firmwareVersion: null,
+        area: null,
+        state: null,
+        capabilities: expect.arrayContaining([
+          { name: "device_info", description: expect.any(String) },
+          { name: "capture_frame", description: expect.any(String) },
+        ]),
+      },
+    ]);
     expect(second).toMatchObject({
       text: "Again",
       sessionId: "sesn-1",

@@ -54,6 +54,22 @@ export const deviceInfoSchema = z.object({
 });
 export type DeviceInfo = z.infer<typeof deviceInfoSchema>;
 
+// What the assistant is given about a device when a chat starts.
+export type DeviceSnapshot = {
+  id: string;
+  name: string;
+  kind: DeviceKind | null;
+  manufacturer: string | null;
+  model: string | null;
+  description: string | null;
+  online: boolean;
+  serialNumber: string | null;
+  firmwareVersion: string | null;
+  area: string | null;
+  state: Record<string, string | number | boolean | null> | null;
+  capabilities: Array<{ name: string; description: string }>;
+};
+
 export type DeviceStatus = {
   online: boolean;
   info: DeviceInfo | null;

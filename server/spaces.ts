@@ -10,6 +10,8 @@ import {
 } from "../src/lib/space-schema";
 import type { Message } from "../src/lib/space-schema";
 import type { AgentTurn, Assistant } from "./agent";
+import { createHardware } from "./hardware";
+import type { Hardware } from "./hardware";
 import type { ConversationStore, DeviceStore, SpaceStore } from "./store";
 import { notFound, validate } from "./validate";
 
@@ -20,7 +22,12 @@ type AgentReply =
 export function spaceRoutes(
   store: SpaceStore & DeviceStore & ConversationStore,
   assistant?: Assistant,
+  hardware: Hardware = createHardware(),
 ) {
+  async function spaceDevices(spaceId: string) {
+    return (await store.listDevices({ spaceId })).map(hardware.snapshot);
+  }
+
   async function ask(turn: AgentTurn): Promise<AgentReply> {
     if (!assistant) {
       return {
@@ -164,7 +171,7 @@ export function spaceRoutes(
         }
         const reply = await ask({
           space,
-          devices: await store.listDevices({ spaceId: space.id }),
+          devices: await spaceDevices(space.id),
           history: [],
           text: c.req.valid("json").text,
         });
@@ -203,7 +210,7 @@ export function spaceRoutes(
         }
         const reply = await ask({
           space,
-          devices: await store.listDevices({ spaceId: space.id }),
+          devices: await spaceDevices(space.id),
           history: conversation.messages,
           sessionId: conversation.sessionId,
           text: c.req.valid("json").text,

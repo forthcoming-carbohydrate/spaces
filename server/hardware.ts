@@ -5,6 +5,7 @@ import { deviceInfoSchema } from "../src/lib/device-schema";
 import type {
   Device,
   DeviceInfo,
+  DeviceSnapshot,
   DeviceType,
   ToolInfo,
   ToolResult,
@@ -363,7 +364,29 @@ export function createHardware(link: HardwareLink = gatewayLink) {
     return type ? createMcpHandler(() => mcpServer(device, type)) : undefined;
   }
 
-  return { listTools, readDeviceInfo, callTool, mcpHandler };
+  function snapshot(device: Device): DeviceSnapshot {
+    const type = findDeviceType(device.typeId);
+    const live = link.liveDevice(device.id);
+    return {
+      id: device.id,
+      name: device.name,
+      kind: type?.kind ?? null,
+      manufacturer: type?.manufacturer ?? null,
+      model: type?.model ?? null,
+      description: type?.description ?? null,
+      online: readDeviceInfo(device) !== null,
+      serialNumber: live?.serialNumber ?? null,
+      firmwareVersion: live?.firmwareVersion ?? null,
+      area: live?.area ?? null,
+      state: live?.state ?? null,
+      capabilities: listTools(device).map(({ name, description }) => ({
+        name,
+        description,
+      })),
+    };
+  }
+
+  return { listTools, readDeviceInfo, callTool, mcpHandler, snapshot };
 }
 
 export type Hardware = ReturnType<typeof createHardware>;
