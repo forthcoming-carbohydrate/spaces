@@ -7,6 +7,7 @@ import type {
   Finding,
   NewFindingInput,
   Space,
+  Step,
 } from "../src/lib/space-schema";
 import type { AgentTurn, Assistant } from "./agent";
 import { deviceRoutes } from "./devices";
@@ -24,6 +25,7 @@ let assistant: FakeAssistant;
 class FakeAssistant implements Assistant {
   turns: Array<AgentTurn> = [];
   failWith: string | undefined;
+  steps: Array<Step> = [];
 
   async reply(turn: AgentTurn) {
     this.turns.push(structuredClone(turn));
@@ -33,6 +35,7 @@ class FakeAssistant implements Assistant {
     return {
       sessionId: turn.sessionId ?? `sesn-${this.turns.length}`,
       text: `Reply to: ${turn.text}`,
+      steps: this.steps,
     };
   }
 }
@@ -43,7 +46,7 @@ beforeEach(() => {
   assistant = new FakeAssistant();
   app = new Hono()
     .basePath("/api")
-    .route("/", spaceRoutes(store, assistant))
+    .route("/", spaceRoutes(store, assistant, offline))
     .route("/", deviceRoutes(store, offline));
 });
 
@@ -299,12 +302,12 @@ describe("space devices", () => {
     const device = await addDevice(a.id);
     await call("PUT", `/spaces/${b.id}/devices/${device.id}`);
     await call("DELETE", `/spaces/${a.id}/devices/${device.id}`);
-    expect((await call<Space>("GET", `/spaces/${a.id}`)).body.deviceIds).toEqual(
-      [],
-    );
-    expect((await call<Space>("GET", `/spaces/${b.id}`)).body.deviceIds).toEqual(
-      [device.id],
-    );
+    expect(
+      (await call<Space>("GET", `/spaces/${a.id}`)).body.deviceIds,
+    ).toEqual([]);
+    expect(
+      (await call<Space>("GET", `/spaces/${b.id}`)).body.deviceIds,
+    ).toEqual([device.id]);
   });
 
   test("unknown space or device is 404", async () => {
@@ -547,12 +550,54 @@ describe("conversations", () => {
       name: "Woodshop",
       instructions: "Wear goggles.",
     });
-    expect(first?.devices).toMatchObject([{ name: "Saw cam" }]);
+    expect(first?.devices).toEqual([
+      {
+        id: expect.any(String),
+        name: "Saw cam",
+        kind: "camera",
+        manufacturer: "Lumen",
+        model: "W2",
+        description: expect.any(String),
+        online: false,
+        serialNumber: null,
+        firmwareVersion: null,
+        area: null,
+        state: null,
+        capabilities: expect.arrayContaining([
+          { name: "device_info", description: expect.any(String) },
+          { name: "capture_frame", description: expect.any(String) },
+        ]),
+      },
+    ]);
     expect(second).toMatchObject({
       text: "Again",
       sessionId: "sesn-1",
       history: started.body.messages,
     });
+  });
+
+  test("the agent's steps are stored with its reply", async () => {
+    const space = await createSpace();
+    assistant.steps = [
+      { type: "text", text: "Let me check." },
+      {
+        type: "tool",
+        name: "read",
+        summary: "Read arm.json",
+        input: '{"file_path":"/x/arm.json"}',
+        output: "{}",
+        isError: false,
+      },
+    ];
+    const started = await call<Conversation>(
+      "POST",
+      `/spaces/${space.id}/conversations`,
+      { text: "Hi" },
+    );
+    expect(started.body.messages).toEqual([
+      { role: "user", text: "Hi" },
+      { role: "assistant", text: "Reply to: Hi", steps: assistant.steps },
+    ]);
   });
 
   test("an agent failure is a 502 and stores nothing", async () => {

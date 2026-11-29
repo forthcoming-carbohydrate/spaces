@@ -22,6 +22,7 @@ export type {
   Message,
   NewSpaceInput,
   Space,
+  Step,
 } from "@/lib/space-schema";
 export { newSpaceSchema } from "@/lib/space-schema";
 
