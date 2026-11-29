@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { z } from "zod";
 import { ChatView } from "@/components/chat-view";
 import { Composer } from "@/components/composer";
 import { NotFound } from "@/components/not-found";
@@ -38,24 +37,27 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { useDeviceStatus } from "@/lib/live-devices";
+import {
+  useAddDeviceToSpace,
+  useDevices,
+  useDeviceStatus,
+  useOnlineCount,
+  useRemoveDeviceFromSpace,
+} from "@/lib/devices";
+import type { Device } from "@/lib/devices";
 import {
   isNotFound,
-  newDeviceSchema,
   timeAgo,
-  useAddDevice,
   useDeleteSpace,
   useFindings,
-  useRemoveDevice,
   useSetFindingSeen,
   useSpace,
   useSpaceConversations,
   useUpdateSpace,
 } from "@/lib/spaces";
-import type { Finding, NewDeviceInput, Space } from "@/lib/spaces";
+import type { Finding, Space } from "@/lib/spaces";
 import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
@@ -311,7 +313,8 @@ function FindingsSection({ space }: { space: Space }) {
 
 function FindingRow({ space, finding }: { space: Space; finding: Finding }) {
   const setSeen = useSetFindingSeen(space.id);
-  const device = space.devices.find((d) => d.id === finding.deviceId);
+  const { data: devices } = useDevices(space.id);
+  const device = devices?.find((d) => d.id === finding.deviceId);
 
   return (
     <li className="group/finding flex items-start gap-3 px-1 py-3">
@@ -456,18 +459,17 @@ function InstructionsCard({ space }: { space: Space }) {
 
 function DevicesCard({ space }: { space: Space }) {
   const [open, setOpen] = useState(false);
-  const status = useDeviceStatus(space);
-  const removeDevice = useRemoveDevice(space.id);
-  const online = space.devices.filter((d) => status(d) === "online").length;
+  const { data: devices = [] } = useDevices(space.id);
+  const online = useOnlineCount(space.deviceIds);
 
   return (
     <Card size="sm">
       <CardHeader>
         <CardTitle>Devices</CardTitle>
         <CardDescription>
-          {space.devices.length === 0
-            ? "MCP servers for cameras, sensors and other hardware"
-            : `${online} of ${space.devices.length} online`}
+          {space.deviceIds.length === 0
+            ? "Cameras, sensors and other hardware in this space"
+            : `${online} of ${space.deviceIds.length} online`}
         </CardDescription>
         <CardAction>
           <Button
@@ -480,48 +482,54 @@ function DevicesCard({ space }: { space: Space }) {
           </Button>
         </CardAction>
       </CardHeader>
-      {space.devices.length > 0 && (
+      {devices.length > 0 && (
         <CardContent>
           <ul className="-mx-1 space-y-0.5">
-            {space.devices.map((d) => (
-              <li
-                key={d.id}
-                className="group/device flex items-center gap-2 rounded-md px-1 py-1 hover:bg-accent/50"
-              >
-                <span
-                  className={
-                    status(d) === "online"
-                      ? "size-2 shrink-0 rounded-full bg-green-500"
-                      : "size-2 shrink-0 rounded-full bg-muted-foreground/40"
-                  }
-                  title={status(d)}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">{d.name}</span>
-                  <span
-                    className="block truncate font-mono text-xs text-muted-foreground"
-                    title={d.mcpUrl}
-                  >
-                    {d.mcpUrl}
-                  </span>
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={`Remove ${d.name}`}
-                  className="opacity-0 group-hover/device:opacity-100 focus-visible:opacity-100"
-                  disabled={removeDevice.isPending}
-                  onClick={() => removeDevice.mutate(d.id)}
-                >
-                  <X />
-                </Button>
-              </li>
+            {devices.map((d) => (
+              <SpaceDeviceRow key={d.id} space={space} device={d} />
             ))}
           </ul>
         </CardContent>
       )}
       {open && <AddDeviceDialog space={space} onClose={() => setOpen(false)} />}
     </Card>
+  );
+}
+
+function SpaceDeviceRow({ space, device }: { space: Space; device: Device }) {
+  const { data: status } = useDeviceStatus(device.id);
+  const remove = useRemoveDeviceFromSpace(space.id);
+  const info = status?.info;
+
+  return (
+    <li className="group/device flex items-center gap-2 rounded-md px-1 py-1 hover:bg-accent/50">
+      <span
+        className={
+          status?.online
+            ? "size-2 shrink-0 rounded-full bg-green-500"
+            : "size-2 shrink-0 rounded-full bg-muted-foreground/40"
+        }
+        title={status?.online ? "online" : "offline"}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{device.name}</span>
+        {info && (
+          <span className="block truncate text-xs text-muted-foreground">
+            {info.manufacturer} {info.model} · SN {info.serialNumber}
+          </span>
+        )}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label={`Remove ${device.name} from ${space.name}`}
+        className="opacity-0 group-hover/device:opacity-100 focus-visible:opacity-100"
+        disabled={remove.isPending}
+        onClick={() => remove.mutate(device.id)}
+      >
+        <X />
+      </Button>
+    </li>
   );
 }
 
@@ -532,22 +540,11 @@ function AddDeviceDialog({
   space: Space;
   onClose: () => void;
 }) {
-  const addDevice = useAddDevice(space.id);
-  const [errors, setErrors] = useState<
-    Partial<Record<keyof NewDeviceInput, Array<string>>>
-  >({});
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = Object.fromEntries(new FormData(event.currentTarget));
-    const parsed = newDeviceSchema.safeParse(form);
-    if (!parsed.success) {
-      setErrors(z.flattenError(parsed.error).fieldErrors);
-      return;
-    }
-    setErrors({});
-    addDevice.mutate(parsed.data, { onSuccess: onClose });
-  }
+  const { data: devices } = useDevices();
+  const add = useAddDeviceToSpace(space.id);
+  const available = (devices ?? []).filter(
+    (d) => !space.deviceIds.includes(d.id),
+  );
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -555,55 +552,40 @@ function AddDeviceDialog({
         <DialogHeader>
           <DialogTitle>Add a device</DialogTitle>
           <DialogDescription>
-            Connect a device in {space.name} by its MCP server.
+            Choose a device to use in {space.name}. A device can be in more
+            than one space.
           </DialogDescription>
         </DialogHeader>
-        <form
-          id="add-device"
-          onSubmit={submit}
-          noValidate
-          className="space-y-4"
-        >
-          <div className="space-y-2">
-            <Label htmlFor="device-name">Name</Label>
-            <Input
-              id="device-name"
-              name="name"
-              placeholder="e.g. Bench cam"
-              autoFocus
-              aria-invalid={Boolean(errors.name)}
-            />
-            {errors.name && (
-              <p className="text-sm text-destructive">{errors.name[0]}</p>
-            )}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="device-mcp-url">MCP URL</Label>
-            <Input
-              id="device-mcp-url"
-              name="mcpUrl"
-              type="url"
-              placeholder="https://bench-cam.local/mcp"
-              aria-invalid={Boolean(errors.mcpUrl)}
-            />
-            {errors.mcpUrl && (
-              <p className="text-sm text-destructive">{errors.mcpUrl[0]}</p>
-            )}
-          </div>
-        </form>
-        {addDevice.error && (
-          <p className="text-sm text-destructive">{addDevice.error.message}</p>
+        {devices && available.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Every device is already in this space.{" "}
+            <Link to="/devices" className="underline">
+              Add a new device
+            </Link>{" "}
+            from the device library.
+          </p>
+        ) : (
+          <ul className="-mx-1 max-h-80 space-y-0.5 overflow-y-auto">
+            {available.map((d) => (
+              <li key={d.id}>
+                <button
+                  type="button"
+                  disabled={add.isPending}
+                  onClick={() => add.mutate(d.id, { onSuccess: onClose })}
+                  className="w-full rounded-md px-2 py-1.5 text-left hover:bg-accent/50"
+                >
+                  {d.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {add.error && (
+          <p className="text-sm text-destructive">{add.error.message}</p>
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
             Cancel
-          </Button>
-          <Button
-            type="submit"
-            form="add-device"
-            disabled={addDevice.isPending}
-          >
-            Add device
           </Button>
         </DialogFooter>
       </DialogContent>

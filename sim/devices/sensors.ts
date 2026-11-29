@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { SimDevice, SimSpace } from "../engine/space";
+import { serialNumber } from "./serial";
 
 // Slow, smooth drift: a few incommensurate sines, so readings look alive
 // without being random from frame to frame.
@@ -63,7 +64,9 @@ export function thermostat(
       name: "Thermostat",
       kind: "sensor",
       area: opts.area,
-      model: "Smart thermostat",
+      model: "Hearth T4",
+      serialNumber: serialNumber("HT4", opts.id),
+      firmwareVersion: "4.2.1",
       video: false,
       actions: [],
     },
@@ -111,7 +114,9 @@ export function airMonitor(
       name: "Air quality monitor",
       kind: "sensor",
       area: opts.area,
-      model: "PM2.5 / climate monitor",
+      model: "Aeris AQ-1",
+      serialNumber: serialNumber("AQ1", opts.id),
+      firmwareVersion: "1.8.0",
       video: false,
       actions: [],
     },

@@ -1,10 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import type { Device } from "../src/lib/device-schema";
 import type { Message, Space } from "../src/lib/space-schema";
 
 export type AgentTurn = {
   space: Space;
+  devices: Array<Device>;
   history: Array<Message>;
   sessionId?: string;
   text: string;
@@ -19,14 +21,18 @@ export class AgentError extends Error {}
 // Sessions are capped so a runaway conversation can't spend more than this.
 export const SESSION_BUDGET_CENTS = "100";
 
-function spaceContext(space: Space, history: Array<Message>) {
-  const devices = space.devices.length
-    ? space.devices.map((d) => `- ${d.name}`).join("\n")
+function spaceContext(
+  space: Space,
+  devices: Array<Device>,
+  history: Array<Message>,
+) {
+  const deviceList = devices.length
+    ? devices.map((d) => `- ${d.name}`).join("\n")
     : "(none yet)";
   const lines = [
     `This conversation is about the user's space "${space.name}".`,
     `Owner's instructions for this space:\n${space.instructions || "(none)"}`,
-    `Connected devices:\n${devices}`,
+    `Connected devices:\n${deviceList}`,
     "You can't see device data yet, so don't claim to have looked at a camera or sensor.",
   ];
   if (history.length > 0) {
@@ -45,7 +51,7 @@ export class ManagedAgentAssistant implements Assistant {
     private environmentId: string,
   ) {}
 
-  async reply({ space, history, sessionId, text }: AgentTurn) {
+  async reply({ space, devices, history, sessionId, text }: AgentTurn) {
     const events: Anthropic.Beta.Sessions.EventSendParams["events"] = [
       { type: "user.message", content: [{ type: "text", text }] },
     ];
@@ -64,7 +70,7 @@ export class ManagedAgentAssistant implements Assistant {
       // The API only accepts a system.message as the last event in a request.
       events.push({
         type: "system.message",
-        content: [{ type: "text", text: spaceContext(space, history) }],
+        content: [{ type: "text", text: spaceContext(space, devices, history) }],
       });
     }
 

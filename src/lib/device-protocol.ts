@@ -32,6 +32,8 @@ export const deviceDescriptorSchema = z.object({
   kind: z.enum(deviceKinds),
   area: z.string(),
   model: z.string(),
+  serialNumber: z.string(),
+  firmwareVersion: z.string(),
   video: z.boolean().default(false),
   actions: z.array(actionSchema).default([]),
 });
@@ -79,22 +81,7 @@ export const gatewayCommandSchema = z.object({
 });
 export type GatewayCommand = z.infer<typeof gatewayCommandSchema>;
 
-const liveDeviceSchema = deviceDescriptorSchema.extend({ state: stateSchema });
-export type LiveDevice = z.infer<typeof liveDeviceSchema>;
-
-export const liveMessageSchema = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("devices"),
-    online: z.boolean(),
-    devices: z.array(liveDeviceSchema),
-  }),
-  z.object({
-    type: z.literal("state"),
-    deviceId: z.string(),
-    state: stateSchema,
-  }),
-]);
-export type LiveMessage = z.infer<typeof liveMessageSchema>;
+export type LiveDevice = DeviceDescriptor & { state: DeviceState };
 
 // `instanceof ArrayBuffer`, but realm-independent.
 export function isArrayBuffer(value: unknown): value is ArrayBuffer {

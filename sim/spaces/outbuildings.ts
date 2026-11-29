@@ -2,6 +2,7 @@ import type { ActionResult } from "@/lib/device-protocol";
 import { drift, round } from "../devices/sensors";
 import type { GatewaySource } from "../engine/gateway";
 import type { SimDevice } from "../engine/space";
+import { serialNumber } from "../devices/serial";
 
 // Hardware that is online but not in any Klaus space yet, for the new-space
 // wizard to find. One hub serves a garage and a greenhouse. There is no 3D
@@ -30,6 +31,8 @@ export function outbuildingsHub(): GatewaySource {
         kind: "switch",
         area: "Garage",
         model: "Wi-Fi garage door controller",
+        serialNumber: serialNumber("GD2", "garage-door"),
+        firmwareVersion: "1.4.0",
         video: false,
         actions: [
           { name: "open", description: "Open the garage door.", params: {} },
@@ -49,6 +52,8 @@ export function outbuildingsHub(): GatewaySource {
         kind: "sensor",
         area: "Garage",
         model: "Wireless probe thermometer",
+        serialNumber: serialNumber("FP1", "freezer"),
+        firmwareVersion: "2.0.3",
         video: false,
         actions: [],
       },
@@ -61,6 +66,8 @@ export function outbuildingsHub(): GatewaySource {
         kind: "sensor",
         area: "Garage",
         model: "Floor leak sensor by the water heater",
+        serialNumber: serialNumber("AL1", "leak"),
+        firmwareVersion: "1.1.2",
         video: false,
         actions: [],
       },
@@ -73,6 +80,8 @@ export function outbuildingsHub(): GatewaySource {
         kind: "sensor",
         area: "Greenhouse",
         model: "Temperature and humidity sensor",
+        serialNumber: serialNumber("TH1", "greenhouse-climate"),
+        firmwareVersion: "1.8.0",
         video: false,
         actions: [],
       },
@@ -88,6 +97,8 @@ export function outbuildingsHub(): GatewaySource {
         kind: "sensor",
         area: "Greenhouse",
         model: "Capacitive soil probe, tomato bed",
+        serialNumber: serialNumber("RS2", "soil"),
+        firmwareVersion: "0.9.6",
         video: false,
         actions: [],
       },
@@ -100,6 +111,8 @@ export function outbuildingsHub(): GatewaySource {
         kind: "switch",
         area: "Greenhouse",
         model: "Solenoid valve on the drip line",
+        serialNumber: serialNumber("RV1", "irrigation"),
+        firmwareVersion: "3.2.1",
         video: false,
         actions: [
           {

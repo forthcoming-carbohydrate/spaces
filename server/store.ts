@@ -1,11 +1,15 @@
 import type {
+  Device,
+  DeviceQuery,
+  DeviceUpdate,
+  NewDeviceInput,
+} from "../src/lib/device-schema";
+import type {
   Conversation,
   ConversationSummary,
-  Device,
   Finding,
   FindingQuery,
   Message,
-  NewDeviceInput,
   NewFindingInput,
   NewSpace,
   Space,
@@ -19,16 +23,14 @@ export interface SpaceStore {
   updateSpace(id: string, patch: SpaceUpdate): Promise<Space | undefined>;
   deleteSpace(id: string): Promise<boolean>;
 
-  addDevice(
-    spaceId: string,
-    input: NewDeviceInput,
-  ): Promise<Device | undefined>;
-  updateDevice(
+  addDeviceToSpace(
     spaceId: string,
     deviceId: string,
-    patch: Partial<NewDeviceInput>,
-  ): Promise<Device | undefined>;
-  removeDevice(spaceId: string, deviceId: string): Promise<boolean>;
+  ): Promise<Space | undefined>;
+  removeDeviceFromSpace(
+    spaceId: string,
+    deviceId: string,
+  ): Promise<Space | undefined>;
 
   listFindings(spaceId: string, query?: FindingQuery): Promise<Array<Finding>>;
   addFinding(spaceId: string, input: NewFindingInput): Promise<Finding>;
@@ -37,6 +39,14 @@ export interface SpaceStore {
     findingId: string,
     patch: { seen: boolean },
   ): Promise<Finding | undefined>;
+}
+
+export interface DeviceStore {
+  listDevices(query?: DeviceQuery): Promise<Array<Device>>;
+  getDevice(id: string): Promise<Device | undefined>;
+  createDevice(input: NewDeviceInput): Promise<Device>;
+  updateDevice(id: string, patch: DeviceUpdate): Promise<Device | undefined>;
+  deleteDevice(id: string): Promise<boolean>;
 }
 
 export interface ConversationStore {
@@ -58,6 +68,7 @@ export interface ConversationStore {
 }
 
 export type Seed = {
+  devices: Array<Device>;
   spaces: Array<Space>;
   findings: Array<Finding>;
   conversations: Array<Conversation>;
@@ -75,15 +86,19 @@ function summarize({ messages: _, ...summary }: Conversation) {
 
 // In-memory: everything resets when the server restarts. Swap for a Postgres
 // implementation of the same interfaces when this deploys.
-export class MemoryStore implements SpaceStore, ConversationStore {
+export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
+  private devices = new Map<string, Device>();
   private spaces = new Map<string, Space>();
   private findings = new Map<string, Finding>();
   private conversations = new Map<string, Conversation>();
 
   constructor(
-    seed: Seed = { spaces: [], findings: [], conversations: [] },
+    seed: Seed = { devices: [], spaces: [], findings: [], conversations: [] },
     private now: () => number = Date.now,
   ) {
+    for (const d of seed.devices) {
+      this.devices.set(d.id, structuredClone(d));
+    }
     for (const s of seed.spaces) {
       this.spaces.set(s.id, structuredClone(s));
     }
@@ -112,7 +127,7 @@ export class MemoryStore implements SpaceStore, ConversationStore {
       id: newId(),
       name: input.name,
       instructions: input.instructions,
-      devices: (input.devices ?? []).map((d) => ({ id: newId(), ...d })),
+      deviceIds: input.deviceIds ?? [],
       guidelinesAcceptedAt: input.guidelinesAcceptedAt,
       createdAt: now,
       updatedAt: now,
@@ -142,35 +157,82 @@ export class MemoryStore implements SpaceStore, ConversationStore {
     return true;
   }
 
-  async addDevice(spaceId: string, input: NewDeviceInput) {
-    const device: Device = { id: newId(), ...input };
-    const space = this.mutateSpace(spaceId, (s) => s.devices.push(device));
-    return space && structuredClone(device);
-  }
-
-  async updateDevice(
-    spaceId: string,
-    deviceId: string,
-    patch: Partial<NewDeviceInput>,
-  ) {
-    const device = this.spaces
-      .get(spaceId)
-      ?.devices.find((d) => d.id === deviceId);
-    if (!device) {
+  async addDeviceToSpace(spaceId: string, deviceId: string) {
+    const space = this.spaces.get(spaceId);
+    if (!space || !this.devices.has(deviceId)) {
       return undefined;
     }
-    this.mutateSpace(spaceId, () => Object.assign(device, patch));
+    if (space.deviceIds.includes(deviceId)) {
+      return structuredClone(space);
+    }
+    return this.mutateSpace(spaceId, (s) => s.deviceIds.push(deviceId));
+  }
+
+  async removeDeviceFromSpace(spaceId: string, deviceId: string) {
+    const space = this.spaces.get(spaceId);
+    if (!space?.deviceIds.includes(deviceId)) {
+      return undefined;
+    }
+    return this.mutateSpace(spaceId, (s) => {
+      s.deviceIds = s.deviceIds.filter((id) => id !== deviceId);
+    });
+  }
+
+  async listDevices(query: DeviceQuery = {}) {
+    if (query.spaceId === undefined) {
+      return [...this.devices.values()]
+        .sort((a, b) => a.createdAt - b.createdAt)
+        .map((d) => structuredClone(d));
+    }
+    return (this.spaces.get(query.spaceId)?.deviceIds ?? []).flatMap((id) => {
+      const device = this.devices.get(id);
+      return device ? [structuredClone(device)] : [];
+    });
+  }
+
+  async getDevice(id: string) {
+    const device = this.devices.get(id);
+    return device && structuredClone(device);
+  }
+
+  async createDevice(input: NewDeviceInput) {
+    const now = this.now();
+    const device: Device = {
+      id: newId(),
+      name: input.name,
+      typeId: input.typeId,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.devices.set(device.id, device);
     return structuredClone(device);
   }
 
-  async removeDevice(spaceId: string, deviceId: string) {
-    const space = this.spaces.get(spaceId);
-    if (!space?.devices.some((d) => d.id === deviceId)) {
+  async updateDevice(id: string, patch: DeviceUpdate) {
+    const device = this.devices.get(id);
+    if (!device) {
+      return undefined;
+    }
+    Object.assign(device, patch, { updatedAt: this.now() });
+    return structuredClone(device);
+  }
+
+  async deleteDevice(id: string) {
+    if (!this.devices.delete(id)) {
       return false;
     }
-    this.mutateSpace(spaceId, (s) => {
-      s.devices = s.devices.filter((d) => d.id !== deviceId);
-    });
+    for (const space of this.spaces.values()) {
+      if (space.deviceIds.includes(id)) {
+        this.mutateSpace(space.id, (s) => {
+          s.deviceIds = s.deviceIds.filter((d) => d !== id);
+        });
+      }
+    }
+    for (const [fid, f] of this.findings) {
+      if (f.deviceId === id) {
+        this.findings.delete(fid);
+      }
+    }
     return true;
   }
 

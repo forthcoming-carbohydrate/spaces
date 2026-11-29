@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { model } from "../engine/assets";
 import type { SimDevice, SimSpace } from "../engine/space";
+import { serialNumber } from "./serial";
 
 export const FRAME_WIDTH = 640;
 export const FRAME_HEIGHT = 360;
@@ -48,7 +49,9 @@ export function securityCamera(
       name: opts.name,
       kind: "camera",
       area: opts.area,
-      model: "Wall camera, 1080p",
+      model: "Lumen W2",
+      serialNumber: serialNumber("LW2", opts.id),
+      firmwareVersion: "2.11.3",
       video: true,
       actions: [],
     },

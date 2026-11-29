@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { deviceKinds } from "@/lib/device-protocol";
 
-// A device the wizard can put in a new space. `ref` is `<hub>/<device id>`,
-// unique across every gateway that is connected.
+// A device the wizard can put in a new space: a stored device that is online
+// and in no space yet. `ref` is the device id; `hub` is the gateway it reports
+// through.
 export const availableDeviceSchema = z.object({
   ref: z.string(),
   hub: z.string(),
-  id: z.string(),
   name: z.string(),
   kind: z.enum(deviceKinds),
   area: z.string(),

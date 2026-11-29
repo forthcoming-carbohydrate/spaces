@@ -18,35 +18,52 @@ const device = (
   kind: actions.length ? "switch" : "sensor",
   area,
   model: "test",
+  serialNumber: `SN-${id}`,
+  firmwareVersion: "1.0.0",
   video: false,
   actions: actions.map((name) => ({ name, description: name, params: {} })),
   state: {},
 });
 
-const connected = [
-  { hub: "hub", device: device("freezer", "Garage") },
-  { hub: "hub", device: device("soil", "Greenhouse") },
-  { hub: "hub", device: device("valve", "Greenhouse", ["water"]) },
-  { hub: "workshop", device: device("arm", "Bench", ["pick"]) },
-];
+const connected = new Map(
+  [
+    device("freezer", "Garage"),
+    device("soil", "Greenhouse"),
+    device("valve", "Greenhouse", ["water"]),
+    device("arm", "Bench", ["pick"]),
+  ].map((d) => [d.id, d]),
+);
+
+const stored = (id: string, typeId: string) => ({
+  id,
+  name: id,
+  typeId,
+  createdAt: 0,
+  updatedAt: 0,
+});
 
 let app: Hono;
 let store: MemoryStore;
 
 beforeEach(async () => {
-  store = new MemoryStore();
+  store = new MemoryStore({
+    devices: [
+      stored("freezer", "frostline-p1"),
+      stored("soil", "rootwise-s2"),
+      stored("valve", "rainline-v1"),
+      stored("arm", "kestrel-ra5"),
+      stored("unplugged", "lumen-w2"),
+    ],
+    spaces: [],
+    findings: [],
+    conversations: [],
+  });
   const workshop = await store.createSpace({
     name: "Woodshop",
     instructions: "",
-    devices: [
-      {
-        name: "Arm",
-        mcpUrl: "http://x/mcp",
-        source: { hub: "workshop", deviceId: "arm" },
-      },
-    ],
+    deviceIds: ["arm"],
   });
-  expect(workshop.devices).toHaveLength(1);
+  expect(workshop.deviceIds).toEqual(["arm"]);
   app = new Hono()
     .basePath("/api")
     .route(
@@ -55,7 +72,10 @@ beforeEach(async () => {
         store,
         new ScriptedSetupAgent(),
         new KeywordPolicyReviewer(),
-        () => connected,
+        (id) => {
+          const live = connected.get(id);
+          return live && { hub: id === "arm" ? "workshop" : "hub", device: live };
+        },
       ),
     );
 });
@@ -85,12 +105,12 @@ async function walkToProposal() {
 }
 
 describe("setup", () => {
-  test("offers only devices that aren't in a space", async () => {
+  test("offers only online devices that aren't in a space", async () => {
     const { body } = await post<SetupState>("/setup");
-    expect(body.devices.map((d) => d.ref)).toEqual([
-      "hub/freezer",
-      "hub/soil",
-      "hub/valve",
+    expect(body.devices.map((d) => [d.hub, d.ref])).toEqual([
+      ["hub", "freezer"],
+      ["hub", "soil"],
+      ["hub", "valve"],
     ]);
     expect(body.step.type).toBe("question");
   });
@@ -99,27 +119,24 @@ describe("setup", () => {
     const { body } = await walkToProposal();
     expect(body.step).toMatchObject({
       type: "proposal",
-      proposal: { name: "Greenhouse", deviceRefs: ["hub/soil", "hub/valve"] },
+      proposal: { name: "Greenhouse", deviceRefs: ["soil", "valve"] },
     });
   });
 
-  test("creates the space with its gateway devices", async () => {
+  test("creates the space with its devices", async () => {
     const { body } = await walkToProposal();
     const res = await post<{ created: true; space: Space }>(
       `/setup/${body.id}/create`,
       {
         name: "Greenhouse",
         instructions: "Water when dry.",
-        deviceRefs: ["hub/soil", "hub/valve"],
+        deviceRefs: ["soil", "valve"],
         acceptGuidelines: true,
       },
     );
     expect(res.status).toBe(201);
     expect(res.body.space.guidelinesAcceptedAt).toBeNumber();
-    expect(res.body.space.devices.map((d) => d.source)).toEqual([
-      { hub: "hub", deviceId: "soil" },
-      { hub: "hub", deviceId: "valve" },
-    ]);
+    expect(res.body.space.deviceIds).toEqual(["soil", "valve"]);
     expect((await post("/setup/" + body.id + "/create", {})).status).toBe(400);
   });
 
@@ -168,14 +185,14 @@ describe("setup", () => {
     const body = {
       name: "Greenhouse",
       instructions: "",
-      deviceRefs: ["hub/soil", "hub/soil"],
+      deviceRefs: ["soil", "soil"],
       acceptGuidelines: true,
     };
     const created = await post<{ created: true; space: Space }>(
       `/setup/${first.body.id}/create`,
       body,
     );
-    expect(created.body.space.devices).toHaveLength(1);
+    expect(created.body.space.deviceIds).toEqual(["soil"]);
     expect(
       (await post(`/setup/${second.body.id}/create`, body)).status,
     ).toBe(409);
@@ -186,7 +203,7 @@ describe("setup", () => {
     const res = await post(`/setup/${body.id}/create`, {
       name: "Greenhouse",
       instructions: "",
-      deviceRefs: ["workshop/arm"],
+      deviceRefs: ["arm"],
       acceptGuidelines: true,
     });
     expect(res.status).toBe(400);

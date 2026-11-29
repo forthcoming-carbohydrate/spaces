@@ -8,6 +8,7 @@ import type {
 import { NavGrid } from "../engine/nav";
 import type { SimDevice, SimSpace } from "../engine/space";
 import { lensCamera } from "./camera";
+import { serialNumber } from "./serial";
 
 const RADIUS = 0.17;
 const HEIGHT = 0.085;
@@ -126,7 +127,9 @@ export class Vacuum implements SimDevice {
       name: "Robot vacuum",
       kind: "vacuum" as const,
       area: space.roomAt(dock.x, dock.z)?.name ?? "",
-      model: "Lidar robot vacuum with front camera",
+      model: "Drift S3",
+      serialNumber: serialNumber("DS3", "vacuum"),
+      firmwareVersion: "3.0.7",
       video: true,
       actions: [
         {

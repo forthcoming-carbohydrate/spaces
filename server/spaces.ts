@@ -1,11 +1,8 @@
-import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
-  deviceUpdateSchema,
   findingQuerySchema,
   findingUpdateSchema,
-  newDeviceSchema,
   newFindingSchema,
   newSpaceSchema,
   promptSchema,
@@ -13,28 +10,15 @@ import {
 } from "../src/lib/space-schema";
 import type { Message } from "../src/lib/space-schema";
 import type { AgentTurn, Assistant } from "./agent";
-import type { ConversationStore, SpaceStore } from "./store";
-
-function validate<T extends z.ZodType, Target extends "json" | "query">(
-  target: Target,
-  schema: T,
-) {
-  return zValidator(target, schema, (result, c) => {
-    if (!result.success) {
-      return c.json({ error: z.prettifyError(result.error) }, 400);
-    }
-    return undefined;
-  });
-}
-
-const notFound = (what: string) => ({ error: `${what} not found` });
+import type { ConversationStore, DeviceStore, SpaceStore } from "./store";
+import { notFound, validate } from "./validate";
 
 type AgentReply =
   | { ok: true; sessionId: string; messages: Array<Message> }
   | { ok: false; error: string };
 
 export function spaceRoutes(
-  store: SpaceStore & ConversationStore,
+  store: SpaceStore & DeviceStore & ConversationStore,
   assistant?: Assistant,
 ) {
   async function ask(turn: AgentTurn): Promise<AgentReply> {
@@ -88,35 +72,25 @@ export function spaceRoutes(
         : c.json(notFound("Space"), 404),
     )
 
-    .post(
-      "/spaces/:spaceId/devices",
-      validate("json", newDeviceSchema),
-      async (c) => {
-        const device = await store.addDevice(
-          c.req.param("spaceId"),
-          c.req.valid("json"),
-        );
-        return device ? c.json(device, 201) : c.json(notFound("Space"), 404);
-      },
-    )
-    .patch(
-      "/spaces/:spaceId/devices/:deviceId",
-      validate("json", deviceUpdateSchema),
-      async (c) => {
-        const { spaceId, deviceId } = c.req.param();
-        const device = await store.updateDevice(
-          spaceId,
-          deviceId,
-          c.req.valid("json"),
-        );
-        return device ? c.json(device, 200) : c.json(notFound("Device"), 404);
-      },
-    )
+    .put("/spaces/:spaceId/devices/:deviceId", async (c) => {
+      const { spaceId, deviceId } = c.req.param();
+      const space = await store.addDeviceToSpace(spaceId, deviceId);
+      if (space) {
+        return c.json(space, 200);
+      }
+      return (await store.getSpace(spaceId))
+        ? c.json(notFound("Device"), 404)
+        : c.json(notFound("Space"), 404);
+    })
     .delete("/spaces/:spaceId/devices/:deviceId", async (c) => {
       const { spaceId, deviceId } = c.req.param();
-      return (await store.removeDevice(spaceId, deviceId))
-        ? c.body(null, 204)
-        : c.json(notFound("Device"), 404);
+      const space = await store.removeDeviceFromSpace(spaceId, deviceId);
+      if (space) {
+        return c.json(space, 200);
+      }
+      return (await store.getSpace(spaceId))
+        ? c.json(notFound("Device in this space"), 404)
+        : c.json(notFound("Space"), 404);
     })
 
     .get(
@@ -143,7 +117,7 @@ export function spaceRoutes(
         if (!space) {
           return c.json(notFound("Space"), 404);
         }
-        if (!space.devices.some((d) => d.id === input.deviceId)) {
+        if (!space.deviceIds.includes(input.deviceId)) {
           return c.json(
             { error: `Space has no device "${input.deviceId}"` },
             400,
@@ -190,6 +164,7 @@ export function spaceRoutes(
         }
         const reply = await ask({
           space,
+          devices: await store.listDevices({ spaceId: space.id }),
           history: [],
           text: c.req.valid("json").text,
         });
@@ -228,6 +203,7 @@ export function spaceRoutes(
         }
         const reply = await ask({
           space,
+          devices: await store.listDevices({ spaceId: space.id }),
           history: conversation.messages,
           sessionId: conversation.sessionId,
           text: c.req.valid("json").text,

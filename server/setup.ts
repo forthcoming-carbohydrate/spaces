@@ -8,12 +8,12 @@ import {
 } from "../src/lib/setup-schema";
 import type { AvailableDevice, SetupState } from "../src/lib/setup-schema";
 import type { Space } from "../src/lib/space-schema";
-import { connectedDevices } from "./devices";
+import { connectedDevice } from "./gateway";
 import { spaceGuidelines } from "./policy";
 import type { PolicyReviewer } from "./policy";
 import { describeAnswer } from "./setup-agent";
 import type { SpaceSetupAgent } from "./setup-agent";
-import type { SpaceStore } from "./store";
+import type { DeviceStore, SpaceStore } from "./store";
 
 type Setup = SetupState & {
   sessionId: string;
@@ -21,20 +21,12 @@ type Setup = SetupState & {
   busy: boolean;
 };
 
-type Inventory = () => Array<{ hub: string; device: LiveDevice }>;
-
-const deviceKey = (hub: string, deviceId: string) => `${hub}/${deviceId}`;
+type ConnectedLookup = (
+  deviceId: string,
+) => { hub: string; device: LiveDevice } | undefined;
 
 function claimedDevices(spaces: Array<Space>) {
-  return new Set(
-    spaces.flatMap((space) =>
-      space.devices.map((d) =>
-        d.source
-          ? deviceKey(d.source.hub, d.source.deviceId)
-          : deviceKey(space.id, d.id),
-      ),
-    ),
-  );
+  return new Set(spaces.flatMap((space) => space.deviceIds));
 }
 
 function validate<T extends z.ZodType>(schema: T) {
@@ -58,30 +50,35 @@ const failure = (error: unknown) => ({
 
 // In-memory, like the store: a setup in progress is lost on restart.
 export function setupRoutes(
-  store: SpaceStore,
+  store: SpaceStore & DeviceStore,
   agent: SpaceSetupAgent | undefined,
   reviewer: PolicyReviewer,
-  inventory: Inventory = connectedDevices,
+  connected: ConnectedLookup = connectedDevice,
 ) {
   const setups = new Map<string, Setup>();
 
   async function availableDevices(): Promise<Array<AvailableDevice>> {
     const claimed = claimedDevices(await store.listSpaces());
-    return inventory()
-      .filter(({ hub, device }) => !claimed.has(deviceKey(hub, device.id)))
-      .map(({ hub, device }) => ({
-        ref: deviceKey(hub, device.id),
-        hub,
-        id: device.id,
-        name: device.name,
-        kind: device.kind,
-        area: device.area,
-        model: device.model,
-        actions: device.actions.map(({ name, description }) => ({
-          name,
-          description,
-        })),
-      }));
+    return (await store.listDevices()).flatMap((device) => {
+      const live = connected(device.id);
+      const hardware = live?.device;
+      return live && hardware && !claimed.has(device.id)
+        ? [
+            {
+              ref: device.id,
+              hub: live.hub,
+              name: device.name,
+              kind: hardware.kind,
+              area: hardware.area,
+              model: hardware.model,
+              actions: hardware.actions.map(({ name, description }) => ({
+                name,
+                description,
+              })),
+            },
+          ]
+        : [];
+    });
   }
 
   return new Hono()
@@ -176,16 +173,11 @@ export function setupRoutes(
       if (!verdict.allowed) {
         return c.json({ created: false as const, verdict }, 200);
       }
-      const origin = new URL(c.req.url).origin;
       const space = await store.createSpace({
         name,
         instructions,
         guidelinesAcceptedAt: Date.now(),
-        devices: chosen.map((device) => ({
-          name: device.name,
-          mcpUrl: `${origin}/api/spaces/${device.hub}/devices/${device.id}/mcp`,
-          source: { hub: device.hub, deviceId: device.id },
-        })),
+        deviceIds: chosen.map((device) => device.ref),
       });
       setups.delete(setup.id);
       return c.json({ created: true as const, space }, 201);

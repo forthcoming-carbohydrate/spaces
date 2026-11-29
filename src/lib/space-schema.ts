@@ -1,33 +1,13 @@
 import { z } from "zod";
 
-const name = z.string().trim().min(1, "Give it a name").max(100);
+export const nameSchema = z.string().trim().min(1, "Give it a name").max(100);
 const instructions = z.string().trim().max(10_000);
-const mcpUrl = z.url({
-  protocol: /^https?$/,
-  error: "Enter an http(s) MCP server URL",
-});
-
-// `source` names the gateway device this record stands for. Without it, the
-// device reports through the gateway whose id is the space id.
-const deviceSourceSchema = z.object({ hub: z.string(), deviceId: z.string() });
-
-export const deviceSchema = z.object({
-  id: z.string(),
-  name,
-  mcpUrl,
-  source: deviceSourceSchema.optional(),
-});
-export type Device = z.infer<typeof deviceSchema>;
-
-export const newDeviceSchema = deviceSchema.omit({ id: true, source: true });
-export type NewDeviceInput = z.infer<typeof newDeviceSchema>;
-export const deviceUpdateSchema = newDeviceSchema.partial();
 
 export const spaceSchema = z.object({
   id: z.string(),
-  name,
+  name: nameSchema,
   instructions,
-  devices: z.array(deviceSchema),
+  deviceIds: z.array(z.string()),
   guidelinesAcceptedAt: z.number().optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
@@ -35,17 +15,19 @@ export const spaceSchema = z.object({
 export type Space = z.infer<typeof spaceSchema>;
 
 export const newSpaceSchema = z.object({
-  name,
+  name: nameSchema,
   instructions: instructions.default(""),
 });
 export type NewSpaceInput = z.input<typeof newSpaceSchema>;
-// Only the setup wizard adds gateway devices, after checking the guidelines and
-// which devices are free; the public create route can't.
+// Only the setup wizard adds devices, after checking the guidelines and which
+// devices are free; the public create route can't.
 export type NewSpace = z.output<typeof newSpaceSchema> & {
-  devices?: Array<Omit<Device, "id">>;
+  deviceIds?: Array<string>;
   guidelinesAcceptedAt?: number;
 };
-export const spaceUpdateSchema = z.object({ name, instructions }).partial();
+export const spaceUpdateSchema = z
+  .object({ name: nameSchema, instructions })
+  .partial();
 export type SpaceUpdate = z.infer<typeof spaceUpdateSchema>;
 
 export const findingSchema = z.object({

@@ -1,14 +1,16 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Hono } from "hono";
+import type { Device } from "../src/lib/device-schema";
 import type {
   Conversation,
   ConversationSummary,
-  Device,
   Finding,
   NewFindingInput,
   Space,
 } from "../src/lib/space-schema";
 import type { AgentTurn, Assistant } from "./agent";
+import { deviceRoutes } from "./devices";
+import { createHardware } from "./hardware";
 import { demoSeed } from "./seed";
 import { spaceRoutes } from "./spaces";
 import { MemoryStore } from "./store";
@@ -39,7 +41,16 @@ beforeEach(() => {
   clock = T0;
   store = new MemoryStore(undefined, () => clock);
   assistant = new FakeAssistant();
-  app = new Hono().basePath("/api").route("/", spaceRoutes(store, assistant));
+  app = new Hono()
+    .basePath("/api")
+    .route("/", spaceRoutes(store, assistant))
+    .route("/", deviceRoutes(store, offline));
+});
+
+const offline = createHardware({
+  liveDevice: () => undefined,
+  latestFrame: () => undefined,
+  runAction: async () => ({ ok: false, error: "offline" }),
 });
 
 async function call<T = unknown>(method: string, path: string, body?: unknown) {
@@ -62,13 +73,20 @@ async function createSpace(name = "Woodshop", instructions?: string) {
   return res.body;
 }
 
-async function addDevice(spaceId: string, name = "Shop cam") {
-  const res = await call<Device>("POST", `/spaces/${spaceId}/devices`, {
+async function createDevice(name = "Shop cam") {
+  const res = await call<Device>("POST", "/devices", {
     name,
-    mcpUrl: "https://shop-cam.local/mcp",
+    typeId: "lumen-w2",
   });
   expect(res.status).toBe(201);
   return res.body;
+}
+
+async function addDevice(spaceId: string, name = "Shop cam") {
+  const device = await createDevice(name);
+  const res = await call("PUT", `/spaces/${spaceId}/devices/${device.id}`);
+  expect(res.status).toBe(200);
+  return device;
 }
 
 describe("spaces", () => {
@@ -82,7 +100,7 @@ describe("spaces", () => {
       id: expect.any(String),
       name: "Woodshop",
       instructions: "Wear goggles.",
-      devices: [],
+      deviceIds: [],
       createdAt: T0,
       updatedAt: T0,
     });
@@ -138,16 +156,16 @@ describe("spaces", () => {
     });
   });
 
-  test("patch ignores unknown fields like id and devices", async () => {
+  test("patch ignores unknown fields like id and deviceIds", async () => {
     const space = await createSpace();
     const res = await call<Space>("PATCH", `/spaces/${space.id}`, {
       id: "hijack",
-      devices: [{ id: "x", name: "x", mcpUrl: "https://x" }],
+      deviceIds: ["x"],
       name: "Renamed",
     });
     expect(res.body).toMatchObject({
       id: space.id,
-      devices: [],
+      deviceIds: [],
       name: "Renamed",
     });
   });
@@ -165,13 +183,9 @@ describe("spaces", () => {
       ["GET", `/spaces/${missing}`],
       ["PATCH", `/spaces/${missing}`, { name: "x" }],
       ["DELETE", `/spaces/${missing}`],
-      [
-        "POST",
-        `/spaces/${missing}/devices`,
-        { name: "x", mcpUrl: "https://x.dev" },
-      ],
-      ["PATCH", `/spaces/${missing}/devices/d`, { name: "x" }],
+      ["PUT", `/spaces/${missing}/devices/d`],
       ["DELETE", `/spaces/${missing}/devices/d`],
+      ["GET", `/devices?spaceId=${missing}`],
       ["GET", `/spaces/${missing}/findings`],
       ["POST", `/spaces/${missing}/findings`, { deviceId: "d", summary: "x" }],
       ["PATCH", `/spaces/${missing}/findings/f`, { seen: true }],
@@ -224,99 +238,87 @@ describe("spaces", () => {
   });
 });
 
-describe("devices", () => {
-  test("add, rename and remove a device", async () => {
+describe("space devices", () => {
+  test("add and remove a device without touching the device", async () => {
     const space = await createSpace();
+    const device = await createDevice();
     clock += 1000;
-    const device = await addDevice(space.id);
-    expect(device).toEqual({
-      id: expect.any(String),
-      name: "Shop cam",
-      mcpUrl: "https://shop-cam.local/mcp",
-    });
 
-    let stored = (await call<Space>("GET", `/spaces/${space.id}`)).body;
-    expect(stored.devices).toEqual([device]);
-    expect(stored.updatedAt).toBe(T0 + 1000);
-
-    clock += 1000;
-    const renamed = await call<Device>(
-      "PATCH",
+    const added = await call<Space>(
+      "PUT",
       `/spaces/${space.id}/devices/${device.id}`,
-      { name: "Saw cam" },
     );
-    expect(renamed).toEqual({
-      status: 200,
-      body: { ...device, name: "Saw cam" },
-    });
-    stored = (await call<Space>("GET", `/spaces/${space.id}`)).body;
-    expect(stored.devices[0]?.name).toBe("Saw cam");
-    expect(stored.updatedAt).toBe(T0 + 2000);
+    expect(added.body.deviceIds).toEqual([device.id]);
+    expect(added.body.updatedAt).toBe(T0 + 1000);
+    expect(
+      (await call<Array<Device>>("GET", `/devices?spaceId=${space.id}`)).body,
+    ).toEqual([device]);
 
-    expect(
-      (await call("DELETE", `/spaces/${space.id}/devices/${device.id}`)).status,
-    ).toBe(204);
-    expect(
-      (await call<Space>("GET", `/spaces/${space.id}`)).body.devices,
-    ).toEqual([]);
+    clock += 1000;
+    const removed = await call<Space>(
+      "DELETE",
+      `/spaces/${space.id}/devices/${device.id}`,
+    );
+    expect(removed.body.deviceIds).toEqual([]);
+    expect(removed.body.updatedAt).toBe(T0 + 2000);
+    expect((await call("GET", `/devices/${device.id}`)).body).toEqual(device);
     expect(
       (await call("DELETE", `/spaces/${space.id}/devices/${device.id}`)).status,
     ).toBe(404);
   });
 
-  test("keeps devices in insertion order with distinct ids", async () => {
+  test("adding twice is a no-op", async () => {
     const space = await createSpace();
-    const a = await addDevice(space.id, "A");
-    const b = await addDevice(space.id, "B");
-    expect(a.id).not.toBe(b.id);
-    const stored = (await call<Space>("GET", `/spaces/${space.id}`)).body;
-    expect(stored.devices.map((d) => d.name)).toEqual(["A", "B"]);
+    const device = await addDevice(space.id);
+    clock += 1000;
+    const again = await call<Space>(
+      "PUT",
+      `/spaces/${space.id}/devices/${device.id}`,
+    );
+    expect(again).toEqual({
+      status: 200,
+      body: { ...space, deviceIds: [device.id], updatedAt: T0 },
+    });
   });
 
-  test.each([
-    ["missing url", { name: "Cam" }],
-    ["not a url", { name: "Cam", mcpUrl: "shop cam" }],
-    ["wrong protocol", { name: "Cam", mcpUrl: "ftp://cam.local/mcp" }],
-    ["javascript url", { name: "Cam", mcpUrl: "javascript:alert(1)" }],
-    ["empty name", { name: " ", mcpUrl: "https://cam.local/mcp" }],
-  ])("rejects %s", async (_, body) => {
+  test("keeps devices in the order they were added", async () => {
     const space = await createSpace();
-    expect(
-      (await call("POST", `/spaces/${space.id}/devices`, body)).status,
-    ).toBe(400);
+    const b = await createDevice("B");
+    const a = await createDevice("A");
+    await call("PUT", `/spaces/${space.id}/devices/${b.id}`);
+    await call("PUT", `/spaces/${space.id}/devices/${a.id}`);
+    const listed = (
+      await call<Array<Device>>("GET", `/devices?spaceId=${space.id}`)
+    ).body;
+    expect(listed.map((d) => d.name)).toEqual(["B", "A"]);
   });
 
-  test("accepts http and https MCP URLs", async () => {
-    const space = await createSpace();
-    for (const mcpUrl of [
-      "http://localhost:3000/mcp",
-      "https://cam.example.com/mcp",
-    ]) {
-      const res = await call("POST", `/spaces/${space.id}/devices`, {
-        name: "Cam",
-        mcpUrl,
-      });
-      expect(res.status).toBe(201);
-    }
-  });
-
-  test("a device can't be reached through another space", async () => {
+  test("one device can be in several spaces", async () => {
     const a = await createSpace("A");
     const b = await createSpace("B");
     const device = await addDevice(a.id);
+    await call("PUT", `/spaces/${b.id}/devices/${device.id}`);
+    await call("DELETE", `/spaces/${a.id}/devices/${device.id}`);
+    expect((await call<Space>("GET", `/spaces/${a.id}`)).body.deviceIds).toEqual(
+      [],
+    );
+    expect((await call<Space>("GET", `/spaces/${b.id}`)).body.deviceIds).toEqual(
+      [device.id],
+    );
+  });
+
+  test("unknown space or device is 404", async () => {
+    const space = await createSpace();
+    const device = await createDevice();
     expect(
-      (
-        await call("PATCH", `/spaces/${b.id}/devices/${device.id}`, {
-          name: "x",
-        })
-      ).status,
+      await call("PUT", `/spaces/${space.id}/devices/ghost`),
+    ).toMatchObject({ status: 404, body: { error: "Device not found" } });
+    expect(
+      await call("PUT", `/spaces/ghost/devices/${device.id}`),
+    ).toMatchObject({ status: 404, body: { error: "Space not found" } });
+    expect(
+      (await call("DELETE", `/spaces/ghost/devices/${device.id}`)).status,
     ).toBe(404);
-    expect(
-      (await call("DELETE", `/spaces/${b.id}/devices/${device.id}`)).status,
-    ).toBe(404);
-    expect(
-      (await call<Space>("GET", `/spaces/${a.id}`)).body.devices,
-    ).toHaveLength(1);
   });
 });
 
@@ -448,10 +450,26 @@ describe("findings", () => {
     expect((await list())[0]?.seen).toBe(false);
   });
 
-  test("findings outlive the device that raised them", async () => {
+  test("findings stay when their device leaves the space", async () => {
     await raise({ deviceId: cam.id, summary: "x" });
     await call("DELETE", `/spaces/${space.id}/devices/${cam.id}`);
     expect(await list()).toHaveLength(1);
+  });
+
+  test("deleting a device deletes its findings everywhere", async () => {
+    const other = await createSpace("Other");
+    await call("PUT", `/spaces/${other.id}/devices/${cam.id}`);
+    await raise({ deviceId: cam.id, summary: "here" });
+    await call<Finding>("POST", `/spaces/${other.id}/findings`, {
+      deviceId: cam.id,
+      summary: "there",
+    });
+    await raise({ deviceId: air.id, summary: "kept" });
+    await call("DELETE", `/devices/${cam.id}`);
+    expect(summaries(await list())).toEqual(["kept"]);
+    expect(
+      (await call<Array<Finding>>("GET", `/spaces/${other.id}/findings`)).body,
+    ).toEqual([]);
   });
 
   test("raising a finding doesn't change the space", async () => {
@@ -528,8 +546,8 @@ describe("conversations", () => {
     expect(first?.space).toMatchObject({
       name: "Woodshop",
       instructions: "Wear goggles.",
-      devices: [{ name: "Saw cam" }],
     });
+    expect(first?.devices).toMatchObject([{ name: "Saw cam" }]);
     expect(second).toMatchObject({
       text: "Again",
       sessionId: "sesn-1",
@@ -652,23 +670,23 @@ describe("store isolation", () => {
       instructions: "",
     });
     space.name = "Mutated";
-    space.devices.push({ id: "x", name: "x", mcpUrl: "https://x" });
+    space.deviceIds.push("x");
     expect(await store.getSpace(space.id)).toMatchObject({
       name: "A",
-      devices: [],
+      deviceIds: [],
     });
   });
 
   test("mutating a fetched space or finding doesn't change the store", async () => {
     const store = new MemoryStore(demoSeed(T0));
     const fetched = await store.getSpace("workshop");
-    fetched!.devices.length = 0;
+    fetched!.deviceIds.length = 0;
     const [listed] = await store.listSpaces();
     listed!.name = "Mutated";
     const [finding] = await store.listFindings("workshop");
     finding!.seen = true;
     const space = await store.getSpace("workshop");
-    expect(space?.devices).toHaveLength(4);
+    expect(space?.deviceIds).toHaveLength(4);
     expect(space?.name).toBe("Woodshop");
     expect((await store.listFindings("workshop"))[0]?.seen).toBe(false);
   });
@@ -686,12 +704,18 @@ describe("demo seed", () => {
     const seed = demoSeed(T0);
     const spaces = new Map(seed.spaces.map((s) => [s.id, s]));
     for (const f of seed.findings) {
-      expect(spaces.get(f.spaceId)?.devices.map((d) => d.id)).toContain(
-        f.deviceId,
-      );
+      expect(spaces.get(f.spaceId)?.deviceIds).toContain(f.deviceId);
     }
     for (const c of seed.conversations) {
       expect(spaces.has(c.spaceId)).toBe(true);
+    }
+  });
+
+  test("every space device is a seeded device", () => {
+    const seed = demoSeed(T0);
+    const devices = new Set(seed.devices.map((d) => d.id));
+    for (const id of seed.spaces.flatMap((s) => s.deviceIds)) {
+      expect(devices.has(id)).toBe(true);
     }
   });
 
@@ -701,11 +725,10 @@ describe("demo seed", () => {
     const res = await seeded.request("/api/spaces");
     const spaces: Array<Space> = await res.json();
     expect(spaces.map((s) => s.id)).toEqual(["workshop", "home"]);
-    const target = await createSpace();
-    for (const device of spaces.flatMap((s) => s.devices)) {
-      const added = await call("POST", `/spaces/${target.id}/devices`, {
+    for (const device of demoSeed(T0).devices) {
+      const added = await call("POST", "/devices", {
         name: device.name,
-        mcpUrl: device.mcpUrl,
+        typeId: device.typeId,
       });
       expect(added.status).toBe(201);
     }
