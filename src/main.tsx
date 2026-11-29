@@ -19,6 +19,7 @@ declare module "@tanstack/react-router" {
   }
   interface HistoryState {
     justAnswered?: boolean;
+    draft?: string;
   }
 }
 

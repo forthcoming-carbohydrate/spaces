@@ -53,10 +53,10 @@ import {
   useSetFindingSeen,
   useSpace,
   useSpaceConversations,
-  useStartConversation,
   useUpdateSpace,
 } from "@/lib/spaces";
 import type { Finding, NewDeviceInput, Space } from "@/lib/spaces";
+import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
   component: SpacePage,
@@ -88,30 +88,18 @@ function SpacePage() {
 }
 
 function SpaceView({ space }: { space: Space }) {
-  const navigate = useNavigate();
-  const startConversation = useStartConversation();
+  const chat = useStartChat(space.id);
 
-  async function ask(text: string) {
-    const chat = await startConversation.mutateAsync({
-      spaceId: space.id,
-      text,
-    });
-    await navigate({
-      to: "/spaces/$spaceId/chat/$chatId",
-      params: { spaceId: space.id, chatId: chat.id },
-      state: { justAnswered: true },
-    });
-  }
-
-  if (startConversation.isPending) {
+  if (chat.pendingText !== undefined) {
     return (
       <ChatView
         spaceId={space.id}
         spaceName={space.name}
-        title={startConversation.variables.text}
+        title={chat.pendingText}
         messages={[]}
-        pendingText={startConversation.variables.text}
-        onSubmit={ask}
+        pendingText={chat.pendingText}
+        onDraftChange={chat.setDraft}
+        onSubmit={chat.submit}
       />
     );
   }
@@ -136,17 +124,11 @@ function SpaceView({ space }: { space: Space }) {
         <div className="mt-8">
           <Composer
             placeholder={`Ask about ${space.name}…`}
-            initialText={
-              startConversation.error
-                ? startConversation.variables?.text
-                : undefined
-            }
-            onSubmit={ask}
+            initialText={chat.failedText}
+            onSubmit={chat.submit}
           />
-          {startConversation.error && (
-            <p className="mt-3 text-sm text-destructive">
-              {startConversation.error.message}
-            </p>
+          {chat.error && (
+            <p className="mt-3 text-sm text-destructive">{chat.error}</p>
           )}
         </div>
 

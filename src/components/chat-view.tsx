@@ -15,6 +15,8 @@ type ChatViewProps = {
   pendingText?: string;
   error?: string;
   animateLastReply?: boolean;
+  initialDraft?: string;
+  onDraftChange?: (text: string) => void;
   onSubmit: (text: string) => Promise<void>;
 };
 
@@ -26,6 +28,8 @@ export function ChatView({
   pendingText,
   error,
   animateLastReply,
+  initialDraft,
+  onDraftChange,
   onSubmit,
 }: ChatViewProps) {
   const pending = pendingText !== undefined;
@@ -100,6 +104,8 @@ export function ChatView({
           autoFocus
           placeholder="Reply…"
           busy={pending}
+          initialText={initialDraft}
+          onDraftChange={onDraftChange}
           onSubmit={onSubmit}
         />
       </div>

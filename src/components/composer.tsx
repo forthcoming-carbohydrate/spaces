@@ -23,6 +23,7 @@ import { Link } from "@tanstack/react-router";
 type ComposerProps = {
   placeholder?: string;
   initialText?: string;
+  onDraftChange?: (text: string) => void;
   onSubmit: (text: string) => Promise<void>;
   busy?: boolean;
   autoFocus?: boolean;
@@ -32,6 +33,7 @@ type ComposerProps = {
 export function Composer({
   placeholder,
   initialText,
+  onDraftChange,
   onSubmit,
   autoFocus,
   busy,
@@ -65,7 +67,10 @@ export function Composer({
         <Textarea
           variant="ghost"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            onDraftChange?.(e.target.value);
+          }}
           onKeyDown={onKeyDown}
           placeholder={placeholder ?? "How can I help you today?"}
           autoFocus={autoFocus}
