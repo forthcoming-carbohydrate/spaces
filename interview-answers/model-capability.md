@@ -11,11 +11,16 @@ Their core capabilities:
 - **Physical understanding:** Grasp common physical relationships and the immediate consequences of actions.
 ## Why now?
 
-Physical intelligence sits at the confluence of three forces
+Physical intelligence sits at the confluence of important forces
 
 - **Economic share:** Physical industries, including manufacturing, construction, healthcare, energy, and logistics, account for about 37% of US GDP. Physical tasks make up [46% of US working time](https://www.anthropic.com/research/what-work-can-robots-do). AI adoption is [lowest in these sectors](https://www2.census.gov/library/working-papers/2026/adrm/ces/CES-WP-26-25.pdf).
 - **National priority:** The [AI Action Plan](https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf) states that AI "will enable a wide range of new innovations in the physical world." The [October 2026 robotics proclamation](https://www.whitehouse.gov/fact-sheets/2026/10/fact-sheet-president-donald-j-trump-adjusts-imports-of-robotics-industrial-machinery-and-their-parts-and-components-into-the-united-states/) describes robotics and industrial machinery as "indispensable to virtually all modern manufacturing."
-- **Research and products:** Streaming video understanding went from a few papers in 2024 to work from more than 15 labs in 2026, including [OneStreamer](https://arxiv.org/abs/2610.01762), and production APIs already accept live camera input. In physical automation, manipulation is the main constraint; perception and reasoning limit only [~8% of physical tasks](https://www.anthropic.com/research/what-work-can-robots-do).
+- **Research feasibility:** Streaming video understanding has become an active field, with work from more than 15 labs in 2026. Key results:
+  - [VideoLLM-online](https://arxiv.org/abs/2406.11816) (NUS and Meta, 2024) was the first video LLM to comment on a live stream as events happen, rather than answering after a clip ends.
+  - [StreamingTOM](https://arxiv.org/abs/2510.18269) (CVPR 2026) cut the memory cache for streaming video 15.7x and halved time to first response, making always-on video cheaper.
+  - [Cambrian-S](https://arxiv.org/abs/2511.04670) (NYU, 2025) showed that training on spatial data adds about 30 points on the VSI-Bench spatial reasoning benchmark, and that a memory driven by prediction error outperforms proprietary models on long-video spatial recall.
+  - [OneStreamer](https://arxiv.org/abs/2610.01762) (NJU and Shanghai AI Lab, 2026) combines streaming perception, time-stamped memory, and deciding when to respond in one open 4B model, leading eight streaming benchmarks among open models.
+  - [V-JEPA 2](https://arxiv.org/abs/2506.09985) (Meta, 2025), trained on over 1M hours of video, planned robot actions zero-shot in two unseen labs after under 62 hours of robot data, though its planning horizon is short.
 
 ## Why is this transformative?
 

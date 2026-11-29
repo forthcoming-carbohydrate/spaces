@@ -35,7 +35,7 @@ function CapabilityPage() {
       </ul>
 
       <h2>Why now?</h2>
-      <p>Physical intelligence sits at the confluence of three forces</p>
+      <p>Physical intelligence sits at the confluence of important forces</p>
       <ul>
         <li>
           <strong>Economic share:</strong> Physical industries, including
@@ -64,17 +64,40 @@ function CapabilityPage() {
           to virtually all modern manufacturing.&rdquo;
         </li>
         <li>
-          <strong>Research and products:</strong> Streaming video
-          understanding went from a few papers in 2024 to work from more than
-          15 labs in 2026, including{" "}
-          <a href="https://arxiv.org/abs/2610.01762">OneStreamer</a>, and
-          production APIs already accept live camera input. In physical
-          automation, manipulation is the main constraint; perception and
-          reasoning limit only{" "}
-          <a href="https://www.anthropic.com/research/what-work-can-robots-do">
-            ~8% of physical tasks
-          </a>
-          .
+          <strong>Research feasibility:</strong> Streaming video understanding
+          has become an active field, with work from more than 15 labs in 2026.
+          Key results:
+          <ul className="mt-2">
+            <li>
+              <a href="https://arxiv.org/abs/2406.11816">VideoLLM-online</a>{" "}
+              (NUS and Meta, 2024) was the first video LLM to comment on a live
+              stream as events happen, rather than answering after a clip ends.
+            </li>
+            <li>
+              <a href="https://arxiv.org/abs/2510.18269">StreamingTOM</a>{" "}
+              (CVPR 2026) cut the memory cache for streaming video 15.7x and
+              halved time to first response, making always-on video cheaper.
+            </li>
+            <li>
+              <a href="https://arxiv.org/abs/2511.04670">Cambrian-S</a> (NYU,
+              2025) showed that training on spatial data adds about 30 points on
+              the VSI-Bench spatial reasoning benchmark, and that a memory driven
+              by prediction error outperforms proprietary models on long-video
+              spatial recall.
+            </li>
+            <li>
+              <a href="https://arxiv.org/abs/2610.01762">OneStreamer</a> (NJU
+              and Shanghai AI Lab, 2026) combines streaming perception,
+              time-stamped memory, and deciding when to respond in one open 4B
+              model, leading eight streaming benchmarks among open models.
+            </li>
+            <li>
+              <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> (Meta,
+              2025), trained on over 1M hours of video, planned robot actions
+              zero-shot in two unseen labs after under 62 hours of robot data,
+              though its planning horizon is short.
+            </li>
+          </ul>
         </li>
       </ul>
 
