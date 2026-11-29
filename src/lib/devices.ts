@@ -3,10 +3,8 @@ import {
   useMutation,
   useQueries,
   useQuery,
-  useQueryClient,
 } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { DeviceUpdate, NewDeviceInput } from "@/lib/device-schema";
 import { data, isNotFound, keys, useInvalidate } from "@/lib/spaces";
 
 export type {
@@ -14,9 +12,7 @@ export type {
   DeviceInfo,
   DeviceStatus,
   DeviceType,
-  NewDeviceInput,
 } from "@/lib/device-schema";
-export { newDeviceSchema } from "@/lib/device-schema";
 
 const STATUS_POLL_MS = 5000;
 
@@ -53,39 +49,6 @@ export function useOnlineCount(deviceIds: Array<string>) {
   return useQueries({
     queries: deviceIds.map(statusQuery),
     combine: (results) => results.filter((r) => r.data?.online).length,
-  });
-}
-
-export function useCreateDevice() {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: (input: NewDeviceInput) =>
-      data(api.devices.$post({ json: input })),
-    onSuccess: () => invalidate(keys.devices),
-  });
-}
-
-export function useUpdateDevice(deviceId: string) {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: (patch: DeviceUpdate) =>
-      data(api.devices[":deviceId"].$patch({ param: { deviceId }, json: patch })),
-    onSuccess: () => invalidate(keys.devices),
-  });
-}
-
-export function useDeleteDevice() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (deviceId: string) =>
-      data(api.devices[":deviceId"].$delete({ param: { deviceId } })),
-    onSuccess: (_, deviceId) => {
-      client.removeQueries({ queryKey: keys.device(deviceId) });
-      return Promise.all([
-        client.invalidateQueries({ queryKey: keys.devices }),
-        client.invalidateQueries({ queryKey: keys.spaces }),
-      ]);
-    },
   });
 }
 
