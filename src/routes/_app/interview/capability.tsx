@@ -18,71 +18,67 @@ function CapabilityPage() {
       <p>Their core capabilities:</p>
       <ul>
         <li>
-          <strong>Continuous perception:</strong> Consume a continuous video
-          stream rather than discrete still images, and respond in near real
-          time. Instead of uploading a clip and asking a question, developers
-          give the model a task, stream video in, and get a stream of outputs
-          back.
+          <strong>Continuous perception:</strong> Consume a live video stream,
+          not uploaded clips or single images, and respond in near real time.
+          Developers give the model a task, stream video in, and get a stream
+          of outputs back.
         </li>
         <li>
           <strong>Persistent world state:</strong> Keep an evolving picture of
-          the environment over time, including past events and objects
-          temporarily out of view.
+          the environment, including recent events and objects briefly out of
+          view.
         </li>
         <li>
-          <strong>Physical understanding:</strong> Grasp physical
+          <strong>Physical understanding:</strong> Grasp common physical
           relationships and the immediate consequences of actions.
         </li>
         <li>
-          <strong>Anticipation:</strong> Spot emerging problems from trends and
-          patterns before they materialize.
+          <strong>Anticipation:</strong> Flag emerging problems from trends and
+          patterns before they materialize, for a person to review.
         </li>
       </ul>
 
       <h2>Why now?</h2>
-      <p>Physical intelligence sits at the confluence of important forces</p>
+      <p>Physical intelligence sits at the confluence of three forces</p>
       <ul>
         <li>
-          <strong>Widely accepted importance:</strong> Automated American
-          factories are attracting record capital.{" "}
-          <a href="https://www.axios.com/2026/08/06/hadrian-series-d-defense-production">
-            Hadrian raised $1.37B
-          </a>{" "}
-          to build automated factories for defense and aerospace parts, and{" "}
-          <a href="https://siliconangle.com/?p=851285">Arda raised $230M</a> to
-          automate US manufacturing lines. Robotics and physical-AI venture
-          funding reached{" "}
-          <a href="https://pitchbook.com/news/reports/q2-2026-robotics-physical-ai-report-the-money-is-in-the-motion">
-            ~$48B by October 2026
+          <strong>Economic share:</strong> Physical industries, including
+          manufacturing, construction, healthcare, energy, and logistics,
+          account for about 37% of US GDP. Physical tasks make up{" "}
+          <a href="https://www.anthropic.com/research/what-work-can-robots-do">
+            46% of US working time
           </a>
-          , up from $27.6B in all of 2025.
+          . AI adoption is{" "}
+          <a href="https://www2.census.gov/library/working-papers/2026/adrm/ces/CES-WP-26-25.pdf">
+            lowest in these sectors
+          </a>
+          .
         </li>
         <li>
-          <strong>Commercial lab signals:</strong> Within one quarter of 2026,
-          labs shipped separate layers of the stack:{" "}
-          <a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/">
-            Gemini Robotics-ER 2
+          <strong>National priority:</strong> The{" "}
+          <a href="https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf">
+            AI Action Plan
           </a>{" "}
-          reasons over streaming video and calls tools, NVIDIA&apos;s{" "}
-          <a href="https://github.com/NVIDIA-AI-Blueprints/video-search-and-summarization">
-            Cosmos Reason 2 video blueprint
+          states that AI &ldquo;will enable a wide range of new innovations in
+          the physical world.&rdquo; The{" "}
+          <a href="https://www.whitehouse.gov/fact-sheets/2026/10/fact-sheet-president-donald-j-trump-adjusts-imports-of-robotics-industrial-machinery-and-their-parts-and-components-into-the-united-states/">
+            October 2026 robotics proclamation
           </a>{" "}
-          pairs live-camera reasoning with persistent memory, and
-          Anthropic&apos;s{" "}
-          <a href="https://www.anthropic.com/news/model-hardware-standard-research-preview">
-            Model Hardware Standard
-          </a>{" "}
-          lets agents operate physical devices.
+          describes robotics and industrial machinery as &ldquo;indispensable
+          to virtually all modern manufacturing.&rdquo;
         </li>
         <li>
-          <strong>Research feasibility:</strong>{" "}
-          <a href="https://arxiv.org/abs/2610.01762">OneStreamer</a> unifies
-          streaming perception, memory, and proactive response in a single
-          open 4B model.{" "}
-          <a href="https://arxiv.org/abs/2603.14482">V-JEPA 2.1</a> advances
-          action anticipation, and the gap between frontier models and humans on{" "}
-          <a href="https://arxiv.org/abs/2412.14171">spatial reasoning</a> has
-          halved since 2024.
+          <strong>Research and products:</strong> Streaming video
+          understanding went from a few papers in 2024 to work from more than
+          15 labs in 2026, including{" "}
+          <a href="https://arxiv.org/abs/2610.01762">OneStreamer</a>, and
+          production APIs already accept live camera input. In physical
+          automation, manipulation is the main constraint; perception and
+          reasoning limit only{" "}
+          <a href="https://www.anthropic.com/research/what-work-can-robots-do">
+            ~8% of physical tasks
+          </a>
+          .
         </li>
       </ul>
 

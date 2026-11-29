@@ -6,17 +6,17 @@ By late 2027, commercially available models will provide zero-shot intelligence 
 
 Their core capabilities:
 
-- **Continuous perception:** Consume a continuous video stream rather than discrete still images, and respond in near real time. Instead of uploading a clip and asking a question, developers give the model a task, stream video in, and get a stream of outputs back.
-- **Persistent world state:** Keep an evolving picture of the environment over time, including past events and objects temporarily out of view.
-- **Physical understanding:** Grasp physical relationships and the immediate consequences of actions.
-- **Anticipation:** Spot emerging problems from trends and patterns before they materialize.
+- **Continuous perception:** Consume a live video stream, not uploaded clips or single images, and respond in near real time. Developers give the model a task, stream video in, and get a stream of outputs back.
+- **Persistent world state:** Keep an evolving picture of the environment, including recent events and objects briefly out of view.
+- **Physical understanding:** Grasp common physical relationships and the immediate consequences of actions.
+- **Anticipation:** Flag emerging problems from trends and patterns before they materialize, for a person to review.
 ## Why now?
 
-Physical intelligence sits at the confluence of important forces
+Physical intelligence sits at the confluence of three forces
 
-- **Widely accepted importance:** Automated American factories are attracting record capital. [Hadrian raised $1.37B](https://www.axios.com/2026/08/06/hadrian-series-d-defense-production) to build automated factories for defense and aerospace parts, and [Arda raised $230M](https://siliconangle.com/?p=851285) to automate US manufacturing lines. Robotics and physical-AI venture funding reached [~$48B by October 2026](https://pitchbook.com/news/reports/q2-2026-robotics-physical-ai-report-the-money-is-in-the-motion), up from $27.6B in all of 2025.
-- **Commercial lab signals:** Within one quarter of 2026, labs shipped separate layers of the stack: [Gemini Robotics-ER 2](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/) reasons over streaming video and calls tools, NVIDIA's [Cosmos Reason 2 video blueprint](https://github.com/NVIDIA-AI-Blueprints/video-search-and-summarization) pairs live-camera reasoning with persistent memory, and Anthropic's [Model Hardware Standard](https://www.anthropic.com/news/model-hardware-standard-research-preview) lets agents operate physical devices.
-- **Research feasibility:** [OneStreamer](https://arxiv.org/abs/2610.01762) unifies streaming perception, memory, and proactive response in a single open 4B model. [V-JEPA 2.1](https://arxiv.org/abs/2603.14482) advances action anticipation, and the gap between frontier models and humans on [spatial reasoning](https://arxiv.org/abs/2412.14171) has halved since 2024.
+- **Economic share:** Physical industries, including manufacturing, construction, healthcare, energy, and logistics, account for about 37% of US GDP. Physical tasks make up [46% of US working time](https://www.anthropic.com/research/what-work-can-robots-do). AI adoption is [lowest in these sectors](https://www2.census.gov/library/working-papers/2026/adrm/ces/CES-WP-26-25.pdf).
+- **National priority:** The [AI Action Plan](https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf) states that AI "will enable a wide range of new innovations in the physical world." The [October 2026 robotics proclamation](https://www.whitehouse.gov/fact-sheets/2026/10/fact-sheet-president-donald-j-trump-adjusts-imports-of-robotics-industrial-machinery-and-their-parts-and-components-into-the-united-states/) describes robotics and industrial machinery as "indispensable to virtually all modern manufacturing."
+- **Research and products:** Streaming video understanding went from a few papers in 2024 to work from more than 15 labs in 2026, including [OneStreamer](https://arxiv.org/abs/2610.01762), and production APIs already accept live camera input. In physical automation, manipulation is the main constraint; perception and reasoning limit only [~8% of physical tasks](https://www.anthropic.com/research/what-work-can-robots-do).
 
 ## Why is this transformative?
 
