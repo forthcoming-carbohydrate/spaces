@@ -15,7 +15,11 @@ concurrency:
   group: agents
 
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
   apply:
+    needs: checks
     runs-on: ubuntu-latest
     environment: anthropic
     env:
