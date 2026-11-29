@@ -32,10 +32,6 @@ function CapabilityPage() {
           <strong>Physical understanding:</strong> Grasp common physical
           relationships and the immediate consequences of actions.
         </li>
-        <li>
-          <strong>Anticipation:</strong> Flag emerging problems from trends and
-          patterns before they materialize, for a person to review.
-        </li>
       </ul>
 
       <h2>Why now?</h2>

@@ -9,7 +9,6 @@ Their core capabilities:
 - **Continuous perception:** Consume a live video stream, not uploaded clips or single images, and respond in near real time. Developers give the model a task, stream video in, and get a stream of outputs back.
 - **Persistent world state:** Keep an evolving picture of the environment, including recent events and objects briefly out of view.
 - **Physical understanding:** Grasp common physical relationships and the immediate consequences of actions.
-- **Anticipation:** Flag emerging problems from trends and patterns before they materialize, for a person to review.
 ## Why now?
 
 Physical intelligence sits at the confluence of three forces
