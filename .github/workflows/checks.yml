@@ -1,0 +1,32 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run lint
+
+      # --bun runs tsc under Bun; under Node it looks for a native
+      # @typescript/typescript-<platform> package that isn't installed.
+      - run: bunx --bun tsc --noEmit
+
+      - run: bun test --pass-with-no-tests
+
+      - run: bun run build
