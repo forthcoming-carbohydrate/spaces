@@ -57,6 +57,14 @@ function HomePage() {
           onSubmit={submit}
           space={{ value: spaceId, onChange: setPicked }}
         />
+        {startConversation.isPending && (
+          <p className="mt-3 text-sm text-muted-foreground">Asking Klaus…</p>
+        )}
+        {startConversation.error && (
+          <p className="mt-3 text-sm text-destructive">
+            {startConversation.error.message}
+          </p>
+        )}
       </div>
     </div>
   );

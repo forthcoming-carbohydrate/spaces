@@ -9,9 +9,11 @@
     "build": "bunx --bun vite build",
     "start": "NODE_ENV=production bun server/index.ts",
     "lint": "bun --bun oxlint .",
-    "test": "bun test"
+    "test": "bun test",
+    "setup:agent": "bun run scripts/setup-agent.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@base-ui/react": "^1.9.0",
     "@dimforge/rapier3d-compat": "^0.21.0",
     "@fontsource-variable/geist": "^5.3.0",
