@@ -26,3 +26,7 @@ Before a live call, state the specific hypothesis it tests (for example, "the
 second turn reuses the session"), and make the fewest calls that settle it.
 Don't click around the app or send messages just to see what happens. If the
 hypothesis can't be named, don't make the call.
+
+## Setup
+
+To run the server, you must symlink `.env` into each new worktree when you create it.
