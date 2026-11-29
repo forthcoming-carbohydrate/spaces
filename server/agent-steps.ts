@@ -37,8 +37,9 @@ function truncate(text: string) {
     : text;
 }
 
-// Collects a turn's events into the reply (text after the last tool call) and
-// the steps that led to it.
+// The reply is the text after the agent's last tool call; anything before it
+// is narration, kept as a step. A turn that ends on a tool call has no such
+// text, so its last narration is the reply.
 export class TurnRecorder {
   private timeline: Array<Step> = [];
   private tools = new Map<string, ToolStep>();
@@ -52,7 +53,7 @@ export class TurnRecorder {
       type: "tool",
       name,
       summary: summarizeTool(name, input),
-      input: JSON.stringify(input, null, 2),
+      input: JSON.stringify(input ?? {}, null, 2),
       output: "",
       isError: false,
     };
@@ -70,11 +71,23 @@ export class TurnRecorder {
 
   finish() {
     let afterLastTool = 0;
+    let lastText = -1;
     this.timeline.forEach((step, i) => {
       if (step.type === "tool") {
         afterLastTool = i + 1;
+      } else {
+        lastText = i;
       }
     });
+    if (afterLastTool === this.timeline.length) {
+      const last = this.timeline[lastText];
+      return last?.type === "text"
+        ? {
+            reply: last.text.trim(),
+            steps: this.timeline.filter((_, i) => i !== lastText),
+          }
+        : { reply: "", steps: this.timeline };
+    }
     const steps = this.timeline.slice(0, afterLastTool);
     const reply = this.timeline
       .slice(afterLastTool)

@@ -59,6 +59,28 @@ describe("TurnRecorder", () => {
     ]);
   });
 
+  test("a turn ending on a tool call replies with its last narration", () => {
+    const turn = new TurnRecorder();
+    turn.text("Checking.");
+    turn.toolUse("t1", "read", { file_path: "/d/arm.json" });
+    turn.text("The arm is idle.");
+    turn.toolUse("t2", "read", undefined);
+    const { reply, steps } = turn.finish();
+    expect(reply).toBe("The arm is idle.");
+    expect(steps.map((s) => (s.type === "tool" ? s.summary : s.text))).toEqual([
+      "Checking.",
+      "Read arm.json",
+      "Read a file",
+    ]);
+  });
+
+  test("tool input is always a string", () => {
+    const turn = new TurnRecorder();
+    turn.toolUse("t1", "read", undefined);
+    const [step] = turn.finish().steps;
+    expect(step?.type === "tool" && step.input).toBe("{}");
+  });
+
   test("without tools, everything is the reply", () => {
     const turn = new TurnRecorder();
     turn.text("Hello.");

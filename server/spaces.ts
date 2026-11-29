@@ -212,7 +212,8 @@ export function spaceRoutes(
         }
         const reply = await ask({
           space,
-          devices: await spaceDevices(space.id),
+          // Device files are only mounted when a session is created.
+          devices: conversation.sessionId ? [] : await spaceDevices(space.id),
           history: conversation.messages,
           sessionId: conversation.sessionId,
           text: c.req.valid("json").text,

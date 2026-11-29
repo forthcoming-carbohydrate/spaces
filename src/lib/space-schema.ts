@@ -58,7 +58,6 @@ export type FindingQuery = z.infer<typeof findingQuerySchema>;
 
 export const findingUpdateSchema = z.object({ seen: z.boolean() });
 
-// What the assistant did before its reply: narration and tool calls, in order.
 export const stepSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("text"), text: z.string() }),
   z.object({

@@ -54,7 +54,6 @@ export const deviceInfoSchema = z.object({
 });
 export type DeviceInfo = z.infer<typeof deviceInfoSchema>;
 
-// What the assistant is given about a device when a chat starts.
 export type DeviceSnapshot = {
   id: string;
   name: string;

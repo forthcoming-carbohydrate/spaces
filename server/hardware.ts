@@ -366,7 +366,7 @@ export function createHardware(link: HardwareLink = gatewayLink) {
 
   function snapshot(device: Device): DeviceSnapshot {
     const type = findDeviceType(device.typeId);
-    const live = link.liveDevice(device.id);
+    const live = type && link.liveDevice(device.id);
     return {
       id: device.id,
       name: device.name,
@@ -374,7 +374,7 @@ export function createHardware(link: HardwareLink = gatewayLink) {
       manufacturer: type?.manufacturer ?? null,
       model: type?.model ?? null,
       description: type?.description ?? null,
-      online: readDeviceInfo(device) !== null,
+      online: live !== undefined,
       serialNumber: live?.serialNumber ?? null,
       firmwareVersion: live?.firmwareVersion ?? null,
       area: live?.area ?? null,
