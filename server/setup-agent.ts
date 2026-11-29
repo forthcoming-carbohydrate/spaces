@@ -135,7 +135,10 @@ export class ManagedSetupAgent implements SpaceSetupAgent {
       },
     });
     const pending = await this.run(session.id, [
-      { type: "user.message", content: [{ type: "text", text: kickoff(context) }] },
+      {
+        type: "user.message",
+        content: [{ type: "text", text: kickoff(context) }],
+      },
     ]);
     return { sessionId: session.id, ...pending };
   }
@@ -178,6 +181,11 @@ export class ManagedSetupAgent implements SpaceSetupAgent {
     );
     await this.client.beta.sessions.events.send(sessionId, { events });
 
+    const answered = new Set(
+      events.flatMap((e) =>
+        e.type === "user.custom_tool_result" ? [e.custom_tool_use_id] : [],
+      ),
+    );
     let calls: Array<ToolCall> = [];
     let corrections = 0;
     let lastError: string | undefined;
@@ -213,6 +221,9 @@ export class ManagedSetupAgent implements SpaceSetupAgent {
               content: [{ type: "text", text: String(steps[i]) }],
             })),
           });
+          for (const call of calls) {
+            answered.add(call.id);
+          }
           calls = [];
         } else if (reason === "end_turn") {
           if (corrections++ >= MAX_CORRECTIONS) {
@@ -232,8 +243,11 @@ export class ManagedSetupAgent implements SpaceSetupAgent {
             ],
           });
         } else if (reason === "requires_action") {
-          // Only the custom tools need answers; nothing else should block.
-          throw new AgentError("Setup is waiting on something it can't ask.");
+          // After a tool result is sent, the stream can still report the idle
+          // that was waiting on it. Only fail if it waits on something else.
+          if (!event.stop_reason.event_ids.every((id) => answered.has(id))) {
+            throw new AgentError("Setup is waiting on something it can't ask.");
+          }
         } else {
           throw new AgentError(
             reason === "budget_reached"
