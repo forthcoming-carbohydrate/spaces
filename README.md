@@ -17,6 +17,8 @@ bun run dev        # Hono API on :3000 + Vite on :5173 (proxies /api)
 ```
 
 Open http://localhost:5173, and the hardware simulator at http://localhost:5173/sim/.
+Set `KLAUS_SCRIPTED_SETUP=1` to run the new-space wizard and the guidelines
+check on scripted answers instead of the API.
 Set `PORT` (API) and `VITE_PORT` (client) to run a second copy side by side.
 
 ## Scripts
@@ -41,6 +43,9 @@ src/lib/auth-schema.ts Zod schemas shared with the server
 src/components/ui/     shadcn/ui components
 src/lib/device-protocol.ts  Contract between hardware gateways and Klaus
 server/devices.ts      Device hub: gateway socket, device API, live feeds
+server/setup.ts        New-space wizard API, driven by the agent's new-space skill
+skills/new-space/      The skill the agent follows in the wizard
+policy/                Klaus Space Guidelines, checked before a space is created
 sim/                   Hardware simulator (stands in for real spaces; see sim/README.md)
 ```
 

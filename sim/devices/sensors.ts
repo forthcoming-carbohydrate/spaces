@@ -4,7 +4,7 @@ import type { SimDevice, SimSpace } from "../engine/space";
 
 // Slow, smooth drift: a few incommensurate sines, so readings look alive
 // without being random from frame to frame.
-function drift(t: number, seed: number) {
+export function drift(t: number, seed: number) {
   return (
     Math.sin(t / 97 + seed) * 0.5 +
     Math.sin(t / 41 + seed * 2.3) * 0.3 +
@@ -12,7 +12,7 @@ function drift(t: number, seed: number) {
   );
 }
 
-const round = (v: number, digits = 1) => Number(v.toFixed(digits));
+export const round = (v: number, digits = 1) => Number(v.toFixed(digits));
 
 const shell = new THREE.MeshPhysicalMaterial({
   color: 0xf4_f2_ee,

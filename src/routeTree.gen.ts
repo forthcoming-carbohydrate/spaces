@@ -13,10 +13,10 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
+import { Route as SpacesNewRouteImport } from './routes/spaces.new'
 import { Route as AppInterviewCapabilityRouteImport } from './routes/_app/interview/capability'
 import { Route as AppInterviewProposalRouteImport } from './routes/_app/interview/proposal'
 import { Route as AppSpacesIndexRouteImport } from './routes/_app/spaces/index'
-import { Route as AppSpacesNewRouteImport } from './routes/_app/spaces/new'
 import { Route as AppSpacesSpaceIdIndexRouteImport } from './routes/_app/spaces/$spaceId/index'
 import { Route as AppSpacesSpaceIdChatChatIdRouteImport } from './routes/_app/spaces/$spaceId/chat/$chatId'
 
@@ -39,6 +39,11 @@ const AppDevicesRoute = AppDevicesRouteImport.update({
   path: '/devices',
   getParentRoute: () => AppRoute,
 } as any)
+const SpacesNewRoute = SpacesNewRouteImport.update({
+  id: '/spaces/new',
+  path: '/spaces/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppInterviewCapabilityRoute = AppInterviewCapabilityRouteImport.update({
   id: '/interview/capability',
   path: '/interview/capability',
@@ -52,11 +57,6 @@ const AppInterviewProposalRoute = AppInterviewProposalRouteImport.update({
 const AppSpacesIndexRoute = AppSpacesIndexRouteImport.update({
   id: '/spaces/',
   path: '/spaces/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSpacesNewRoute = AppSpacesNewRouteImport.update({
-  id: '/spaces/new',
-  path: '/spaces/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSpacesSpaceIdIndexRoute = AppSpacesSpaceIdIndexRouteImport.update({
@@ -75,9 +75,9 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/devices': typeof AppDevicesRoute
+  '/spaces/new': typeof SpacesNewRoute
   '/interview/capability': typeof AppInterviewCapabilityRoute
   '/interview/proposal': typeof AppInterviewProposalRoute
-  '/spaces/new': typeof AppSpacesNewRoute
   '/spaces/': typeof AppSpacesIndexRoute
   '/spaces/$spaceId/': typeof AppSpacesSpaceIdIndexRoute
   '/spaces/$spaceId/chat/$chatId': typeof AppSpacesSpaceIdChatChatIdRoute
@@ -85,10 +85,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/devices': typeof AppDevicesRoute
+  '/spaces/new': typeof SpacesNewRoute
   '/': typeof AppIndexRoute
   '/interview/capability': typeof AppInterviewCapabilityRoute
   '/interview/proposal': typeof AppInterviewProposalRoute
-  '/spaces/new': typeof AppSpacesNewRoute
   '/spaces': typeof AppSpacesIndexRoute
   '/spaces/$spaceId': typeof AppSpacesSpaceIdIndexRoute
   '/spaces/$spaceId/chat/$chatId': typeof AppSpacesSpaceIdChatChatIdRoute
@@ -98,10 +98,10 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/devices': typeof AppDevicesRoute
+  '/spaces/new': typeof SpacesNewRoute
   '/_app/': typeof AppIndexRoute
   '/_app/interview/capability': typeof AppInterviewCapabilityRoute
   '/_app/interview/proposal': typeof AppInterviewProposalRoute
-  '/_app/spaces/new': typeof AppSpacesNewRoute
   '/_app/spaces/': typeof AppSpacesIndexRoute
   '/_app/spaces/$spaceId/': typeof AppSpacesSpaceIdIndexRoute
   '/_app/spaces/$spaceId/chat/$chatId': typeof AppSpacesSpaceIdChatChatIdRoute
@@ -112,9 +112,9 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/devices'
+    | '/spaces/new'
     | '/interview/capability'
     | '/interview/proposal'
-    | '/spaces/new'
     | '/spaces/'
     | '/spaces/$spaceId/'
     | '/spaces/$spaceId/chat/$chatId'
@@ -122,10 +122,10 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/devices'
+    | '/spaces/new'
     | '/'
     | '/interview/capability'
     | '/interview/proposal'
-    | '/spaces/new'
     | '/spaces'
     | '/spaces/$spaceId'
     | '/spaces/$spaceId/chat/$chatId'
@@ -134,10 +134,10 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/devices'
+    | '/spaces/new'
     | '/_app/'
     | '/_app/interview/capability'
     | '/_app/interview/proposal'
-    | '/_app/spaces/new'
     | '/_app/spaces/'
     | '/_app/spaces/$spaceId/'
     | '/_app/spaces/$spaceId/chat/$chatId'
@@ -146,6 +146,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  SpacesNewRoute: typeof SpacesNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -178,6 +179,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/spaces/new': {
+      id: '/spaces/new'
+      path: '/spaces/new'
+      fullPath: '/spaces/new'
+      preLoaderRoute: typeof SpacesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/interview/capability': {
       id: '/_app/interview/capability'
       path: '/interview/capability'
@@ -197,13 +205,6 @@ declare module '@tanstack/react-router' {
       path: '/spaces'
       fullPath: '/spaces/'
       preLoaderRoute: typeof AppSpacesIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/spaces/new': {
-      id: '/_app/spaces/new'
-      path: '/spaces/new'
-      fullPath: '/spaces/new'
-      preLoaderRoute: typeof AppSpacesNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/spaces/$spaceId/': {
@@ -228,7 +229,6 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppInterviewCapabilityRoute: typeof AppInterviewCapabilityRoute
   AppInterviewProposalRoute: typeof AppInterviewProposalRoute
-  AppSpacesNewRoute: typeof AppSpacesNewRoute
   AppSpacesIndexRoute: typeof AppSpacesIndexRoute
   AppSpacesSpaceIdIndexRoute: typeof AppSpacesSpaceIdIndexRoute
   AppSpacesSpaceIdChatChatIdRoute: typeof AppSpacesSpaceIdChatChatIdRoute
@@ -239,7 +239,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppInterviewCapabilityRoute: AppInterviewCapabilityRoute,
   AppInterviewProposalRoute: AppInterviewProposalRoute,
-  AppSpacesNewRoute: AppSpacesNewRoute,
   AppSpacesIndexRoute: AppSpacesIndexRoute,
   AppSpacesSpaceIdIndexRoute: AppSpacesSpaceIdIndexRoute,
   AppSpacesSpaceIdChatChatIdRoute: AppSpacesSpaceIdChatChatIdRoute,
@@ -250,6 +249,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  SpacesNewRoute: SpacesNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

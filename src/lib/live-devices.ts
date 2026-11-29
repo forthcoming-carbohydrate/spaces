@@ -1,6 +1,7 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useReducer } from "react";
 import { liveMessageSchema } from "@/lib/device-protocol";
 import type { LiveDevice } from "@/lib/device-protocol";
+import type { Device, Space } from "@/lib/space-schema";
 
 type Snapshot = {
   online: boolean;
@@ -97,18 +98,34 @@ function liveSpace(spaceId: string) {
   return space;
 }
 
-export function useLiveSpace(spaceId: string) {
-  const space = liveSpace(spaceId);
-  useEffect(() => space.acquire(), [space]);
-  return useSyncExternalStore(space.subscribe, () => space.snapshot);
-}
-
 export type DeviceStatus = "online" | "offline";
 
-export function useDeviceStatus(spaceId: string) {
-  const live = useLiveSpace(spaceId);
-  return (deviceId: string): DeviceStatus =>
-    live.online && live.devices.some((d) => d.id === deviceId)
+function liveRef(space: Space, device: Device) {
+  return device.source ?? { hub: space.id, deviceId: device.id };
+}
+
+function useLiveHubs(hubIds: Array<string>) {
+  const key = [...new Set(hubIds)].sort().join("\n");
+  const hubs = useMemo(() => (key ? key.split("\n").map((id) => liveSpace(id)) : []), [key]);
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const releases = hubs.flatMap((h) => [h.acquire(), h.subscribe(rerender)]);
+    return () => {
+      for (const release of releases) {
+        release();
+      }
+    };
+  }, [hubs]);
+  return new Map(hubs.map((h) => [h.spaceId, h.snapshot]));
+}
+
+export function useDeviceStatus(space: Space) {
+  const live = useLiveHubs(space.devices.map((d) => liveRef(space, d).hub));
+  return (device: Device): DeviceStatus => {
+    const { hub, deviceId } = liveRef(space, device);
+    const snapshot = live.get(hub);
+    return snapshot?.online && snapshot.devices.some((d) => d.id === deviceId)
       ? "online"
       : "offline";
+  };
 }

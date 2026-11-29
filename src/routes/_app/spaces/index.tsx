@@ -72,8 +72,8 @@ function SpacesPage() {
 }
 
 function SpaceCard({ space }: { space: Space }) {
-  const status = useDeviceStatus(space.id);
-  const online = space.devices.filter((d) => status(d.id) === "online").length;
+  const status = useDeviceStatus(space);
+  const online = space.devices.filter((d) => status(d) === "online").length;
 
   return (
     <Link to="/spaces/$spaceId" params={{ spaceId: space.id }}>

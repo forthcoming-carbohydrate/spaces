@@ -14,6 +14,11 @@ It is a separate page in the same Vite build: open `/sim/` alongside the app.
 | `workshop` | Woodshop  | Bench arm (5-axis, gripper, wrist camera), shop camera, bench camera, air quality monitor |
 | `home`     | Apartment | Robot vacuum (lidar nav, front camera), living room camera, kitchen camera, thermostat    |
 
+A third gateway, `outbuildings` (`spaces/outbuildings.ts`), has no scene. It
+reports a garage (door opener, freezer thermometer, leak sensor) and a
+greenhouse (climate sensor, soil probe, irrigation valve) that aren't in any
+Klaus space, so the new-space wizard has hardware to find.
+
 Each space is a three.js scene plus a Rapier physics world, stepped together at
 60 Hz. Both spaces keep running while you look at the app in another tab
 (a worker timer drives the loop when `requestAnimationFrame` is paused).
