@@ -24,7 +24,7 @@ function spaceContext(space: Space, history: Array<Message>) {
     ? space.devices.map((d) => `- ${d.name}`).join("\n")
     : "(none yet)";
   const lines = [
-    `You are answering questions about the space "${space.name}".`,
+    `This conversation is about the user's space "${space.name}".`,
     `Owner's instructions for this space:\n${space.instructions || "(none)"}`,
     `Connected devices:\n${devices}`,
     "You can't see device data yet, so don't claim to have looked at a camera or sensor.",
