@@ -9,12 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppDevicesRouteImport } from './routes/_app/devices'
+import { Route as AppSpacesIndexRouteImport } from './routes/_app/spaces/index'
+import { Route as AppSpacesNewRouteImport } from './routes/_app/spaces/new'
+import { Route as AppSpacesSpaceIdIndexRouteImport } from './routes/_app/spaces/$spaceId/index'
+import { Route as AppSpacesSpaceIdChatChatIdRouteImport } from './routes/_app/spaces/$spaceId/chat/$chatId'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -22,40 +27,110 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDevicesRoute = AppDevicesRouteImport.update({
+  id: '/devices',
+  path: '/devices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSpacesIndexRoute = AppSpacesIndexRouteImport.update({
+  id: '/spaces/',
+  path: '/spaces/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSpacesNewRoute = AppSpacesNewRouteImport.update({
+  id: '/spaces/new',
+  path: '/spaces/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSpacesSpaceIdIndexRoute = AppSpacesSpaceIdIndexRouteImport.update({
+  id: '/spaces/$spaceId/',
+  path: '/spaces/$spaceId/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSpacesSpaceIdChatChatIdRoute =
+  AppSpacesSpaceIdChatChatIdRouteImport.update({
+    id: '/spaces/$spaceId/chat/$chatId',
+    path: '/spaces/$spaceId/chat/$chatId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
+  '/devices': typeof AppDevicesRoute
+  '/spaces/new': typeof AppSpacesNewRoute
+  '/spaces/': typeof AppSpacesIndexRoute
+  '/spaces/$spaceId/': typeof AppSpacesSpaceIdIndexRoute
+  '/spaces/$spaceId/chat/$chatId': typeof AppSpacesSpaceIdChatChatIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/devices': typeof AppDevicesRoute
+  '/': typeof AppIndexRoute
+  '/spaces/new': typeof AppSpacesNewRoute
+  '/spaces': typeof AppSpacesIndexRoute
+  '/spaces/$spaceId': typeof AppSpacesSpaceIdIndexRoute
+  '/spaces/$spaceId/chat/$chatId': typeof AppSpacesSpaceIdChatChatIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/_app/devices': typeof AppDevicesRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/spaces/new': typeof AppSpacesNewRoute
+  '/_app/spaces/': typeof AppSpacesIndexRoute
+  '/_app/spaces/$spaceId/': typeof AppSpacesSpaceIdIndexRoute
+  '/_app/spaces/$spaceId/chat/$chatId': typeof AppSpacesSpaceIdChatChatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/devices'
+    | '/spaces/new'
+    | '/spaces/'
+    | '/spaces/$spaceId/'
+    | '/spaces/$spaceId/chat/$chatId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login'
-  id: '__root__' | '/' | '/login'
+  to:
+    | '/login'
+    | '/devices'
+    | '/'
+    | '/spaces/new'
+    | '/spaces'
+    | '/spaces/$spaceId'
+    | '/spaces/$spaceId/chat/$chatId'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/login'
+    | '/_app/devices'
+    | '/_app/'
+    | '/_app/spaces/new'
+    | '/_app/spaces/'
+    | '/_app/spaces/$spaceId/'
+    | '/_app/spaces/$spaceId/chat/$chatId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -65,11 +140,73 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/': {
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/devices': {
+      id: '/_app/devices'
+      path: '/devices'
+      fullPath: '/devices'
+      preLoaderRoute: typeof AppDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/spaces/': {
+      id: '/_app/spaces/'
+      path: '/spaces'
+      fullPath: '/spaces/'
+      preLoaderRoute: typeof AppSpacesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/spaces/new': {
+      id: '/_app/spaces/new'
+      path: '/spaces/new'
+      fullPath: '/spaces/new'
+      preLoaderRoute: typeof AppSpacesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/spaces/$spaceId/': {
+      id: '/_app/spaces/$spaceId/'
+      path: '/spaces/$spaceId'
+      fullPath: '/spaces/$spaceId/'
+      preLoaderRoute: typeof AppSpacesSpaceIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/spaces/$spaceId/chat/$chatId': {
+      id: '/_app/spaces/$spaceId/chat/$chatId'
+      path: '/spaces/$spaceId/chat/$chatId'
+      fullPath: '/spaces/$spaceId/chat/$chatId'
+      preLoaderRoute: typeof AppSpacesSpaceIdChatChatIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppDevicesRoute: typeof AppDevicesRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppSpacesNewRoute: typeof AppSpacesNewRoute
+  AppSpacesIndexRoute: typeof AppSpacesIndexRoute
+  AppSpacesSpaceIdIndexRoute: typeof AppSpacesSpaceIdIndexRoute
+  AppSpacesSpaceIdChatChatIdRoute: typeof AppSpacesSpaceIdChatChatIdRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppDevicesRoute: AppDevicesRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppSpacesNewRoute: AppSpacesNewRoute,
+  AppSpacesIndexRoute: AppSpacesIndexRoute,
+  AppSpacesSpaceIdIndexRoute: AppSpacesSpaceIdIndexRoute,
+  AppSpacesSpaceIdChatChatIdRoute: AppSpacesSpaceIdChatChatIdRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport

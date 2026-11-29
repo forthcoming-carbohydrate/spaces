@@ -1,9 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
+import { SpacesMark } from "@/components/spaces-mark";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -28,6 +29,7 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
 
+  const navigate = useNavigate();
   const login = useMutation({
     mutationFn: async (input: LoginInput) => {
       const res = await api.auth.login.$post({ json: input });
@@ -36,6 +38,7 @@ function LoginPage() {
       }
       return res.json();
     },
+    onSuccess: () => navigate({ to: "/" }),
   });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -56,8 +59,8 @@ function LoginPage() {
   return (
     <main className="flex min-h-svh items-center justify-center bg-muted/40 px-4">
       <div className="w-full max-w-sm space-y-6">
-        <div className="flex items-center justify-center gap-2 text-lg font-semibold">
-          <Sparkles className="size-5" aria-hidden />
+        <div className="flex items-center justify-center gap-2 font-heading text-2xl">
+          <SpacesMark />
           Spaces
         </div>
 
