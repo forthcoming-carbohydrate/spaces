@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Cpu, Plus, Warehouse } from "lucide-react";
+import { ArrowUpRight, Cpu, Plus, Warehouse } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -90,10 +90,47 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
+      <div className="p-2 group-data-[collapsible=icon]:hidden">
+        <DemoInfoCard />
+      </div>
+
       <SidebarFooter className="border-t">
         <AccountCard />
       </SidebarFooter>
     </Sidebar>
+  );
+}
+
+const demoLinks = [
+  { label: "Device browser", href: "/sim/" },
+  {
+    label: "Interview Question Responses",
+    href: "https://github.com/forthcoming-carbohydrate/spaces/tree/main/interview-answers",
+  },
+];
+
+function DemoInfoCard() {
+  return (
+    <div className="rounded-lg bg-neutral-900 p-3 text-neutral-100 ring-1 ring-white/10">
+      <p className="mb-2 text-xs font-medium tracking-wide text-neutral-400 uppercase">
+        Demo information
+      </p>
+      <ul className="flex flex-col gap-0.5">
+        {demoLinks.map((link) => (
+          <li key={link.href}>
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              className="-mx-1.5 flex items-center justify-between gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-white/10"
+            >
+              <span className="truncate">{link.label}</span>
+              <ArrowUpRight className="size-3.5 shrink-0 text-neutral-400" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
