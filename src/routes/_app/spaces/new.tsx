@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { KlausMark } from "@/components/klaus-mark";
 import { QuestionStep } from "@/components/new-space/question-step";
 import { ReviewStep } from "@/components/new-space/review-step";
 import { SpacePreview } from "@/components/new-space/space-preview";
@@ -23,7 +22,7 @@ import {
   useStartSetup,
 } from "@/lib/spaces";
 
-export const Route = createFileRoute("/spaces/new")({
+export const Route = createFileRoute("/_app/spaces/new")({
   component: NewSpacePage,
 });
 
@@ -148,10 +147,9 @@ function NewSpacePage() {
   const thinking = start.isPending || answer.isPending;
 
   return (
-    <div className="grid min-h-svh bg-background lg:h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div className="grid flex-1 bg-background md:h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <section className="flex min-h-0 min-w-0 flex-col overflow-x-hidden lg:overflow-y-auto">
         <header className="flex items-center gap-2.5 px-6 py-5 md:px-10">
-          <KlausMark className="size-5" />
           <span className="text-sm font-medium">New space</span>
           {history.length > 0 && (
             <span className="text-sm text-muted-foreground">
@@ -163,6 +161,7 @@ function NewSpacePage() {
             size="icon"
             className="ml-auto"
             aria-label="Close"
+            nativeButton={false}
             render={<Link to="/spaces" />}
           >
             <X />
@@ -289,7 +288,7 @@ function Failed({ message, onRetry }: { message: string; onRetry: () => void }) 
       <p className="mt-3 text-muted-foreground">{message}</p>
       <div className="mt-8 flex gap-2">
         <Button onClick={onRetry}>Try again</Button>
-        <Button variant="ghost" render={<Link to="/spaces" />}>
+        <Button variant="ghost" nativeButton={false} render={<Link to="/spaces" />}>
           Cancel
         </Button>
       </div>
