@@ -15,3 +15,14 @@ reason isn't visible from the code. For example:
 - a deliberate shortcut, such as in-memory state in a prototype
 
 Generated code (`src/components/ui/`, `src/routeTree.gen.ts`) is left as is.
+
+## Live testing costs money
+
+Anything that reaches the Anthropic API (chats in the app, Managed Agents
+sessions, `bun run setup:agent`) is billed to the owner's account. Unit tests
+use a fake assistant and are free; prefer them.
+
+Before a live call, state the specific hypothesis it tests (for example, "the
+second turn reuses the session"), and make the fewest calls that settle it.
+Don't click around the app or send messages just to see what happens. If the
+hypothesis can't be named, don't make the call.
