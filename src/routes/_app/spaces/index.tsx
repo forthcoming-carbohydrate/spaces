@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Page } from "@/components/page";
-import { spaceKindMeta } from "@/components/space-icons";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,19 +11,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDeviceStatus } from "@/lib/live-devices";
 import { timeAgo, useSpaces } from "@/lib/spaces";
+import type { Space } from "@/lib/spaces";
 
 export const Route = createFileRoute("/_app/spaces/")({
   component: SpacesPage,
 });
 
 function SpacesPage() {
-  const spaces = useSpaces();
+  const { data: spaces, isPending, error } = useSpaces();
   const [query, setQuery] = useState("");
-  const filtered = spaces.filter((s) =>
-    `${s.name} ${s.location} ${s.description}`
-      .toLowerCase()
-      .includes(query.toLowerCase()),
+  const filtered = (spaces ?? []).filter((s) =>
+    `${s.name} ${s.instructions}`.toLowerCase().includes(query.toLowerCase()),
   );
 
   return (
@@ -48,43 +48,19 @@ function SpacesPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {filtered.map((space) => {
-          const { icon: Icon, label } = spaceKindMeta[space.kind];
-          const online = space.devices.filter(
-            (d) => d.status === "online",
-          ).length;
-          return (
-            <Link
-              key={space.id}
-              to="/spaces/$spaceId"
-              params={{ spaceId: space.id }}
-            >
-              <Card className="h-full transition-colors hover:bg-accent/40">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Icon className="size-4 text-muted-foreground" />
-                    {space.name}
-                  </CardTitle>
-                  <CardDescription className="line-clamp-2">
-                    {space.description ||
-                      `${label}${space.location ? ` · ${space.location}` : ""}`}
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter className="mt-auto gap-3 text-xs text-muted-foreground">
-                  <span>
-                    {online}/{space.devices.length} devices online
-                  </span>
-                  <span className="ml-auto">
-                    Updated {timeAgo(space.updatedAt)}
-                  </span>
-                </CardFooter>
-              </Card>
-            </Link>
-          );
-        })}
+        {isPending &&
+          [0, 1].map((i) => <Skeleton key={i} className="h-32 rounded-xl" />)}
+        {filtered.map((space) => (
+          <SpaceCard key={space.id} space={space} />
+        ))}
       </div>
 
-      {filtered.length === 0 && (
+      {error && (
+        <p className="py-16 text-center text-destructive">
+          Couldn&apos;t load spaces: {error.message}
+        </p>
+      )}
+      {spaces && filtered.length === 0 && (
         <p className="py-16 text-center text-muted-foreground">
           {spaces.length === 0
             ? "No spaces yet. Create one to get started."
@@ -92,5 +68,29 @@ function SpacesPage() {
         </p>
       )}
     </Page>
+  );
+}
+
+function SpaceCard({ space }: { space: Space }) {
+  const status = useDeviceStatus(space.id);
+  const online = space.devices.filter((d) => status(d.id) === "online").length;
+
+  return (
+    <Link to="/spaces/$spaceId" params={{ spaceId: space.id }}>
+      <Card className="h-full transition-colors hover:bg-accent/40">
+        <CardHeader>
+          <CardTitle>{space.name}</CardTitle>
+          <CardDescription className="line-clamp-2">
+            {space.instructions || "No instructions yet"}
+          </CardDescription>
+        </CardHeader>
+        <CardFooter className="mt-auto gap-3 text-xs text-muted-foreground">
+          <span>
+            {online}/{space.devices.length} devices online
+          </span>
+          <span className="ml-auto">Updated {timeAgo(space.updatedAt)}</span>
+        </CardFooter>
+      </Card>
+    </Link>
   );
 }

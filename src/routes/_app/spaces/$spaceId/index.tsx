@@ -1,12 +1,18 @@
-import { NotFound } from "@/components/not-found";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, MapPin, Pencil, Plus, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Ellipsis,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
 import { Composer } from "@/components/composer";
-import { deviceTypeMeta, spaceKindMeta } from "@/components/space-icons";
-import { Badge } from "@/components/ui/badge";
+import { NotFound } from "@/components/not-found";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -24,29 +30,32 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { useDeviceStatus } from "@/lib/live-devices";
 import {
-  addArea,
-  addDevice,
-  deviceTypes,
+  isNotFound,
   newDeviceSchema,
-  removeDevice,
-  setInstructions,
-  startConversation,
   timeAgo,
+  useAddDevice,
+  useDeleteSpace,
+  useFindings,
+  useRemoveDevice,
+  useSetFindingSeen,
   useSpace,
+  useSpaceConversations,
+  useStartConversation,
+  useUpdateSpace,
 } from "@/lib/spaces";
-import { useLiveSpace } from "@/lib/live-devices";
-import type { Device, DeviceType, NewDeviceInput, Space } from "@/lib/spaces";
+import type { Finding, NewDeviceInput, Space } from "@/lib/spaces";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
   component: SpacePage,
@@ -54,20 +63,45 @@ export const Route = createFileRoute("/_app/spaces/$spaceId/")({
 
 function SpacePage() {
   const { spaceId } = Route.useParams();
-  const space = useSpace(spaceId);
-  const navigate = useNavigate();
-  if (!space) {
+  const { data: space, error } = useSpace(spaceId);
+
+  if (isNotFound(error)) {
     return <NotFound />;
   }
+  if (error) {
+    return (
+      <p className="py-24 text-center text-destructive">
+        Couldn&apos;t load this space: {error.message}
+      </p>
+    );
+  }
+  if (!space) {
+    return (
+      <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-12 md:px-8">
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-32" />
+      </div>
+    );
+  }
+  return <SpaceView space={space} />;
+}
 
-  const { icon: KindIcon, label: kindLabel } = spaceKindMeta[space.kind];
+function SpaceView({ space }: { space: Space }) {
+  const navigate = useNavigate();
+  const startConversation = useStartConversation();
 
   function ask(text: string) {
-    const chat = startConversation(spaceId, text);
-    void navigate({
-      to: "/spaces/$spaceId/chat/$chatId",
-      params: { spaceId, chatId: chat.id },
-    });
+    startConversation.mutate(
+      { spaceId: space.id, text },
+      {
+        onSuccess: (chat) => {
+          void navigate({
+            to: "/spaces/$spaceId/chat/$chatId",
+            params: { spaceId: space.id, chatId: chat.id },
+          });
+        },
+      },
+    );
   }
 
   return (
@@ -80,64 +114,271 @@ function SpacePage() {
           <ArrowLeft className="size-4" />
           All spaces
         </Link>
-        <h1 className="font-heading text-3xl tracking-tight">{space.name}</h1>
-        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <KindIcon className="size-4" />
-            {kindLabel}
-          </span>
-          {space.location && (
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="size-4" />
-              {space.location}
-            </span>
-          )}
-        </p>
-        {space.description && (
-          <p className="mt-4 max-w-prose">{space.description}</p>
-        )}
+        <div className="flex items-center gap-2">
+          <h1 className="min-w-0 flex-1 truncate font-heading text-3xl tracking-tight">
+            {space.name}
+          </h1>
+          <SpaceMenu space={space} />
+        </div>
 
         <div className="mt-8">
           <Composer placeholder={`Ask about ${space.name}…`} onSubmit={ask} />
         </div>
 
-        <h2 className="mt-10 mb-2 text-sm font-medium text-muted-foreground">
-          Chats
-        </h2>
-        {space.conversations.length === 0 ? (
-          <p className="py-6 text-sm text-muted-foreground">
-            No chats yet. Ask something about this space to start one.
-          </p>
-        ) : (
-          <ul className="divide-y border-y">
-            {space.conversations.map((c) => (
-              <li key={c.id}>
-                <Link
-                  to="/spaces/$spaceId/chat/$chatId"
-                  params={{ spaceId, chatId: c.id }}
-                  className="flex items-baseline gap-4 px-1 py-3 hover:bg-accent/40"
-                >
-                  <span className="min-w-0 flex-1 truncate">{c.title}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {timeAgo(c.updatedAt)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <FindingsSection space={space} />
+        <ChatsSection spaceId={space.id} />
       </div>
 
       <aside className="space-y-4">
         <InstructionsCard space={space} />
         <DevicesCard space={space} />
-        <AreasCard space={space} />
       </aside>
     </div>
   );
 }
 
+function SpaceMenu({ space }: { space: Space }) {
+  const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
+  const close = () => setDialog(null);
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="ghost" size="icon" aria-label="Space options" />
+          }
+        >
+          <Ellipsis />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => setDialog("rename")}>
+            <Pencil />
+            Rename
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => setDialog("delete")}
+          >
+            <Trash2 />
+            Delete space
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {dialog === "rename" && <RenameDialog space={space} onClose={close} />}
+      {dialog === "delete" && <DeleteDialog space={space} onClose={close} />}
+    </>
+  );
+}
+
+function RenameDialog({
+  space,
+  onClose,
+}: {
+  space: Space;
+  onClose: () => void;
+}) {
+  const update = useUpdateSpace(space.id);
+  const [name, setName] = useState(space.name);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    update.mutate({ name }, { onSuccess: onClose });
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rename space</DialogTitle>
+        </DialogHeader>
+        <form id="rename-space" onSubmit={submit}>
+          <Input
+            aria-label="Space name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoFocus
+          />
+        </form>
+        {update.error && (
+          <p className="text-sm text-destructive">{update.error.message}</p>
+        )}
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="rename-space"
+            disabled={!name.trim() || update.isPending}
+          >
+            Save
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DeleteDialog({
+  space,
+  onClose,
+}: {
+  space: Space;
+  onClose: () => void;
+}) {
+  const navigate = useNavigate();
+  const deleteSpace = useDeleteSpace();
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete {space.name}?</DialogTitle>
+          <DialogDescription>
+            This removes the space with its devices, findings and chats. It
+            can&apos;t be undone.
+          </DialogDescription>
+        </DialogHeader>
+        {deleteSpace.error && (
+          <p className="text-sm text-destructive">
+            {deleteSpace.error.message}
+          </p>
+        )}
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            disabled={deleteSpace.isPending}
+            onClick={() =>
+              deleteSpace.mutate(space.id, {
+                onSuccess: () => {
+                  void navigate({ to: "/spaces" });
+                },
+              })
+            }
+          >
+            Delete space
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FindingsSection({ space }: { space: Space }) {
+  const { data: findings, error } = useFindings(space.id);
+  const unseen = findings?.filter((f) => !f.seen).length ?? 0;
+
+  return (
+    <section>
+      <h2 className="mt-10 mb-2 flex items-baseline gap-2 text-sm font-medium text-muted-foreground">
+        Findings
+        {unseen > 0 && (
+          <span className="text-xs font-normal text-foreground">
+            {unseen} new
+          </span>
+        )}
+      </h2>
+      {error ? (
+        <p className="py-6 text-sm text-destructive">{error.message}</p>
+      ) : !findings ? (
+        <Skeleton className="h-12" />
+      ) : findings.length === 0 ? (
+        <p className="py-6 text-sm text-muted-foreground">
+          Nothing found yet. Findings show up here when Claude notices something
+          in this space.
+        </p>
+      ) : (
+        <ul className="divide-y border-y">
+          {findings.map((f) => (
+            <FindingRow key={f.id} space={space} finding={f} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function FindingRow({ space, finding }: { space: Space; finding: Finding }) {
+  const setSeen = useSetFindingSeen(space.id);
+  const device = space.devices.find((d) => d.id === finding.deviceId);
+
+  return (
+    <li className="group/finding flex items-start gap-3 px-1 py-3">
+      <span
+        className={
+          finding.seen
+            ? "mt-2 size-2 shrink-0 rounded-full"
+            : "mt-2 size-2 shrink-0 rounded-full bg-brand"
+        }
+        aria-label={finding.seen ? undefined : "New"}
+      />
+      <div className="min-w-0 flex-1">
+        <p className={finding.seen ? "text-muted-foreground" : undefined}>
+          {finding.summary}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
+        </p>
+      </div>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={finding.seen ? "Mark as new" : "Mark as seen"}
+        title={finding.seen ? "Mark as new" : "Mark as seen"}
+        className="opacity-0 group-hover/finding:opacity-100 focus-visible:opacity-100"
+        disabled={setSeen.isPending}
+        onClick={() =>
+          setSeen.mutate({ findingId: finding.id, seen: !finding.seen })
+        }
+      >
+        {finding.seen ? <X /> : <Check />}
+      </Button>
+    </li>
+  );
+}
+
+function ChatsSection({ spaceId }: { spaceId: string }) {
+  const { data: chats } = useSpaceConversations(spaceId);
+
+  return (
+    <section>
+      <h2 className="mt-10 mb-2 text-sm font-medium text-muted-foreground">
+        Chats
+      </h2>
+      {!chats ? (
+        <Skeleton className="h-12" />
+      ) : chats.length === 0 ? (
+        <p className="py-6 text-sm text-muted-foreground">
+          No chats yet. Ask something about this space to start one.
+        </p>
+      ) : (
+        <ul className="divide-y border-y">
+          {chats.map((c) => (
+            <li key={c.id}>
+              <Link
+                to="/spaces/$spaceId/chat/$chatId"
+                params={{ spaceId, chatId: c.id }}
+                className="flex items-baseline gap-4 px-1 py-3 hover:bg-accent/40"
+              >
+                <span className="min-w-0 flex-1 truncate">{c.title}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {timeAgo(c.updatedAt)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function InstructionsCard({ space }: { space: Space }) {
+  const update = useUpdateSpace(space.id);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(space.instructions);
 
@@ -152,6 +393,7 @@ function InstructionsCard({ space }: { space: Space }) {
             aria-label="Edit instructions"
             onClick={() => {
               setDraft(space.instructions);
+              update.reset();
               setOpen(true);
             }}
           >
@@ -171,23 +413,30 @@ function InstructionsCard({ space }: { space: Space }) {
           <DialogHeader>
             <DialogTitle>Instructions for {space.name}</DialogTitle>
             <DialogDescription>
-              Claude follows these in every chat in this space.
+              Claude follows these in every chat and check in this space.
             </DialogDescription>
           </DialogHeader>
           <Textarea
+            aria-label="Instructions"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             autoFocus
           />
+          {update.error && (
+            <p className="text-sm text-destructive">{update.error.message}</p>
+          )}
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <Button
-              onClick={() => {
-                setInstructions(space.id, draft.trim());
-                setOpen(false);
-              }}
+              disabled={update.isPending}
+              onClick={() =>
+                update.mutate(
+                  { instructions: draft },
+                  { onSuccess: () => setOpen(false) },
+                )
+              }
             >
               Save
             </Button>
@@ -200,15 +449,9 @@ function InstructionsCard({ space }: { space: Space }) {
 
 function DevicesCard({ space }: { space: Space }) {
   const [open, setOpen] = useState(false);
-  const live = useLiveSpace(space.id);
-  // Devices the space's gateway reports are authoritative for status.
-  const status = (d: Device) =>
-    live.devices.some((l) => l.id === d.id)
-      ? live.online
-        ? "online"
-        : "offline"
-      : d.status;
-  const online = space.devices.filter((d) => status(d) === "online").length;
+  const status = useDeviceStatus(space.id);
+  const removeDevice = useRemoveDevice(space.id);
+  const online = space.devices.filter((d) => status(d.id) === "online").length;
 
   return (
     <Card size="sm">
@@ -216,7 +459,7 @@ function DevicesCard({ space }: { space: Space }) {
         <CardTitle>Devices</CardTitle>
         <CardDescription>
           {space.devices.length === 0
-            ? "Cameras, sensors, and other hardware"
+            ? "MCP servers for cameras, sensors and other hardware"
             : `${online} of ${space.devices.length} online`}
         </CardDescription>
         <CardAction>
@@ -233,63 +476,56 @@ function DevicesCard({ space }: { space: Space }) {
       {space.devices.length > 0 && (
         <CardContent>
           <ul className="-mx-1 space-y-0.5">
-            {space.devices.map((d) => {
-              const Icon = deviceTypeMeta[d.type].icon;
-              return (
-                <li
-                  key={d.id}
-                  className="group/device flex items-center gap-2 rounded-md px-1 py-1 hover:bg-accent/50"
-                >
-                  <Icon className="size-4 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate">
-                    {d.name}
-                    {d.area && (
-                      <span className="text-muted-foreground"> · {d.area}</span>
-                    )}
-                  </span>
+            {space.devices.map((d) => (
+              <li
+                key={d.id}
+                className="group/device flex items-center gap-2 rounded-md px-1 py-1 hover:bg-accent/50"
+              >
+                <span
+                  className={
+                    status(d.id) === "online"
+                      ? "size-2 shrink-0 rounded-full bg-green-500"
+                      : "size-2 shrink-0 rounded-full bg-muted-foreground/40"
+                  }
+                  title={status(d.id)}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{d.name}</span>
                   <span
-                    className={
-                      status(d) === "online"
-                        ? "size-2 shrink-0 rounded-full bg-green-500"
-                        : "size-2 shrink-0 rounded-full bg-muted-foreground/40"
-                    }
-                    title={status(d)}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={`Remove ${d.name}`}
-                    className="opacity-0 group-hover/device:opacity-100 focus-visible:opacity-100"
-                    onClick={() => removeDevice(space.id, d.id)}
+                    className="block truncate font-mono text-xs text-muted-foreground"
+                    title={d.mcpUrl}
                   >
-                    <X />
-                  </Button>
-                </li>
-              );
-            })}
+                    {d.mcpUrl}
+                  </span>
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={`Remove ${d.name}`}
+                  className="opacity-0 group-hover/device:opacity-100 focus-visible:opacity-100"
+                  disabled={removeDevice.isPending}
+                  onClick={() => removeDevice.mutate(d.id)}
+                >
+                  <X />
+                </Button>
+              </li>
+            ))}
           </ul>
         </CardContent>
       )}
-      <AddDeviceDialog space={space} open={open} onOpenChange={setOpen} />
+      {open && <AddDeviceDialog space={space} onClose={() => setOpen(false)} />}
     </Card>
   );
 }
 
-const deviceItems = deviceTypes.map((t) => ({
-  value: t,
-  label: deviceTypeMeta[t].label,
-}));
-
 function AddDeviceDialog({
   space,
-  open,
-  onOpenChange,
+  onClose,
 }: {
   space: Space;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
 }) {
-  const [type, setType] = useState<DeviceType>("camera");
+  const addDevice = useAddDevice(space.id);
   const [errors, setErrors] = useState<
     Partial<Record<keyof NewDeviceInput, Array<string>>>
   >({});
@@ -297,23 +533,22 @@ function AddDeviceDialog({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = Object.fromEntries(new FormData(event.currentTarget));
-    const parsed = newDeviceSchema.safeParse({ ...form, type });
+    const parsed = newDeviceSchema.safeParse(form);
     if (!parsed.success) {
       setErrors(z.flattenError(parsed.error).fieldErrors);
       return;
     }
-    addDevice(space.id, parsed.data);
     setErrors({});
-    onOpenChange(false);
+    addDevice.mutate(parsed.data, { onSuccess: onClose });
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add a device</DialogTitle>
           <DialogDescription>
-            Connect hardware in {space.name}.
+            Connect a device in {space.name} by its MCP server.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -323,34 +558,12 @@ function AddDeviceDialog({
           className="space-y-4"
         >
           <div className="space-y-2">
-            <Label htmlFor="device-type">Type</Label>
-            <Select
-              items={deviceItems}
-              value={type}
-              onValueChange={(v) => v && setType(v)}
-            >
-              <SelectTrigger id="device-type" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {deviceItems.map((item) => {
-                  const Icon = deviceTypeMeta[item.value].icon;
-                  return (
-                    <SelectItem key={item.value} value={item.value}>
-                      <Icon />
-                      {item.label}
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
             <Label htmlFor="device-name">Name</Label>
             <Input
               id="device-name"
               name="name"
               placeholder="e.g. Bench cam"
+              autoFocus
               aria-invalid={Boolean(errors.name)}
             />
             {errors.name && (
@@ -358,71 +571,35 @@ function AddDeviceDialog({
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="device-area">Area</Label>
+            <Label htmlFor="device-mcp-url">MCP URL</Label>
             <Input
-              id="device-area"
-              name="area"
-              placeholder="e.g. Bench"
-              list="device-areas"
+              id="device-mcp-url"
+              name="mcpUrl"
+              type="url"
+              placeholder="https://bench-cam.local/mcp"
+              aria-invalid={Boolean(errors.mcpUrl)}
             />
-            <datalist id="device-areas">
-              {space.areas.map((a) => (
-                <option key={a} value={a} />
-              ))}
-            </datalist>
+            {errors.mcpUrl && (
+              <p className="text-sm text-destructive">{errors.mcpUrl[0]}</p>
+            )}
           </div>
         </form>
+        {addDevice.error && (
+          <p className="text-sm text-destructive">{addDevice.error.message}</p>
+        )}
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+          <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" form="add-device">
+          <Button
+            type="submit"
+            form="add-device"
+            disabled={addDevice.isPending}
+          >
             Add device
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function AreasCard({ space }: { space: Space }) {
-  const [draft, setDraft] = useState("");
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    const area = draft.trim();
-    if (!area) {
-      return;
-    }
-    addArea(space.id, area);
-    setDraft("");
-  }
-
-  return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle>Areas</CardTitle>
-        <CardDescription>Rooms and zones Claude can refer to</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {space.areas.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {space.areas.map((a) => (
-              <Badge key={a} variant="secondary">
-                {a}
-              </Badge>
-            ))}
-          </div>
-        )}
-        <form onSubmit={submit}>
-          <Input
-            placeholder="Add an area…"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            aria-label="New area"
-          />
-        </form>
-      </CardContent>
-    </Card>
   );
 }

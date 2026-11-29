@@ -4,47 +4,39 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
 import { Page } from "@/components/page";
-import { spaceKindMeta } from "@/components/space-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { createSpace, newSpaceSchema, spaceKinds } from "@/lib/spaces";
-import type { NewSpaceInput, SpaceKind } from "@/lib/spaces";
+import { newSpaceSchema, useCreateSpace } from "@/lib/spaces";
 
 export const Route = createFileRoute("/_app/spaces/new")({
   component: NewSpacePage,
 });
 
-type FieldErrors = Partial<Record<keyof NewSpaceInput, Array<string>>>;
-
-const kindItems = spaceKinds.map((k) => ({
-  value: k,
-  label: spaceKindMeta[k].label,
-}));
+type FieldErrors = Partial<Record<"name" | "instructions", Array<string>>>;
 
 function NewSpacePage() {
   const navigate = useNavigate();
-  const [kind, setKind] = useState<SpaceKind>("workshop");
+  const createSpace = useCreateSpace();
   const [errors, setErrors] = useState<FieldErrors>({});
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = Object.fromEntries(new FormData(event.currentTarget));
-    const parsed = newSpaceSchema.safeParse({ ...form, kind });
+    const parsed = newSpaceSchema.safeParse(form);
     if (!parsed.success) {
       setErrors(z.flattenError(parsed.error).fieldErrors);
       return;
     }
-    const space = createSpace(parsed.data);
-    void navigate({ to: "/spaces/$spaceId", params: { spaceId: space.id } });
+    createSpace.mutate(parsed.data, {
+      onSuccess: (space) => {
+        void navigate({
+          to: "/spaces/$spaceId",
+          params: { spaceId: space.id },
+        });
+      },
+    });
   }
 
   return (
@@ -59,7 +51,7 @@ function NewSpacePage() {
       <p className="mb-8 text-muted-foreground">
         A space is a physical place, like a workshop, a home, or a storefront.
         Connect its cameras and sensors so Claude can see what&apos;s going on
-        and help run it.
+        and report what it finds.
       </p>
 
       <form onSubmit={submit} noValidate className="space-y-6">
@@ -78,54 +70,28 @@ function NewSpacePage() {
           )}
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="kind">Type</Label>
-            <Select
-              items={kindItems}
-              value={kind}
-              onValueChange={(v) => v && setKind(v)}
-            >
-              <SelectTrigger id="kind" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {kindItems.map((item) => {
-                  const Icon = spaceKindMeta[item.value].icon;
-                  return (
-                    <SelectItem key={item.value} value={item.value}>
-                      <Icon />
-                      {item.label}
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="location">Location</Label>
-            <Input
-              id="location"
-              name="location"
-              placeholder="e.g. Detached garage"
-            />
-          </div>
-        </div>
-
         <div className="space-y-2">
-          <Label htmlFor="description">What happens here?</Label>
+          <Label htmlFor="instructions">Instructions</Label>
           <Textarea
-            id="description"
-            name="description"
-            placeholder="Describe the space, the work done in it, and what you'd like help with."
+            id="instructions"
+            name="instructions"
+            placeholder="How this space runs and what Claude should watch for."
           />
         </div>
+
+        {createSpace.error && (
+          <p className="text-sm text-destructive">
+            {createSpace.error.message}
+          </p>
+        )}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" render={<Link to="/spaces" />}>
             Cancel
           </Button>
-          <Button type="submit">Create space</Button>
+          <Button type="submit" disabled={createSpace.isPending}>
+            Create space
+          </Button>
         </div>
       </form>
     </Page>

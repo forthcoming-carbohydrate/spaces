@@ -102,3 +102,13 @@ export function useLiveSpace(spaceId: string) {
   useEffect(() => space.acquire(), [space]);
   return useSyncExternalStore(space.subscribe, () => space.snapshot);
 }
+
+export type DeviceStatus = "online" | "offline";
+
+export function useDeviceStatus(spaceId: string) {
+  const live = useLiveSpace(spaceId);
+  return (deviceId: string): DeviceStatus =>
+    live.online && live.devices.some((d) => d.id === deviceId)
+      ? "online"
+      : "offline";
+}

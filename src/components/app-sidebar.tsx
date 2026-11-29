@@ -18,7 +18,7 @@ import {
   SidebarMenuItem,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { recentConversations, useSpaces } from "@/lib/spaces";
+import { useConversations } from "@/lib/spaces";
 
 const nav = [
   { to: "/spaces", label: "Spaces", icon: Warehouse },
@@ -26,8 +26,7 @@ const nav = [
 ] as const;
 
 export function AppSidebar() {
-  const spaces = useSpaces();
-  const recents = recentConversations(spaces);
+  const { data: recents = [] } = useConversations(8);
 
   return (
     <Sidebar collapsible="icon">
@@ -95,13 +94,16 @@ export function AppSidebar() {
         <SidebarGroup className="group-data-[collapsible=icon]:hidden">
           <SidebarGroupLabel>Recents</SidebarGroupLabel>
           <SidebarMenu>
-            {recents.map(({ space, conversation }) => (
+            {recents.map((conversation) => (
               <SidebarMenuItem key={conversation.id}>
                 <SidebarMenuButton
                   render={
                     <Link
                       to="/spaces/$spaceId/chat/$chatId"
-                      params={{ spaceId: space.id, chatId: conversation.id }}
+                      params={{
+                        spaceId: conversation.spaceId,
+                        chatId: conversation.id,
+                      }}
                       activeProps={{ "data-active": "" }}
                     />
                   }

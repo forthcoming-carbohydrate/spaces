@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Composer } from "@/components/composer";
 import { SpacesMark } from "@/components/spaces-mark";
-import { startConversation, useSpaces } from "@/lib/spaces";
+import { useSpaces, useStartConversation } from "@/lib/spaces";
 
 export const Route = createFileRoute("/_app/")({
   component: HomePage,
@@ -20,20 +20,28 @@ function greeting() {
 }
 
 function HomePage() {
-  const spaces = useSpaces();
+  const { data: spaces } = useSpaces();
   const navigate = useNavigate();
-  const [spaceId, setSpaceId] = useState(spaces[0]?.id);
+  const startConversation = useStartConversation();
+  const [picked, setPicked] = useState<string>();
+  const spaceId = picked ?? spaces?.[0]?.id;
 
   function submit(text: string) {
     if (!spaceId) {
       void navigate({ to: "/spaces/new" });
       return;
     }
-    const chat = startConversation(spaceId, text);
-    void navigate({
-      to: "/spaces/$spaceId/chat/$chatId",
-      params: { spaceId, chatId: chat.id },
-    });
+    startConversation.mutate(
+      { spaceId, text },
+      {
+        onSuccess: (chat) => {
+          void navigate({
+            to: "/spaces/$spaceId/chat/$chatId",
+            params: { spaceId, chatId: chat.id },
+          });
+        },
+      },
+    );
   }
 
   return (
@@ -47,7 +55,7 @@ function HomePage() {
           autoFocus
           placeholder="What's happening in your space?"
           onSubmit={submit}
-          space={{ value: spaceId, onChange: setSpaceId }}
+          space={{ value: spaceId, onChange: setPicked }}
         />
       </div>
     </div>

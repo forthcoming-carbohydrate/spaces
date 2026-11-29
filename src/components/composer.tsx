@@ -17,7 +17,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
-import { spaceKindMeta } from "@/components/space-icons";
 import { useSpaces } from "@/lib/spaces";
 import { Link } from "@tanstack/react-router";
 
@@ -125,7 +124,7 @@ function SpacePicker({
   value: string | undefined;
   onChange: (spaceId: string) => void;
 }) {
-  const spaces = useSpaces();
+  const spaces = useSpaces().data ?? [];
   const selected = spaces.find((s) => s.id === value);
 
   return (
@@ -135,16 +134,12 @@ function SpacePicker({
         <ChevronDown data-icon="inline-end" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        {spaces.map((s) => {
-          const Icon = spaceKindMeta[s.kind].icon;
-          return (
-            <DropdownMenuItem key={s.id} onClick={() => onChange(s.id)}>
-              <Icon />
-              {s.name}
-              {s.id === value && <Check className="ml-auto" />}
-            </DropdownMenuItem>
-          );
-        })}
+        {spaces.map((s) => (
+          <DropdownMenuItem key={s.id} onClick={() => onChange(s.id)}>
+            {s.name}
+            {s.id === value && <Check className="ml-auto" />}
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link to="/spaces/new" />}>
           <Plus />
