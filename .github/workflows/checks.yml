@@ -15,9 +15,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.5
+      # Only GitHub-owned actions are allowed in this repo, so oven-sh/setup-bun
+      # can't be used.
+      - name: Install bun
+        working-directory: ${{ runner.temp }}
+        env:
+          BUN_VERSION: 1.4.5
+        run: |
+          base="https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}"
+          archive="bun-linux-x64.zip"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/SHASUMS256.txt"
+          grep " $archive\$" SHASUMS256.txt | sha256sum -c -
+          unzip -q "$archive"
+          sudo install bun-linux-x64/bun /usr/local/bin/bun
+          sudo ln -s /usr/local/bin/bun /usr/local/bin/bunx
+          bun --version
 
       - run: bun install --frozen-lockfile
 
