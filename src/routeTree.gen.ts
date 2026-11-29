@@ -13,6 +13,8 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
+import { Route as AppInterviewCapabilityRouteImport } from './routes/_app/interview/capability'
+import { Route as AppInterviewProposalRouteImport } from './routes/_app/interview/proposal'
 import { Route as AppSpacesIndexRouteImport } from './routes/_app/spaces/index'
 import { Route as AppSpacesNewRouteImport } from './routes/_app/spaces/new'
 import { Route as AppSpacesSpaceIdIndexRouteImport } from './routes/_app/spaces/$spaceId/index'
@@ -35,6 +37,16 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppDevicesRoute = AppDevicesRouteImport.update({
   id: '/devices',
   path: '/devices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInterviewCapabilityRoute = AppInterviewCapabilityRouteImport.update({
+  id: '/interview/capability',
+  path: '/interview/capability',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInterviewProposalRoute = AppInterviewProposalRouteImport.update({
+  id: '/interview/proposal',
+  path: '/interview/proposal',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSpacesIndexRoute = AppSpacesIndexRouteImport.update({
@@ -63,6 +75,8 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/devices': typeof AppDevicesRoute
+  '/interview/capability': typeof AppInterviewCapabilityRoute
+  '/interview/proposal': typeof AppInterviewProposalRoute
   '/spaces/new': typeof AppSpacesNewRoute
   '/spaces/': typeof AppSpacesIndexRoute
   '/spaces/$spaceId/': typeof AppSpacesSpaceIdIndexRoute
@@ -72,6 +86,8 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/devices': typeof AppDevicesRoute
   '/': typeof AppIndexRoute
+  '/interview/capability': typeof AppInterviewCapabilityRoute
+  '/interview/proposal': typeof AppInterviewProposalRoute
   '/spaces/new': typeof AppSpacesNewRoute
   '/spaces': typeof AppSpacesIndexRoute
   '/spaces/$spaceId': typeof AppSpacesSpaceIdIndexRoute
@@ -83,6 +99,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/devices': typeof AppDevicesRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/interview/capability': typeof AppInterviewCapabilityRoute
+  '/_app/interview/proposal': typeof AppInterviewProposalRoute
   '/_app/spaces/new': typeof AppSpacesNewRoute
   '/_app/spaces/': typeof AppSpacesIndexRoute
   '/_app/spaces/$spaceId/': typeof AppSpacesSpaceIdIndexRoute
@@ -94,6 +112,8 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/devices'
+    | '/interview/capability'
+    | '/interview/proposal'
     | '/spaces/new'
     | '/spaces/'
     | '/spaces/$spaceId/'
@@ -103,6 +123,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/devices'
     | '/'
+    | '/interview/capability'
+    | '/interview/proposal'
     | '/spaces/new'
     | '/spaces'
     | '/spaces/$spaceId'
@@ -113,6 +135,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/devices'
     | '/_app/'
+    | '/_app/interview/capability'
+    | '/_app/interview/proposal'
     | '/_app/spaces/new'
     | '/_app/spaces/'
     | '/_app/spaces/$spaceId/'
@@ -154,6 +178,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/interview/capability': {
+      id: '/_app/interview/capability'
+      path: '/interview/capability'
+      fullPath: '/interview/capability'
+      preLoaderRoute: typeof AppInterviewCapabilityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/interview/proposal': {
+      id: '/_app/interview/proposal'
+      path: '/interview/proposal'
+      fullPath: '/interview/proposal'
+      preLoaderRoute: typeof AppInterviewProposalRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/spaces/': {
       id: '/_app/spaces/'
       path: '/spaces'
@@ -188,6 +226,8 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppDevicesRoute: typeof AppDevicesRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppInterviewCapabilityRoute: typeof AppInterviewCapabilityRoute
+  AppInterviewProposalRoute: typeof AppInterviewProposalRoute
   AppSpacesNewRoute: typeof AppSpacesNewRoute
   AppSpacesIndexRoute: typeof AppSpacesIndexRoute
   AppSpacesSpaceIdIndexRoute: typeof AppSpacesSpaceIdIndexRoute
@@ -197,6 +237,8 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppDevicesRoute: AppDevicesRoute,
   AppIndexRoute: AppIndexRoute,
+  AppInterviewCapabilityRoute: AppInterviewCapabilityRoute,
+  AppInterviewProposalRoute: AppInterviewProposalRoute,
   AppSpacesNewRoute: AppSpacesNewRoute,
   AppSpacesIndexRoute: AppSpacesIndexRoute,
   AppSpacesSpaceIdIndexRoute: AppSpacesSpaceIdIndexRoute,
