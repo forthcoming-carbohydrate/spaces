@@ -22,3 +22,16 @@ Guiding principals
 There is enormous product overhand even with text-based intelligence. The goal of this product is to induce demand for the new model capabilities, and also induce the introduction of standards across OEMs, AI labs, etc. (Idk we we actually need “standards” since the whole point of AI is we dont really need that, but I use teh term loosely).
 
 Its a fit for Anthropic if its general purpose, drives businesses to consume more API
+
+
+## F.A.Q.
+
+**Why within Claude?**: Anthropic is a platform company that ultimately sells intelligence. Even products such as Claude Code are intelligence, specialized to a specific domain. ANd increasingly Claude Code isnt for coding, its just a great general purpose agent harness with persistance.
+ Anthropic has 30B+ in revenue, huge growth, with a couple of thousand employees by shipping general solutions, not selling B2B SaaS software.
+trend will continue continue, as general intellgience is broadly applicable. Claude already is that broad, general intelligence so *of course* it should be within the existing Claude ecosystem.
+
+
+**Safety**:
+Illegal:
+~Objective harm: Spying on others, automating harm, unexpected events (e.g. someone collapses / commits a crime and Claude detects it), used in non-owned spaces,
+Subjective harm (how to navigate politically): automating dynamic pricing in stores, 
