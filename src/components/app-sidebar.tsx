@@ -110,7 +110,7 @@ function AccountCard() {
             E
           </span>
           <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate">Ender Wiggins</span>
+            <span className="truncate">Ender Wiggin</span>
             <span className="truncate text-xs text-muted-foreground">
               Ultra plan
             </span>
