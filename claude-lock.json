@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "origin": {
+    "base_url": "https://api.anthropic.com",
+    "organization_id": "4b909923-3f03-484f-917e-ce979340185a",
+    "workspace_id": "wrkspc_01HBxwxAA4ddStnd5pp78uTy"
+  },
+  "resources": {
+    "./agents/klaus-assistant.md": {
+      "kind": "agent",
+      "id": "agent_01QECoryrD9GzZDS1HtY7HiT",
+      "version": "1",
+      "hash": "f78c2b3f63c61b4f74a6b481bc32995b",
+      "remote_hash": "5ce9ae1504b2e2d28564c858950955fa",
+      "stamp": "1"
+    },
+    "./environments/klaus-assistant.yaml": {
+      "kind": "environment",
+      "id": "env_01KmyTHhB9uGkceaRGLZdBvn",
+      "hash": "3dbd1d1115df3dde5f7ab6e85c4e1c6d",
+      "remote_hash": "892a16770903a8ef32e45591823a07fe",
+      "stamp": "2026-11-29T22:18:01.317403Z"
+    }
+  }
+}

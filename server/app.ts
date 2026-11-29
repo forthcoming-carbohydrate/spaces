@@ -1,6 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { loginSchema } from "../src/lib/auth-schema";
+import { assistantFromLockFile } from "./agent";
 import { devices } from "./devices";
 import { demoSeed } from "./seed";
 import { spaceRoutes } from "./spaces";
@@ -16,7 +17,7 @@ export const app = new Hono()
   .basePath("/api")
   .get("/health", (c) => c.json({ ok: true }))
   .route("/auth", auth)
-  .route("/", spaceRoutes(new MemoryStore(demoSeed())))
+  .route("/", spaceRoutes(new MemoryStore(demoSeed()), assistantFromLockFile()))
   .route("/", devices);
 
 export type AppType = typeof app;

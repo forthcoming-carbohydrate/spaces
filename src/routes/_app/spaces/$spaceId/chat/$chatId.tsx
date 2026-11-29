@@ -65,6 +65,19 @@ function ChatPage() {
             ),
           )
         )}
+        {reply.isPending && (
+          <>
+            <div className="flex justify-end">
+              <p className="max-w-[80%] rounded-2xl bg-muted px-4 py-2.5 whitespace-pre-wrap">
+                {reply.variables}
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <KlausMark className="mt-1 size-5 shrink-0 animate-pulse" />
+              <p className="text-muted-foreground">Thinking…</p>
+            </div>
+          </>
+        )}
         {reply.error && (
           <p className="text-sm text-destructive">{reply.error.message}</p>
         )}

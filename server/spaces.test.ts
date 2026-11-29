@@ -8,6 +8,7 @@ import type {
   NewFindingInput,
   Space,
 } from "../src/lib/space-schema";
+import type { AgentTurn, Assistant } from "./agent";
 import { demoSeed } from "./seed";
 import { spaceRoutes } from "./spaces";
 import { MemoryStore } from "./store";
@@ -16,11 +17,29 @@ const T0 = 1_800_000_000_000;
 let clock = T0;
 let app: Hono;
 let store: MemoryStore;
+let assistant: FakeAssistant;
+
+class FakeAssistant implements Assistant {
+  turns: Array<AgentTurn> = [];
+  failWith: string | undefined;
+
+  async reply(turn: AgentTurn) {
+    this.turns.push(structuredClone(turn));
+    if (this.failWith) {
+      throw new Error(this.failWith);
+    }
+    return {
+      sessionId: turn.sessionId ?? `sesn-${this.turns.length}`,
+      text: `Reply to: ${turn.text}`,
+    };
+  }
+}
 
 beforeEach(() => {
   clock = T0;
   store = new MemoryStore(undefined, () => clock);
-  app = new Hono().basePath("/api").route("/", spaceRoutes(store));
+  assistant = new FakeAssistant();
+  app = new Hono().basePath("/api").route("/", spaceRoutes(store, assistant));
 });
 
 async function call<T = unknown>(method: string, path: string, body?: unknown) {
@@ -462,13 +481,11 @@ describe("conversations", () => {
       createdAt: T0 + 1000,
       updatedAt: T0 + 1000,
     });
-    expect(started.body.messages.map((m) => m.role)).toEqual([
-      "user",
-      "assistant",
+    expect(started.body.messages).toEqual([
+      { role: "user", text: "Why is the planer leaving snipe?" },
+      { role: "assistant", text: "Reply to: Why is the planer leaving snipe?" },
     ]);
-    expect(started.body.messages[0]?.text).toBe(
-      "Why is the planer leaving snipe?",
-    );
+    expect(started.body.sessionId).toBe("sesn-1");
 
     clock += 1000;
     const replied = await call<Conversation>(
@@ -477,7 +494,11 @@ describe("conversations", () => {
       { text: "Thanks" },
     );
     expect(replied.body.messages).toHaveLength(4);
-    expect(replied.body.messages[2]).toEqual({ role: "user", text: "Thanks" });
+    expect(replied.body.messages.slice(2)).toEqual([
+      { role: "user", text: "Thanks" },
+      { role: "assistant", text: "Reply to: Thanks" },
+    ]);
+    expect(replied.body.sessionId).toBe("sesn-1");
     expect(replied.body.updatedAt).toBe(T0 + 2000);
 
     expect(
@@ -487,6 +508,78 @@ describe("conversations", () => {
     expect(
       (await call<Space>("GET", `/spaces/${space.id}`)).body.updatedAt,
     ).toBe(T0 + 2000);
+  });
+
+  test("the agent gets the space, the session and the history", async () => {
+    const space = await createSpace("Woodshop", "Wear goggles.");
+    await addDevice(space.id, "Saw cam");
+    const started = await call<Conversation>(
+      "POST",
+      `/spaces/${space.id}/conversations`,
+      { text: "Hi" },
+    );
+    await call("POST", `/conversations/${started.body.id}/messages`, {
+      text: "Again",
+    });
+
+    const [first, second] = assistant.turns;
+    expect(first).toMatchObject({ text: "Hi", history: [] });
+    expect(first?.sessionId).toBeUndefined();
+    expect(first?.space).toMatchObject({
+      name: "Woodshop",
+      instructions: "Wear goggles.",
+      devices: [{ name: "Saw cam" }],
+    });
+    expect(second).toMatchObject({
+      text: "Again",
+      sessionId: "sesn-1",
+      history: started.body.messages,
+    });
+  });
+
+  test("an agent failure is a 502 and stores nothing", async () => {
+    const space = await createSpace();
+    const started = (
+      await call<Conversation>("POST", `/spaces/${space.id}/conversations`, {
+        text: "Hi",
+      })
+    ).body;
+    assistant.failWith = "This chat reached its spending limit.";
+
+    const reply = await call<{ error: string }>(
+      "POST",
+      `/conversations/${started.id}/messages`,
+      { text: "Again" },
+    );
+    expect(reply).toEqual({
+      status: 502,
+      body: { error: "This chat reached its spending limit." },
+    });
+    expect(
+      (await call<Conversation>("GET", `/conversations/${started.id}`)).body
+        .messages,
+    ).toHaveLength(2);
+
+    const start = await call("POST", `/spaces/${space.id}/conversations`, {
+      text: "New",
+    });
+    expect(start.status).toBe(502);
+    expect(
+      (await call<Array<ConversationSummary>>("GET", "/conversations")).body,
+    ).toHaveLength(1);
+  });
+
+  test("without an agent, chats explain how to set one up", async () => {
+    const bare = new Hono()
+      .basePath("/api")
+      .route("/", spaceRoutes(new MemoryStore(demoSeed(T0))));
+    const res = await bare.request("/api/spaces/workshop/conversations", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "Hi" }),
+    });
+    expect(res.status).toBe(502);
+    expect(await res.text()).toContain("ant apply");
   });
 
   test("long prompts get a truncated title", async () => {

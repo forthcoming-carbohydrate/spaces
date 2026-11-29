@@ -12,6 +12,7 @@ import {
   spaceUpdateSchema,
 } from "../src/lib/space-schema";
 import type { Message } from "../src/lib/space-schema";
+import type { AgentTurn, Assistant } from "./agent";
 import type { ConversationStore, SpaceStore } from "./store";
 
 function validate<T extends z.ZodType, Target extends "json" | "query">(
@@ -28,17 +29,39 @@ function validate<T extends z.ZodType, Target extends "json" | "query">(
 
 const notFound = (what: string) => ({ error: `${what} not found` });
 
-const MOCK_REPLY =
-  "There's no model behind this yet. Once connected, Klaus will answer using this space's devices, instructions and findings.";
+type AgentReply =
+  | { ok: true; sessionId: string; messages: Array<Message> }
+  | { ok: false; error: string };
 
-function exchange(text: string): Array<Message> {
-  return [
-    { role: "user", text },
-    { role: "assistant", text: MOCK_REPLY },
-  ];
-}
+export function spaceRoutes(
+  store: SpaceStore & ConversationStore,
+  assistant?: Assistant,
+) {
+  async function ask(turn: AgentTurn): Promise<AgentReply> {
+    if (!assistant) {
+      return {
+        ok: false,
+        error: "The agent isn't set up. Run `ant apply agents environments`.",
+      };
+    }
+    try {
+      const { sessionId, text } = await assistant.reply(turn);
+      return {
+        ok: true,
+        sessionId,
+        messages: [
+          { role: "user", text: turn.text },
+          { role: "assistant", text },
+        ],
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : "The agent failed.",
+      };
+    }
+  }
 
-export function spaceRoutes(store: SpaceStore & ConversationStore) {
   return new Hono()
     .get("/spaces", async (c) => c.json(await store.listSpaces(), 200))
     .post("/spaces", validate("json", newSpaceSchema), async (c) =>
@@ -161,13 +184,24 @@ export function spaceRoutes(store: SpaceStore & ConversationStore) {
       "/spaces/:spaceId/conversations",
       validate("json", promptSchema),
       async (c) => {
-        const spaceId = c.req.param("spaceId");
-        if (!(await store.getSpace(spaceId))) {
+        const space = await store.getSpace(c.req.param("spaceId"));
+        if (!space) {
           return c.json(notFound("Space"), 404);
         }
-        const { text } = c.req.valid("json");
+        const reply = await ask({
+          space,
+          history: [],
+          text: c.req.valid("json").text,
+        });
+        if (!reply.ok) {
+          return c.json({ error: reply.error }, 502);
+        }
         return c.json(
-          await store.createConversation(spaceId, exchange(text)),
+          await store.createConversation(
+            space.id,
+            reply.messages,
+            reply.sessionId,
+          ),
           201,
         );
       },
@@ -184,12 +218,30 @@ export function spaceRoutes(store: SpaceStore & ConversationStore) {
       "/conversations/:conversationId/messages",
       validate("json", promptSchema),
       async (c) => {
-        const conversation = await store.appendMessages(
+        const conversation = await store.getConversation(
           c.req.param("conversationId"),
-          exchange(c.req.valid("json").text),
         );
-        return conversation
-          ? c.json(conversation, 200)
+        const space =
+          conversation && (await store.getSpace(conversation.spaceId));
+        if (!conversation || !space) {
+          return c.json(notFound("Conversation"), 404);
+        }
+        const reply = await ask({
+          space,
+          history: conversation.messages,
+          sessionId: conversation.sessionId,
+          text: c.req.valid("json").text,
+        });
+        if (!reply.ok) {
+          return c.json({ error: reply.error }, 502);
+        }
+        const updated = await store.appendMessages(
+          conversation.id,
+          reply.messages,
+          reply.sessionId,
+        );
+        return updated
+          ? c.json(updated, 200)
           : c.json(notFound("Conversation"), 404);
       },
     );

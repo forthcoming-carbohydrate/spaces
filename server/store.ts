@@ -47,10 +47,12 @@ export interface ConversationStore {
   createConversation(
     spaceId: string,
     messages: Array<Message>,
+    sessionId?: string,
   ): Promise<Conversation>;
   appendMessages(
     id: string,
     messages: Array<Message>,
+    sessionId?: string,
   ): Promise<Conversation | undefined>;
 }
 
@@ -224,12 +226,17 @@ export class MemoryStore implements SpaceStore, ConversationStore {
     return conversation && structuredClone(conversation);
   }
 
-  async createConversation(spaceId: string, messages: Array<Message>) {
+  async createConversation(
+    spaceId: string,
+    messages: Array<Message>,
+    sessionId?: string,
+  ) {
     const now = this.now();
     const conversation: Conversation = {
       id: newId(),
       spaceId,
       title: titleFrom(messages[0]?.text ?? "New chat"),
+      sessionId,
       createdAt: now,
       updatedAt: now,
       messages: structuredClone(messages),
@@ -239,7 +246,11 @@ export class MemoryStore implements SpaceStore, ConversationStore {
     return structuredClone(conversation);
   }
 
-  async appendMessages(id: string, messages: Array<Message>) {
+  async appendMessages(
+    id: string,
+    messages: Array<Message>,
+    sessionId?: string,
+  ) {
     const conversation = this.conversations.get(id);
     if (!conversation) {
       return undefined;
@@ -247,6 +258,7 @@ export class MemoryStore implements SpaceStore, ConversationStore {
     const now = this.now();
     conversation.messages.push(...structuredClone(messages));
     conversation.updatedAt = now;
+    conversation.sessionId = sessionId ?? conversation.sessionId;
     this.touch(conversation.spaceId, now);
     return structuredClone(conversation);
   }

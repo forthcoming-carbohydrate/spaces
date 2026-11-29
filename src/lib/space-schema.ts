@@ -74,6 +74,7 @@ export type Conversation = {
   id: string;
   spaceId: string;
   title: string;
+  sessionId?: string;
   createdAt: number;
   updatedAt: number;
   messages: Array<Message>;
