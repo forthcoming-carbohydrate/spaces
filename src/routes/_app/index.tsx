@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { ChatView } from "@/components/chat-view";
 import { Composer } from "@/components/composer";
 import { KlausMark } from "@/components/klaus-mark";
 import { useSpaces, useStartConversation } from "@/lib/spaces";
@@ -26,21 +27,29 @@ function HomePage() {
   const [picked, setPicked] = useState<string>();
   const spaceId = picked ?? spaces?.[0]?.id;
 
-  function submit(text: string) {
+  async function submit(text: string) {
     if (!spaceId) {
-      void navigate({ to: "/spaces/new" });
+      await navigate({ to: "/spaces/new" });
       return;
     }
-    startConversation.mutate(
-      { spaceId, text },
-      {
-        onSuccess: (chat) => {
-          void navigate({
-            to: "/spaces/$spaceId/chat/$chatId",
-            params: { spaceId, chatId: chat.id },
-          });
-        },
-      },
+    const chat = await startConversation.mutateAsync({ spaceId, text });
+    await navigate({
+      to: "/spaces/$spaceId/chat/$chatId",
+      params: { spaceId, chatId: chat.id },
+      state: { justAnswered: true },
+    });
+  }
+
+  if (spaceId && startConversation.isPending) {
+    return (
+      <ChatView
+        spaceId={spaceId}
+        spaceName={spaces?.find((s) => s.id === spaceId)?.name}
+        title={startConversation.variables.text}
+        messages={[]}
+        pendingText={startConversation.variables.text}
+        onSubmit={submit}
+      />
     );
   }
 
@@ -53,13 +62,15 @@ function HomePage() {
         </h1>
         <Composer
           autoFocus
+          initialText={
+            startConversation.error
+              ? startConversation.variables?.text
+              : undefined
+          }
           placeholder="What's happening in your space?"
           onSubmit={submit}
           space={{ value: spaceId, onChange: setPicked }}
         />
-        {startConversation.isPending && (
-          <p className="mt-3 text-sm text-muted-foreground">Asking Klaus…</p>
-        )}
         {startConversation.error && (
           <p className="mt-3 text-sm text-destructive">
             {startConversation.error.message}

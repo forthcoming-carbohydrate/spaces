@@ -219,6 +219,7 @@ export function useSetFindingSeen(spaceId: string) {
 }
 
 export function useStartConversation() {
+  const client = useQueryClient();
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: ({ spaceId, text }: { spaceId: string; text: string }) =>
@@ -228,7 +229,10 @@ export function useStartConversation() {
           json: { text },
         }),
       ),
-    onSuccess: () => invalidate(keys.conversations, keys.spaces),
+    onSuccess: (conversation) => {
+      client.setQueryData(keys.conversation(conversation.id), conversation);
+      return invalidate(keys.conversations, keys.spaces);
+    },
   });
 }
 
