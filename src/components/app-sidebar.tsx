@@ -1,24 +1,5 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  ChevronDown,
-  LogOut,
-  Moon,
-  Plus,
-  Search,
-  Cpu,
-  Sun,
-  Warehouse,
-} from "lucide-react";
-import { useState } from "react";
-import { SearchDialog } from "@/components/search-dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Link } from "@tanstack/react-router";
+import { Cpu, Plus, Warehouse } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -41,7 +22,6 @@ const nav = [
 export function AppSidebar() {
   const spaces = useSpaces();
   const recents = recentConversations(spaces);
-  const [searchOpen, setSearchOpen] = useState(false);
 
   return (
     <Sidebar collapsible="icon">
@@ -62,15 +42,6 @@ export function AppSidebar() {
               <SidebarMenuButton tooltip="New" render={<Link to="/" />}>
                 <Plus />
                 <span>New</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="Search"
-                onClick={() => setSearchOpen(true)}
-              >
-                <Search />
-                <span>Search</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             {nav.map((item) => (
@@ -120,55 +91,31 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t">
-        <AccountMenu />
+        <AccountCard />
       </SidebarFooter>
-
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </Sidebar>
   );
 }
 
-function AccountMenu() {
-  const navigate = useNavigate();
-  const [dark, setDark] = useState(() =>
-    document.documentElement.classList.contains("dark"),
-  );
-
-  function toggleTheme() {
-    const next = !dark;
-    document.documentElement.classList.toggle("dark", next);
-    setDark(next);
-  }
-
+function AccountCard() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-medium text-white">
-              O
+        <SidebarMenuButton
+          size="lg"
+          render={<div />}
+          className="cursor-default"
+        >
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-medium text-white">
+            E
+          </span>
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate">Ender Wiggin</span>
+            <span className="truncate text-xs text-muted-foreground">
+              Ultra plan
             </span>
-            <span className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate">Operator</span>
-              <span className="truncate text-xs text-muted-foreground">
-                Ultra plan
-              </span>
-            </span>
-            <ChevronDown className="ml-auto" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top">
-            <DropdownMenuLabel>operator@example.com</DropdownMenuLabel>
-            <DropdownMenuItem onClick={toggleTheme}>
-              {dark ? <Sun /> : <Moon />}
-              {dark ? "Light mode" : "Dark mode"}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => void navigate({ to: "/login" })}>
-              <LogOut />
-              Log out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </span>
+        </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>
   );
