@@ -44,7 +44,9 @@ export class ManagedAgentAssistant implements Assistant {
   ) {}
 
   async reply({ space, history, sessionId, text }: AgentTurn) {
-    const events: Anthropic.Beta.Sessions.EventSendParams["events"] = [];
+    const events: Anthropic.Beta.Sessions.EventSendParams["events"] = [
+      { type: "user.message", content: [{ type: "text", text }] },
+    ];
     if (!sessionId) {
       const session = await this.client.beta.sessions.create({
         agent: this.agentId,
@@ -57,12 +59,12 @@ export class ManagedAgentAssistant implements Assistant {
         },
       });
       sessionId = session.id;
+      // The API only accepts a system.message as the last event in a request.
       events.push({
         type: "system.message",
         content: [{ type: "text", text: spaceContext(space, history) }],
       });
     }
-    events.push({ type: "user.message", content: [{ type: "text", text }] });
 
     // Open the stream before sending so no events are missed.
     const stream = await this.client.beta.sessions.events.stream(sessionId);
