@@ -245,20 +245,6 @@ export function useDeleteSpace() {
   });
 }
 
-export function useSetFindingSeen(spaceId: string) {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: ({ findingId, seen }: { findingId: string; seen: boolean }) =>
-      data(
-        api.spaces[":spaceId"].findings[":findingId"].$patch({
-          param: { spaceId, findingId },
-          json: { seen },
-        }),
-      ),
-    onSuccess: () => invalidate(["spaces", spaceId, "findings"]),
-  });
-}
-
 export function useStartConversation() {
   const client = useQueryClient();
   const invalidate = useInvalidate();

@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  Check,
   Ellipsis,
   Eye,
   Pencil,
@@ -54,7 +53,6 @@ import {
   timeAgo,
   useDeleteSpace,
   useFindings,
-  useSetFindingSeen,
   useSpace,
   useSpaceConversations,
   useStartWatch,
@@ -318,12 +316,11 @@ function FindingsSection({ space }: { space: Space }) {
 }
 
 function FindingRow({ space, finding }: { space: Space; finding: Finding }) {
-  const setSeen = useSetFindingSeen(space.id);
   const { data: devices } = useDevices(space.id);
   const device = devices?.find((d) => d.id === finding.deviceId);
 
   return (
-    <li className="group/finding flex items-start gap-3 px-1 py-3">
+    <li className="flex items-start gap-3 px-1 py-3">
       <span
         className={
           finding.seen
@@ -340,19 +337,6 @@ function FindingRow({ space, finding }: { space: Space; finding: Finding }) {
           {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
         </p>
       </div>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={finding.seen ? "Mark as new" : "Mark as seen"}
-        title={finding.seen ? "Mark as new" : "Mark as seen"}
-        className="opacity-0 group-hover/finding:opacity-100 focus-visible:opacity-100"
-        disabled={setSeen.isPending}
-        onClick={() =>
-          setSeen.mutate({ findingId: finding.id, seen: !finding.seen })
-        }
-      >
-        {finding.seen ? <X /> : <Check />}
-      </Button>
     </li>
   );
 }
