@@ -23,7 +23,6 @@ export type {
   NewSpaceInput,
   Space,
   Step,
-  StreamStatus,
   WatchStatus,
 } from "@/lib/space-schema";
 export { newSpaceSchema } from "@/lib/space-schema";
@@ -110,21 +109,23 @@ export function useWatch(spaceId: string) {
   });
 }
 
-export function useStartWatch(spaceId: string) {
+// Starting a running watch pushes back when it stops. Resolves to the spaces
+// whose watch started; the rest can be tried again.
+export function useStartWatches() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: () =>
-      data(api.spaces[":spaceId"].watch.$put({ param: { spaceId } })),
-    onSuccess: (status) => client.setQueryData(keys.watch(spaceId), status),
-  });
-}
-
-export function useStopWatch(spaceId: string) {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: () =>
-      data(api.spaces[":spaceId"].watch.$delete({ param: { spaceId } })),
-    onSuccess: (status) => client.setQueryData(keys.watch(spaceId), status),
+    mutationFn: async (spaceIds: Array<string>) => {
+      const results = await Promise.allSettled(
+        spaceIds.map(async (spaceId) => {
+          const status = await data(
+            api.spaces[":spaceId"].watch.$put({ param: { spaceId } }),
+          );
+          client.setQueryData(keys.watch(spaceId), status);
+          return spaceId;
+        }),
+      );
+      return results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    },
   });
 }
 
@@ -132,15 +133,21 @@ export function useStopWatch(spaceId: string) {
 // always polls, faster while this page knows a watch is running.
 const FINDINGS_POLL_MS = 10_000;
 
-export function useFindings(spaceId: string) {
-  const { data: watch } = useWatch(spaceId);
-  return useQuery({
+export const findingsQuery = (spaceId: string) =>
+  queryOptions({
     queryKey: keys.findings(spaceId),
-    refetchInterval: watch?.running ? WATCH_POLL_MS : FINDINGS_POLL_MS,
+    refetchInterval: FINDINGS_POLL_MS,
     queryFn: () =>
       data(
         api.spaces[":spaceId"].findings.$get({ param: { spaceId }, query: {} }),
       ),
+  });
+
+export function useFindings(spaceId: string) {
+  const { data: watch } = useWatch(spaceId);
+  return useQuery({
+    ...findingsQuery(spaceId),
+    refetchInterval: watch?.running ? WATCH_POLL_MS : FINDINGS_POLL_MS,
   });
 }
 
@@ -153,13 +160,6 @@ export function useConversations(limit?: number) {
           query: limit ? { limit: String(limit) } : {},
         }),
       ),
-  });
-}
-
-export function useSpaceConversations(spaceId: string) {
-  return useQuery({
-    queryKey: [...keys.conversations, { spaceId }],
-    queryFn: () => data(api.conversations.$get({ query: { spaceId } })),
   });
 }
 

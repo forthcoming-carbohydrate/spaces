@@ -1,4 +1,7 @@
+import { useNavigate } from "@tanstack/react-router";
+import { cn } from "cn";
 import { ChevronUp, PanelRightOpen } from "lucide-react";
+import { toast } from "sonner";
 import {
   useCallback,
   useEffect,
@@ -21,7 +24,7 @@ import {
   missingSimulationFeatures,
   PANEL_WIDTH,
 } from "@/lib/simulation-support";
-import type { ToSimulator } from "@/lib/simulation-support";
+import type { FromSimulator, ToSimulator } from "@/lib/simulation-support";
 
 let missing: Array<string> | undefined;
 export function useMissingSimulationFeatures() {
@@ -109,6 +112,22 @@ const HIDDEN: CSSProperties = {
   pointerEvents: "none",
 };
 
+type Scenario = Extract<FromSimulator, { scenario: unknown }>["scenario"];
+
+const DETECTION_DELAY = "It may take up to 30 seconds for the physical model to notice.";
+
+function toastScenario(scenario: Scenario) {
+  if (scenario === "mess") {
+    toast("Added debris to the kitchen floor", { description: DETECTION_DELAY });
+  } else if (scenario === "tip-over") {
+    toast("Tipped over the table saw in the woodshop", {
+      description: DETECTION_DELAY,
+    });
+  } else {
+    toast("Reset the apartment and woodshop");
+  }
+}
+
 // Runs the device simulator for as long as the app is open, docked on the
 // right. It's mounted once and only restyled, since moving an iframe in the
 // DOM reloads it. On the simulation page it also covers the page, to show the
@@ -116,6 +135,7 @@ const HIDDEN: CSSProperties = {
 export function SimulationHost() {
   const unsupported = useMissingSimulationFeatures().length > 0;
   const frame = useRef<HTMLIFrameElement>(null);
+  const navigate = useNavigate();
   const [aside, setAside] = useState<HTMLElement | null>(null);
   const mobile = useIsMobile();
   const [desktopOpen, setDesktopOpen] = usePanelOpen();
@@ -171,13 +191,21 @@ export function SimulationHost() {
       }
       if (message.data.type === "klaus-sim:ready") {
         announce();
+      } else if (message.data.type === "klaus-sim:scenario") {
+        toastScenario(message.data.scenario);
+      } else if (message.data.type === "klaus-sim:open") {
+        // On phones the sheet covers the simulation page, so it closes.
+        if (mobile) {
+          setOpen(false);
+        }
+        void navigate({ to: "/simulation" });
       } else {
         setOpen(false);
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [mode, setOpen]);
+  }, [mode, mobile, navigate, setOpen]);
 
   if (unsupported) {
     return <UnsupportedNotice />;
@@ -190,7 +218,11 @@ export function SimulationHost() {
       title="Device simulator"
       aria-hidden={mode === "hidden"}
       tabIndex={mode === "hidden" ? -1 : 0}
-      className={mobile && open ? "z-40 border-0" : "z-10 border-0"}
+      className={cn(
+        "border-0",
+        mobile && open ? "z-40" : "z-10",
+        !mobile && mode === "panel" && "border-l border-black",
+      )}
       style={style}
     />
   );
@@ -221,7 +253,7 @@ export function SimulationHost() {
       <aside
         ref={setAside}
         aria-label="Device simulator"
-        className="sticky top-0 h-svh shrink-0 border-l bg-[#f4f1ec]"
+        className="sticky top-0 h-svh shrink-0 border-l border-black bg-[#f4f1ec]"
         style={{ width: showPanel ? PANEL_WIDTH : RAIL_WIDTH }}
       >
         {!showPanel && (

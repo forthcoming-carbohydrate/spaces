@@ -14,11 +14,13 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { KlausMark } from "@/components/klaus-mark";
+import { useNewFindings } from "@/lib/seen-findings";
 import { useConversations } from "@/lib/spaces";
 
 const nav = [
@@ -28,6 +30,9 @@ const nav = [
 
 export function AppSidebar() {
   const { data: recents = [] } = useConversations(8);
+  const spacesWithFindings = [...useNewFindings().values()].filter(
+    (count) => count > 0,
+  ).length;
 
   return (
     <Sidebar collapsible="icon">
@@ -62,6 +67,11 @@ export function AppSidebar() {
                   <item.icon />
                   <span>{item.label}</span>
                 </SidebarMenuButton>
+                {item.to === "/spaces" && spacesWithFindings > 0 && (
+                  <SidebarMenuBadge className="rounded-full bg-brand text-white peer-hover/menu-button:text-white peer-data-active/menu-button:text-white">
+                    {spacesWithFindings}
+                  </SidebarMenuBadge>
+                )}
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
@@ -115,14 +125,6 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                className="text-muted-foreground"
-                render={<Link to="/chats" />}
-              >
-                <span>View all</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

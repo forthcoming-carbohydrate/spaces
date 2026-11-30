@@ -173,6 +173,7 @@ export class Runtime {
     this.controls.target.copy(pose.target);
     this.controls.update();
     this.viewing = null;
+    this.controls.enabled = true;
     this.emit();
   }
 

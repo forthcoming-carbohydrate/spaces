@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/app-sidebar";
+import { AutoWatch } from "@/components/auto-watch";
 import { SimulationHost } from "@/components/simulation";
 import {
   SidebarInset,
@@ -34,6 +35,7 @@ function AppLayout() {
         <Outlet />
       </SidebarInset>
       <SimulationHost />
+      <AutoWatch />
     </SidebarProvider>
   );
 }

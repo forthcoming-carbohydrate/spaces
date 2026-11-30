@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useStartConversation } from "@/lib/spaces";
 
-export function useStartChat(spaceId?: string) {
+export function useStartChat() {
   const navigate = useNavigate();
   const start = useStartConversation();
   const [pendingText, setPendingText] = useState<string>();
@@ -21,7 +21,7 @@ export function useStartChat(spaceId?: string) {
     setPendingText(text);
     draft.current = "";
     try {
-      const chat = await start.mutateAsync({ spaceId, text });
+      const chat = await start.mutateAsync({ text });
       if (!mounted.current) {
         return;
       }

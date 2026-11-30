@@ -61,6 +61,10 @@ export type FindingPage = {
   nextCursor: string | null;
 };
 
+// Every model call is billed, so a watch stops on its own this long after the
+// app last started it.
+export const WATCH_DURATION_MS = 10 * 60_000;
+
 export type StreamStatus = {
   deviceId: string;
   deviceName: string;

@@ -43,9 +43,6 @@ function DevicesPage() {
               <th className="hidden py-2 pr-3 font-normal lg:table-cell">
                 Serial number
               </th>
-              <th className="hidden py-2 pr-3 font-normal lg:table-cell">
-                Firmware
-              </th>
               <th className="py-2 pr-3 font-normal">Spaces</th>
               <th className="py-2 text-right font-normal">
                 <span className="sr-only">Status</span>
@@ -104,9 +101,6 @@ function DeviceRow({
       </td>
       <td className="hidden py-1.5 pr-3 font-mono text-xs text-muted-foreground lg:table-cell">
         {info?.serialNumber}
-      </td>
-      <td className="hidden py-1.5 pr-3 text-muted-foreground lg:table-cell">
-        {info?.firmwareVersion}
       </td>
       <td className="py-1.5 pr-3">
         <div className="flex flex-wrap gap-1">

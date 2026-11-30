@@ -48,9 +48,17 @@ export const toSimulatorSchema = z.object({
 });
 export type ToSimulator = z.infer<typeof toSimulatorSchema>;
 
-export const fromSimulatorSchema = z.object({
-  type: z.enum(["klaus-sim:ready", "klaus-sim:collapse"]),
-});
+export const fromSimulatorSchema = z.discriminatedUnion("type", [
+  // open: the user picked a device in the docked panel, to see it in the
+  // full simulation.
+  z.object({
+    type: z.enum(["klaus-sim:ready", "klaus-sim:collapse", "klaus-sim:open"]),
+  }),
+  z.object({
+    type: z.literal("klaus-sim:scenario"),
+    scenario: z.enum(["mess", "tip-over", "reset"]),
+  }),
+]);
 export type FromSimulator = z.infer<typeof fromSimulatorSchema>;
 
 export const PANEL_WIDTH = 340;

@@ -76,10 +76,7 @@ export function SpacePreview({
                 return (
                   <li
                     key={`${i}-${instruction.text}`}
-                    className={cn(
-                      "flex animate-in gap-2.5 text-sm duration-300 fade-in slide-in-from-bottom-1",
-                      instruction.pending && "opacity-50",
-                    )}
+                    className="flex animate-in gap-2.5 text-sm duration-300 fade-in slide-in-from-bottom-1"
                   >
                     <Icon
                       className={cn(

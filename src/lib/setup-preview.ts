@@ -6,7 +6,6 @@ import type {
 export type PreviewInstruction = {
   text: string;
   mode?: "watch" | "act";
-  pending?: boolean;
 };
 
 export type Preview = {
@@ -17,7 +16,6 @@ export type Preview = {
 
 export type QuestionInput = {
   selected: Array<string>;
-  focused?: string;
   other: string;
 };
 
@@ -27,10 +25,10 @@ const isPlace = (o: SetupOption) =>
 
 // What the space would look like if the user answered the question with
 // `input`: the agent's draft (or, where it left fields out, what earlier
-// answers agreed) plus whatever the chosen or hovered options add.
+// answers agreed) plus whatever the chosen options add.
 export function previewQuestion(
   question: SetupQuestion,
-  { selected, focused, other }: QuestionInput,
+  { selected, other }: QuestionInput,
   agreed: Preview = { deviceRefs: [], instructions: [] },
 ): Preview {
   const { draft, options } = question;
@@ -39,15 +37,12 @@ export function previewQuestion(
     deviceRefs: draft.deviceRefs ?? agreed.deviceRefs,
     instructions: draft.instructions
       ? draft.instructions.map((text) => ({ text }))
-      : agreed.instructions.filter((i) => !i.pending),
+      : agreed.instructions,
   };
   const chosen = options.filter((o) => selected.includes(o.label));
-  const hovered = options.find((o) => o.label === focused);
   const typed = other.trim();
 
-  const place =
-    (hovered && isPlace(hovered) ? hovered : undefined) ??
-    chosen.find(isPlace);
+  const place = chosen.find(isPlace);
   if (place && !typed) {
     preview.name = place.name ?? place.label;
     preview.deviceRefs = place.deviceRefs ?? [];
@@ -64,13 +59,6 @@ export function previewQuestion(
     preview.instructions.push({
       text: option.instruction ?? option.label,
       mode: option.mode,
-    });
-  }
-  if (hovered && isInstruction(hovered) && !chosen.includes(hovered)) {
-    preview.instructions.push({
-      text: hovered.instruction ?? hovered.label,
-      mode: hovered.mode,
-      pending: true,
     });
   }
   if (typed && !asksForPlace) {

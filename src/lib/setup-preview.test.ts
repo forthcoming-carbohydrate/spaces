@@ -23,14 +23,10 @@ const watchQuestion: SetupQuestion = {
 };
 
 describe("previewQuestion", () => {
-  test("hovering a place previews it over the selection", () => {
+  test("selecting a place previews it", () => {
     expect(
-      previewQuestion(placeQuestion, {
-        selected: ["Garage"],
-        focused: "Greenhouse",
-        other: "",
-      }),
-    ).toMatchObject({ name: "Greenhouse", deviceRefs: ["h/soil"] });
+      previewQuestion(placeQuestion, { selected: ["Garage"], other: "" }),
+    ).toMatchObject({ name: "Garage", deviceRefs: ["h/door"] });
   });
 
   test("typing a place names the space with no devices", () => {
@@ -39,17 +35,15 @@ describe("previewQuestion", () => {
     ).toEqual({ name: "Studio", deviceRefs: [], instructions: [] });
   });
 
-  test("adds chosen, hovered and typed instructions to the draft", () => {
+  test("adds chosen and typed instructions to the draft", () => {
     const preview = previewQuestion(watchQuestion, {
       selected: ["Water"],
-      focused: "Warn",
       other: "Quiet after 10pm",
     });
     expect(preview.name).toBe("Greenhouse");
     expect(preview.instructions).toEqual([
       { text: "A" },
       { text: "Water when dry.", mode: "act" },
-      { text: "Tell me when it's hot.", mode: "watch", pending: true },
       { text: "Quiet after 10pm" },
     ]);
   });
