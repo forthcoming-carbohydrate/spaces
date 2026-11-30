@@ -41,6 +41,8 @@ type CaptureRequest = {
 export class Runtime {
   readonly renderer: THREE.WebGLRenderer;
   spaces: Array<SimSpace> = [];
+  woodshop: Woodshop | null = null;
+  apartment: Apartment | null = null;
   groups: Array<DeviceGroup> = [];
   gateways = new Map<string, Gateway>();
   active!: SimSpace;
@@ -82,8 +84,9 @@ export class Runtime {
 
   async init(onProgress: (fraction: number) => void) {
     await Promise.all([RAPIER.init(), loadAssets(onProgress)]);
-    const first = new Woodshop(this.renderer);
-    this.spaces = [first, new Apartment(this.renderer)];
+    this.woodshop = new Woodshop(this.renderer);
+    this.apartment = new Apartment(this.renderer);
+    this.spaces = [this.woodshop, this.apartment];
     for (const space of this.spaces) {
       space.build();
       // Let objects settle before anyone looks.
@@ -124,7 +127,7 @@ export class Runtime {
         devices: hub.devices,
       },
     ];
-    this.show(first.id);
+    this.show(this.woodshop.id);
     new ResizeObserver(() => this.resize()).observe(this.canvas);
   }
 

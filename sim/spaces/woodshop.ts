@@ -15,11 +15,21 @@ const BENCH_TOP = 0.9;
 const BENCH = { x: 0.2, z: -2.05, w: 2.8, d: 0.8 };
 const ARM_BASE: [number, number, number] = [0.4, BENCH_TOP, -2.27];
 
+// The table saw's footprint: fence rail to fence rail front to back, and
+// floor to tabletop.
+const SAW_HALF_DEPTH = 0.39;
+const SAW_HEIGHT = 0.86;
+
 export class Woodshop extends SimSpace {
   readonly id = "workshop";
   readonly name = "Woodshop";
   readonly blurb = "Detached garage with a bench-mounted arm";
   private items: Array<Graspable & { home: THREE.Vector3; rot: number }> = [];
+  private saw?: {
+    group: THREE.Group;
+    body: RAPIER.RigidBody;
+    at: THREE.Vector3;
+  };
 
   build() {
     this.scene.background = new THREE.Color(0xee_eb_e5);
@@ -100,6 +110,38 @@ export class Woodshop extends SimSpace {
     return [
       { id: "reset-bench", label: "Reset bench", run: () => this.resetBench() },
     ];
+  }
+
+  // Falls onto its back, away from the fence side, as if knocked off its
+  // base: a quarter turn about x, lifted so its side rests on the floor.
+  tipOverSaw() {
+    if (!this.saw) {
+      return;
+    }
+    const { group, body, at } = this.saw;
+    group.rotation.set(-Math.PI / 2, 0, 0);
+    group.position.set(at.x, SAW_HALF_DEPTH, at.z + SAW_HEIGHT / 2);
+    body.setRotation(new THREE.Quaternion().setFromEuler(group.rotation), true);
+    body.setTranslation(
+      { x: at.x, y: SAW_HALF_DEPTH, z: at.z + SAW_HEIGHT / 2 - 0.41 },
+      true,
+    );
+  }
+
+  standSawUp() {
+    if (!this.saw) {
+      return;
+    }
+    const { group, body, at } = this.saw;
+    group.rotation.set(0, 0, 0);
+    group.position.copy(at);
+    body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+    body.setTranslation({ x: at.x, y: 0.41, z: at.z }, true);
+  }
+
+  reset() {
+    this.resetBench();
+    this.standSawUp();
   }
 
   resetBench() {
@@ -434,7 +476,8 @@ export class Woodshop extends SimSpace {
     wheel.rotation.x = Math.PI / 2;
     group.position.set(x, 0, z);
     this.add(group);
-    this.fixedBox({ x, y: 0.41, z }, { x: 0.5, y: 0.41, z: 0.38 });
+    const body = this.fixedBox({ x, y: 0.41, z }, { x: 0.5, y: 0.41, z: 0.38 });
+    this.saw = { group, body, at: new THREE.Vector3(x, 0, z) };
   }
 
   private lumber(x: number, z: number) {
