@@ -23,10 +23,6 @@ A Klaus Space is a digital companion to a physical space, such as a workshop, a 
 - **Findings:** what Klaus has noticed, each tied to the device that saw it and the time it happened.
 - **Actions:** what Klaus can tell the devices to do.
 
-## Safety
-
-_Placeholder: safety section to come._
-
 ## Who it's for
 
 **Ideal customer profile:** we want to pair Klaus with an invested and empowered human. That's why we start with small businesses and homes (homeowners, or people with private home spaces).

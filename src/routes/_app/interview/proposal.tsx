@@ -67,11 +67,6 @@ function ProposalPage() {
         </li>
       </ul>
 
-      <h2>Safety</h2>
-      <p>
-        <em>Placeholder: safety section to come.</em>
-      </p>
-
       <h2>Who it’s for</h2>
       <p>
         <strong>Ideal customer profile:</strong> we want to pair Klaus with an
