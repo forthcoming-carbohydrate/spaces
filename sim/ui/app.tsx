@@ -239,30 +239,30 @@ function Scenarios({ rt }: { rt: Runtime }) {
       {apartment && (
         <button
           type="button"
-          className="chip"
+          className="scenario"
           onClick={showing(apartment, () => apartment.makeMess("Kitchen"))}
         >
-          <Sparkles size={13} /> Make a mess in the kitchen
+          <Sparkles size={16} /> Make a mess in the kitchen
         </button>
       )}
       {woodshop && (
         <button
           type="button"
-          className="chip"
+          className="scenario"
           onClick={showing(woodshop, () => woodshop.tipOverSaw())}
         >
-          <TriangleAlert size={13} /> Tip over machine
+          <TriangleAlert size={16} /> Tip over machine
         </button>
       )}
       <button
         type="button"
-        className="chip"
+        className="scenario secondary"
         onClick={() => {
           apartment?.cleanFloor();
           woodshop?.reset();
         }}
       >
-        <RotateCcw size={13} /> Reset both
+        <RotateCcw size={16} /> Reset both
       </button>
     </footer>
   );
