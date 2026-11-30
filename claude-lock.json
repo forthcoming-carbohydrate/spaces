@@ -9,10 +9,10 @@
     "./agents/klaus-assistant.md": {
       "kind": "agent",
       "id": "agent_01QECoryrD9GzZDS1HtY7HiT",
-      "version": "3",
-      "hash": "5b3bc84bbdf5f799a3882e170d6a86a3",
-      "remote_hash": "842b226c6d0ce61d49b0cccdf23c8cd9",
-      "stamp": "3"
+      "version": "5",
+      "hash": "c2b701fd464879268237c926832ef435",
+      "remote_hash": "cd2b28e57378801709351bbe867430b5",
+      "stamp": "5"
     },
     "./environments/klaus-assistant.yaml": {
       "kind": "environment",
@@ -24,9 +24,8 @@
     "./skills/new-space": {
       "kind": "skill",
       "id": "skill_01TLvL1JRk8qaL6Rj6jkq7ir",
-      "version": "skver_01LEKbeLaZxfaezDk81dP4Do",
-      "hash": "0fa6988a8610380a9d382878c22518a5",
-      "stamp": "skver_01LEKbeLaZxfaezDk81dP4Do"
+      "version": "skver_01WrHPAJ5Bn6eScqv7GEMg4z",
+      "hash": "22d4a068d495c058a4fa24259c536a21"
     }
   }
 }
