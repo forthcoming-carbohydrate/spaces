@@ -18,10 +18,8 @@ function CapabilityPage() {
       <p>Their core capabilities:</p>
       <ul>
         <li>
-          <strong>Continuous perception:</strong> Consume a live video stream,
-          not uploaded clips or single images, and respond in near real time.
-          Developers give the model a task, stream video in, and get a stream
-          of outputs back.
+          <strong>Continuous perception:</strong> Consume a live video stream
+          and provide outputs in near real time.
         </li>
         <li>
           <strong>Persistent world state:</strong> Keep an evolving picture of
@@ -35,58 +33,57 @@ function CapabilityPage() {
       </ul>
 
       <h2>Why now?</h2>
-      <p>Physical intelligence sits at the confluence of important forces</p>
+      <p>
+        Physical intelligence is a widely understood limitation of current AI
+        models, and an area of heavy investment from research, venture funding,
+        and national priority standpoints.
+      </p>
+      <p>
+        <strong>Research feasibility:</strong> Streaming video understanding has
+        become an active field, with work from more than 15 labs in 2026. Key
+        results:
+      </p>
       <ul>
         <li>
-          <strong>National priority:</strong> The{" "}
-          <a href="https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf">
-            AI Action Plan
+          <strong>Commercial continuous perception:</strong>{" "}
+          <a href="https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-streaming-preview">
+            Gemini Robotics-ER 2 Streaming
           </a>{" "}
-          states that AI &ldquo;will enable a wide range of new innovations in
-          the physical world.&rdquo; The{" "}
-          <a href="https://www.whitehouse.gov/fact-sheets/2026/10/fact-sheet-president-donald-j-trump-adjusts-imports-of-robotics-industrial-machinery-and-their-parts-and-components-into-the-united-states/">
-            October 2026 robotics proclamation
-          </a>{" "}
-          describes robotics and industrial machinery as &ldquo;indispensable
-          to virtually all modern manufacturing.&rdquo;
+          (Google, July 2026 preview) is a commercial API model that takes a
+          live camera stream for the length of a robot task and revises its
+          plan as it watches.
         </li>
         <li>
-          <strong>Research feasibility:</strong> Streaming video understanding
-          has become an active field, with work from more than 15 labs in 2026.
-          Key results:
-          <ul className="mt-2">
-            <li>
-              <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-3-8-live">
-                Gemini 3.8 Live
-              </a>{" "}
-              (Google, 2026) is generally available and takes a live camera
-              feed at one frame per second, responding with sub-second latency.
-            </li>
-            <li>
-              <a href="https://arxiv.org/abs/2510.18269">StreamingTOM</a>{" "}
-              (CVPR 2026) cut the memory cache for streaming video 15.7x and
-              halved time to first response, making always-on video cheaper.
-            </li>
-            <li>
-              <a href="https://arxiv.org/abs/2511.04670">Cambrian-S</a> (NYU,
-              2025) showed that training on spatial data adds about 30 points on
-              the VSI-Bench spatial reasoning benchmark, and that a memory driven
-              by prediction error outperforms proprietary models on long-video
-              spatial recall.
-            </li>
-            <li>
-              <a href="https://arxiv.org/abs/2610.01762">OneStreamer</a> (NJU
-              and Shanghai AI Lab, 2026) combines streaming perception,
-              time-stamped memory, and deciding when to respond in one open 4B
-              model, leading eight streaming benchmarks among open models.
-            </li>
-            <li>
-              <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> (Meta,
-              2025), trained on over 1M hours of video, planned robot actions
-              zero-shot in two unseen labs after under 62 hours of robot data,
-              though its planning horizon is short.
-            </li>
-          </ul>
+          <strong>Continuous perception at viable cost:</strong>{" "}
+          <a href="https://arxiv.org/abs/2510.18269">StreamingTOM</a> (CVPR
+          2026) showed the memory cost of watching video can be held fixed
+          instead of growing with every frame, so a model can watch all day.
+        </li>
+        <li>
+          <strong>Persistent world state:</strong> Researchers are now building
+          shared evaluations for memory in streaming video, which happens once
+          enough groups are working on the same problem. Four were released
+          between September and November 2026:{" "}
+          <a href="https://arxiv.org/abs/2609.37559">APM-Bench</a>,{" "}
+          <a href="https://arxiv.org/abs/2610.19063">WorldMemBench</a>,{" "}
+          <a href="https://arxiv.org/abs/2611.25865">ProSpace</a>, and{" "}
+          <a href="https://arxiv.org/abs/2611.15640">MemInStream</a>. They test
+          whether models recall objects after they leave view, keep events
+          consistent over time, and carry memory across sessions.
+        </li>
+        <li>
+          <strong>All three in one model:</strong>{" "}
+          <a href="https://arxiv.org/abs/2610.01762">OneStreamer</a> (NJU and
+          Shanghai AI Lab, 2026) showed streaming perception, time-stamped
+          memory of past events, and deciding when to speak can be trained into
+          a single model, leading open models on eight streaming benchmarks.
+        </li>
+        <li>
+          <strong>Physical understanding:</strong>{" "}
+          <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> (Meta, 2025)
+          learned physical dynamics from video well enough to plan robot
+          actions zero-shot in labs it had never seen, with under 62 hours of
+          robot data, though only over short horizons.
         </li>
       </ul>
 
@@ -113,8 +110,7 @@ function CapabilityPage() {
       </p>
       <p>
         Making intelligence ambiently available in the physical world will
-        fundamentally expand the scope of work AI can perform, even without the
-        ability to directly manipulate its surroundings.
+        fundamentally expand the scope of work AI can perform.
       </p>
 
       <h2>Limitations</h2>
