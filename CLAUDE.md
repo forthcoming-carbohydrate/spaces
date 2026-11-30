@@ -27,6 +27,18 @@ second turn reuses the session"), and make the fewest calls that settle it.
 Don't click around the app or send messages just to see what happens. If the
 hypothesis can't be named, don't make the call.
 
+## Worktrees
+
+Several sessions work in this repo at once. Do each task in its own git
+worktree, never by switching branches in an existing checkout, so parallel work
+doesn't overwrite or commit someone else's files.
+
+- Create one per task as a sibling directory, branched from `origin/main`:
+  `git worktree add -b <branch> ../claude-spaces-<branch> origin/main`
+- Don't `git checkout`, `git switch`, stash, or rebase in a worktree you didn't
+  create. Leave other sessions' uncommitted changes alone.
+- Remove the worktree with `git worktree remove` once its branch is merged.
+
 ## Setup
 
 To run the server, you must symlink `.env` into each new worktree when you create it.
