@@ -3,7 +3,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { pixelDelta } from "./frame-delta";
 
-// The capability proposed in interview-answers/model-capability.md: give the
+// The capability proposed in the README (Model capability): give the
 // model a task, stream in video from one camera, get a stream of outputs back.
 // No API offers that yet, so SimulatedPhysicalModel stands in for it by
 // sampling frames and asking Claude about each change.
