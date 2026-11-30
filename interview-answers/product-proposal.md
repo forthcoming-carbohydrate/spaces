@@ -43,6 +43,8 @@ Guiding principals
 
 There is enormous product overhand even with text-based intelligence. The goal of this product is to induce demand for the new model capabilities, and also induce the introduction of standards across OEMs, AI labs, etc. (Idk we we actually need “standards” since the whole point of AI is we dont really need that, but I use teh term loosely).
 
+Safety here is an obligation, not just an advantage. A model watching a home or business is far more intimate than a chatbot, and the first products in this space will set what people expect. Anthropic needs to set the bar for the safety built into them from the start, because whoever moves first otherwise may not.
+
 Its a fit for Anthropic if its general purpose, drives businesses to consume more API
 
 

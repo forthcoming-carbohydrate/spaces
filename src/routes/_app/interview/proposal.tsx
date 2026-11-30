@@ -131,9 +131,11 @@ function ProposalPage() {
         general intelligence is that it can work without one.)
       </p>
       <p>
-        Trust matters too. A model watching your home or business is a far more
-        intimate product than a chatbot, and Anthropic’s safety posture is a
-        real advantage when someone is deciding which lab to let in.
+        Safety here is an obligation, not just an advantage. A model watching a
+        home or business is far more intimate than a chatbot, and the first
+        products in this space will set what people expect. Anthropic needs to
+        set the bar for the safety built into them from the start, because
+        whoever moves first otherwise may not.
       </p>
 
       <h2>What it does</h2>
