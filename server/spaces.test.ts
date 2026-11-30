@@ -52,7 +52,7 @@ beforeEach(() => {
 
 const offline = createHardware({
   liveDevice: () => undefined,
-  latestFrame: () => undefined,
+  captureFrame: async () => ({ ok: false, error: "offline" }),
   runAction: async () => ({ ok: false, error: "offline" }),
 });
 
