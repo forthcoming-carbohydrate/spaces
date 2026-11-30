@@ -34,9 +34,9 @@ export function ExampleCard({
   children: ReactNode;
 }) {
   return (
-    <aside className="mb-5 rounded-lg border border-border bg-muted/50 px-5 pt-4 pb-0.5 text-[15px] leading-6">
-      <p className="mb-3! font-sans text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        Example · {title}
+    <aside className="mb-5 rounded-lg border border-brand/25 bg-brand/[0.06] px-5 pt-4 pb-0.5 text-[15px] leading-6">
+      <p className="mb-3! font-sans text-xs font-semibold tracking-wide text-brand uppercase">
+        {title} example
       </p>
       {children}
     </aside>

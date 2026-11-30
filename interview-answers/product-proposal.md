@@ -23,12 +23,12 @@ A Klaus Space is a digital companion to a physical space, such as a workshop, a 
 - **Findings:** what Klaus has noticed, each tied to the device that saw it and the time it happened.
 - **Actions:** what Klaus can tell the devices to do.
 
-> **Example: Woodshop**
+> **Woodshop example**
 >
-> - **Devices:** a shop camera, a bench camera, an air quality monitor and a bench arm.
-> - **Instructions:** "I'm building a walnut side table from this plan. Flag anyone at the table saw without eye protection. Keep humidity between 35 and 50%."
-> - **Findings:** Klaus follows the build and notices when a step is skipped, such as gluing the aprons before dry-fitting the legs. It flags the table saw running without eye protection, and keeps track of stock, such as only two sheets of 220-grit sandpaper left.
-> - **Actions:** to take stock, Klaus has the bench arm move a camera along the lumber rack and shelves.
+> - **Devices:** a shop camera, a bench camera, an air quality monitor, a bench arm and a smart breaker panel that can cut power to the machines.
+> - **Instructions:** "I'm building a walnut side table from this plan. Keep humidity between 35 and 50%."
+> - **Findings:** Klaus follows the build and notices when a step is skipped, such as gluing the aprons before dry-fitting the legs. It keeps track of stock, such as only two sheets of 220-grit sandpaper left. It also watches for danger without being told to, such as someone at the table saw without eye protection.
+> - **Actions:** to take stock, Klaus has the bench arm move a camera along the lumber rack and shelves. If it sees smoke, fire or someone hurt, it cuts power to the machines at the breaker panel.
 >
 > Away from the shop, the owner can ask from their phone, "Do I have enough walnut for a second table?", and Klaus answers from the latest count.
 
