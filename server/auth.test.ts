@@ -3,12 +3,18 @@ import { Hono } from "hono";
 import { authRoutes, requireSession, SESSION_COOKIE } from "./auth";
 
 const ACCESS_CODE = "abc-123";
+const MIN_CHECK_MS = 100;
 
 const app = new Hono()
   .use("/api/*", requireSession)
   .route(
     "/api/auth",
-    authRoutes(await Bun.password.hash(ACCESS_CODE, { algorithm: "argon2id" })),
+    authRoutes({
+      accessCodeHash: await Bun.password.hash(ACCESS_CODE, {
+        algorithm: "argon2id",
+      }),
+      minCheckMs: MIN_CHECK_MS,
+    }),
   )
   .get("/api/secret", (c) => c.text("secret"));
 
@@ -34,6 +40,17 @@ describe("access code auth", () => {
     const res = await login("zzz-999");
     expect(res.status).toBe(401);
     expect(res.headers.get("set-cookie")).toBeNull();
+  });
+
+  test("checks codes one at a time, each taking the minimum", async () => {
+    const started = performance.now();
+    const results = await Promise.all(
+      ["zzz-999", "yyy-888", "xxx-777"].map(login),
+    );
+    expect(results.map((r) => r.status)).toEqual([401, 401, 401]);
+    expect(performance.now() - started).toBeGreaterThanOrEqual(
+      3 * MIN_CHECK_MS - 5,
+    );
   });
 
   test("rejects a code that isn't two groups of three", async () => {

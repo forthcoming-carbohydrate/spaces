@@ -51,11 +51,33 @@ export const requireSession = createMiddleware(async (c, next) => {
   return next();
 });
 
-export const authRoutes = (accessCodeHash = ACCESS_CODE_HASH) =>
-  new Hono()
+// Checks run one at a time and each takes at least `minCheckMs`, which caps
+// guessing at one code per `minCheckMs` however many requests arrive at once.
+// The cost is that a flood of guesses also delays real sign-ins.
+function oneAtATime(minCheckMs: number) {
+  let previous: Promise<unknown> = Promise.resolve();
+  return (check: () => Promise<boolean>) => {
+    const result = previous.then(async () => {
+      const [ok] = await Promise.all([check(), Bun.sleep(minCheckMs)]);
+      return ok;
+    });
+    previous = result.catch(() => undefined);
+    return result;
+  };
+}
+
+export const authRoutes = ({
+  accessCodeHash = ACCESS_CODE_HASH,
+  minCheckMs = 1000,
+} = {}) => {
+  const inTurn = oneAtATime(minCheckMs);
+  return new Hono()
     .post("/login", zValidator("json", loginSchema), async (c) => {
       const { accessCode } = c.req.valid("json");
-      if (!(await Bun.password.verify(accessCode, accessCodeHash))) {
+      const ok = await inTurn(() =>
+        Bun.password.verify(accessCode, accessCodeHash),
+      );
+      if (!ok) {
         return c.json({ error: "That access code isn't right." }, 401);
       }
       setCookie(c, SESSION_COOKIE, await issueSessionToken(), {
@@ -68,3 +90,4 @@ export const authRoutes = (accessCodeHash = ACCESS_CODE_HASH) =>
       return c.json({ ok: true }, 200);
     })
     .get("/session", (c) => c.json({ ok: true }, 200));
+};
