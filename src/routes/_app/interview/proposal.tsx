@@ -66,21 +66,6 @@ function ProposalPage() {
           <strong>Actions:</strong> what Klaus can tell the devices to do.
         </li>
       </ul>
-      <p>A Space gives Klaus three things it doesn’t have in a chat:</p>
-      <ul>
-        <li>
-          <strong>Proactivity:</strong> Klaus monitors the place continuously
-          and raises findings without being asked.
-        </li>
-        <li>
-          <strong>Reasoning about the place:</strong> Klaus combines what the
-          devices report with the owner’s instructions to work out what matters.
-        </li>
-        <li>
-          <strong>The ability to act:</strong> Klaus calls the devices in the
-          place to change it.
-        </li>
-      </ul>
       <p>
         Every Space is governed by the Klaus Space Guidelines, which rule out
         uses such as watching people without consent. Each new Space is checked
