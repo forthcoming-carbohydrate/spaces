@@ -70,9 +70,6 @@ function oneAtATime(minCheckMs: number) {
   };
 }
 
-const isHttps = (url: string, forwardedProto: string | undefined) =>
-  (forwardedProto ?? new URL(url).protocol.replace(":", "")) === "https";
-
 export const authRoutes = ({
   accessCodeHash = ACCESS_CODE_HASH,
   minCheckMs = 100,
@@ -90,9 +87,8 @@ export const authRoutes = ({
       setCookie(c, SESSION_COOKIE, await issueSessionToken(), {
         httpOnly: true,
         sameSite: "Strict",
-        // Browsers drop Secure cookies sent over plain http, which would
-        // leave a demo served without TLS stuck on the login page.
-        secure: isHttps(c.req.url, c.req.header("x-forwarded-proto")),
+        // Browsers treat http://localhost as secure, so local dev still works.
+        secure: true,
         path: "/",
         maxAge: SESSION_SECONDS,
       });

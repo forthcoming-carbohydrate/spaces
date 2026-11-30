@@ -68,6 +68,7 @@ describe("access code auth", () => {
     const res = await login("ABC123");
     expect(res.status).toBe(200);
     expect(res.headers.get("set-cookie")).toContain("HttpOnly");
+    expect(res.headers.get("set-cookie")).toContain("Secure");
     const cookie = sessionCookie(res);
     const secret = await app.request("/api/secret", { headers: { cookie } });
     expect(await secret.text()).toBe("secret");
