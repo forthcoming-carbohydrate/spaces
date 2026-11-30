@@ -69,22 +69,8 @@ button {
   color: var(--muted);
 }
 
-.note {
-  margin: 6px 0 12px;
-  max-width: 34ch;
-  color: var(--muted);
-}
-
-.brand {
-  top: 16px;
-  left: 16px;
-  padding: 14px 16px 12px;
-  width: 300px;
-}
-
 .tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: 2px;
   padding: 2px;
   border-radius: 9px;
@@ -94,10 +80,10 @@ button {
 .tab {
   border: 0;
   background: transparent;
-  padding: 6px 0;
+  padding: 3px 12px;
   border-radius: 7px;
   font-family: "Source Serif 4 Variable", Georgia, serif;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--muted);
   transition:
     background 0.15s,
@@ -114,8 +100,8 @@ button {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin-top: 12px;
-  color: var(--muted);
+  margin-top: 8px;
+  color: oklch(0.85 0.01 70);
   font-size: 12px;
 }
 
@@ -131,47 +117,138 @@ button {
   box-shadow: 0 0 0 3px oklch(0.7 0.15 150 / 0.18);
 }
 
-.open {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ink);
-  text-decoration: none;
+.devices {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  background: #f4f1ec;
+  border-left: 1px solid var(--line);
 }
 
-.open:hover {
+.sim[data-mode="panel"] .devices {
+  width: 100%;
+  border-left: 0;
+}
+
+/* Out of sight but still sized: camera stills are read back from it. */
+.sim:is([data-mode="panel"], [data-mode="hidden"]) .stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 640px;
+  height: 360px;
+  visibility: hidden;
+}
+
+.banner {
+  position: relative;
+  flex-shrink: 0;
+  padding: 12px 14px 12px;
+  color: white;
+  background: var(--ink);
+  border-top: 4px solid transparent;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      var(--brand) 0 8px,
+      var(--ink) 8px 16px
+    )
+    4;
+}
+
+.banner-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.banner-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--brand);
 }
 
-.devices {
-  top: 16px;
-  right: 16px;
-  bottom: 16px;
-  width: 300px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+.banner-note {
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.panel-title {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 16px 10px;
-  border-bottom: 1px solid var(--line);
+.info {
+  display: inline-flex;
+  color: oklch(0.8 0.01 70);
+  cursor: help;
+  outline: none;
 }
 
-.panel-title span:first-child {
+.info .tip {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 14px;
+  right: 14px;
+  z-index: 2;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 8px 28px oklch(0.2 0.01 60 / 0.18);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.info:hover .tip,
+.info:focus-visible .tip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.collapse {
+  margin-left: auto;
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: oklch(0.85 0.01 70);
+}
+
+.collapse:hover {
+  background: oklch(1 0 0 / 0.12);
+  color: white;
+}
+
+.groups {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.group-title {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 4px;
+}
+
+.group-title span:first-child {
   font-family: "Source Serif 4 Variable", Georgia, serif;
-  font-size: 20px;
+  font-size: 18px;
   letter-spacing: -0.01em;
+}
+
+.group-title .muted {
+  font-size: 12px;
 }
 
 .devices ul {
   list-style: none;
   margin: 0;
-  padding: 6px;
-  overflow-y: auto;
+  padding: 0 6px 6px;
 }
 
 .device {
@@ -250,6 +327,8 @@ button {
 .world {
   left: 16px;
   bottom: 16px;
+  max-width: calc(100% - 372px);
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -283,12 +362,36 @@ button {
 }
 
 .loading {
-  position: absolute;
-  inset: 0;
+  flex: 1;
   display: grid;
   place-content: center;
   gap: 12px;
   text-align: center;
+}
+
+.notice {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0 16px;
+  color: var(--muted);
+}
+
+.notice strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.notice p,
+.notice ul {
+  margin: 0;
+}
+
+.notice ul {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
 }
 
 .bar {
@@ -305,18 +408,20 @@ button {
   transition: width 0.2s;
 }
 
-@media (max-width: 760px) {
-  .devices {
-    top: auto;
-    left: 16px;
-    width: auto;
-    height: 40%;
-  }
-  .brand {
-    width: auto;
-    right: 16px;
-  }
-  .world {
-    display: none;
-  }
+/* The world alone, on phones: the app's simulator sheet lists the devices.
+   Notices still show in place of the world. */
+.sim[data-mode="world"] .devices {
+  width: 100%;
+  border-left: 0;
+}
+
+.sim[data-mode="world"] .devices:has(.groups) {
+  display: none;
+}
+
+.sim[data-mode="world"] .world {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-width: none;
 }

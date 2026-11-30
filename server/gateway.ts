@@ -2,9 +2,11 @@ import { upgradeWebSocket } from "@hono/bun";
 import { Hono } from "hono";
 import type { WSContext } from "hono/ws";
 import {
-  decodeFrame,
+  decodeCapture,
+  GATEWAY_TAKEN,
   gatewayMessageSchema,
   isArrayBuffer,
+  parseMessage,
 } from "../src/lib/device-protocol";
 import type {
   ActionResult,
@@ -15,20 +17,26 @@ import type {
 // In-memory state: fine for a single-process prototype.
 
 const ACTION_TIMEOUT_MS = 90_000;
+const WS_OPEN = 1;
+const CAPTURE_TIMEOUT_MS = 5000;
+
+export type CaptureResult =
+  | { ok: true; jpeg: Uint8Array<ArrayBuffer> }
+  | { ok: false; error: string };
 
 // A gateway is one connection from hardware (today, one simulator scene) that
 // carries several devices. Devices are addressed by id across all gateways.
 type Gateway = {
   socket: WSContext;
+  instanceId?: string;
   devices: Map<string, LiveDevice>;
-  frames: Map<string, Uint8Array<ArrayBuffer>>;
 };
 
-type Pending = {
-  resolve: (r: ActionResult) => void;
-  timer: Timer;
-  gatewayId: string;
-};
+type Waiter =
+  | { kind: "action"; resolve: (r: ActionResult) => void }
+  | { kind: "capture"; resolve: (r: CaptureResult) => void };
+
+type Pending = Waiter & { timer: Timer; gatewayId: string };
 
 // Kept on globalThis so `bun --hot` reloads don't orphan open sockets.
 const store = globalThis as typeof globalThis & {
@@ -59,44 +67,68 @@ export function liveDevice(deviceId: string) {
   return gatewayFor(deviceId)?.gateway.devices.get(deviceId);
 }
 
-export function latestFrame(deviceId: string) {
-  return gatewayFor(deviceId)?.gateway.frames.get(deviceId);
+function take(requestId: string) {
+  const p = pending.get(requestId);
+  if (p) {
+    clearTimeout(p.timer);
+    pending.delete(requestId);
+  }
+  return p;
 }
 
 function settleAll(gatewayId: string, error: string) {
   for (const [id, p] of pending) {
     if (p.gatewayId === gatewayId) {
-      clearTimeout(p.timer);
-      pending.delete(id);
-      p.resolve({ ok: false, error });
+      take(id)?.resolve({ ok: false, error });
     }
   }
+}
+
+function dispatch(
+  deviceId: string,
+  waiter: Waiter,
+  command: (requestId: string) => GatewayCommand,
+  timeoutMs: number,
+) {
+  const found = gatewayFor(deviceId);
+  if (!found) {
+    waiter.resolve({ ok: false, error: "Device is offline" });
+    return;
+  }
+  const requestId = crypto.randomUUID();
+  const timer = setTimeout(() => {
+    take(requestId)?.resolve({
+      ok: false,
+      error: "Timed out waiting for the device",
+    });
+  }, timeoutMs);
+  pending.set(requestId, { ...waiter, timer, gatewayId: found.id });
+  found.gateway.socket.send(JSON.stringify(command(requestId)));
 }
 
 export function runAction(
   deviceId: string,
   action: string,
   args: Record<string, string | number>,
-): Promise<ActionResult> {
-  const found = gatewayFor(deviceId);
-  if (!found) {
-    return Promise.resolve({ ok: false, error: "Device is offline" });
-  }
-  const requestId = crypto.randomUUID();
-  const command: GatewayCommand = {
-    type: "action",
-    requestId,
-    deviceId,
-    action,
-    args,
-  };
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      pending.delete(requestId);
-      resolve({ ok: false, error: "Timed out waiting for the device" });
-    }, ACTION_TIMEOUT_MS);
-    pending.set(requestId, { resolve, timer, gatewayId: found.id });
-    found.gateway.socket.send(JSON.stringify(command));
+) {
+  return new Promise<ActionResult>((resolve) => {
+    dispatch(
+      deviceId,
+      { kind: "action", resolve },
+      (requestId) => ({ type: "action", requestId, deviceId, action, args }),
+      ACTION_TIMEOUT_MS,
+    );
+  });
+}
+
+export function captureFrame(deviceId: string) {
+  return new Promise<CaptureResult>((resolve) => {
+    dispatch(
+      deviceId,
+      { kind: "capture", resolve },
+      (requestId) => ({ type: "capture", requestId, deviceId }),
+      CAPTURE_TIMEOUT_MS,
+    );
   });
 }
 
@@ -109,29 +141,48 @@ export const gatewayRoutes = new Hono().get(
         const gateway = gatewayId ? gateways.get(gatewayId) : undefined;
         if (typeof event.data !== "string") {
           if (gateway && isArrayBuffer(event.data)) {
-            const { deviceId, jpeg } = decodeFrame(new Uint8Array(event.data));
-            gateway.frames.set(deviceId, jpeg.slice());
+            const { requestId, jpeg } = decodeCapture(
+              new Uint8Array(event.data),
+            );
+            const p = take(requestId);
+            if (p?.kind === "capture") {
+              p.resolve({ ok: true, jpeg: jpeg.slice() });
+            } else {
+              p?.resolve({ ok: false, error: "Unexpected image from device" });
+            }
           }
           return;
         }
-        const parsed = gatewayMessageSchema.safeParse(JSON.parse(event.data));
-        if (!parsed.success) {
+        const msg = parseMessage(gatewayMessageSchema, event.data);
+        if (!msg) {
           return;
         }
-        const msg = parsed.data;
         if (msg.type === "hello") {
-          gatewayId = msg.spaceId;
-          const previous = gateways.get(gatewayId);
-          if (previous && previous.socket.raw !== ws.raw) {
-            previous.socket.close(4000, "Replaced by a newer gateway");
+          if (gatewayId) {
+            return;
           }
+          const existing = gateways.get(msg.spaceId);
+          if (existing) {
+            const sameGateway =
+              msg.instanceId !== undefined &&
+              msg.instanceId === existing.instanceId;
+            if (!sameGateway && existing.socket.readyState === WS_OPEN) {
+              ws.close(GATEWAY_TAKEN, "Another gateway serves this space");
+              return;
+            }
+            gateways.delete(msg.spaceId);
+            settleAll(msg.spaceId, "Device reconnected");
+            existing.socket.close();
+          }
+          gatewayId = msg.spaceId;
           gateways.set(gatewayId, {
             socket: ws,
+            instanceId: msg.instanceId,
             devices: new Map(
               msg.devices.map((d) => [d.id, { ...d, state: {} }]),
             ),
-            frames: new Map(),
           });
+          ws.send(JSON.stringify({ type: "welcome" } satisfies GatewayCommand));
           return;
         }
         if (!gateway) {
@@ -144,15 +195,16 @@ export const gatewayRoutes = new Hono().get(
           }
           return;
         }
-        const p = pending.get(msg.requestId);
-        if (p) {
-          clearTimeout(p.timer);
-          pending.delete(msg.requestId);
-          p.resolve(
-            msg.ok
-              ? { ok: true, result: msg.result }
-              : { ok: false, error: msg.error ?? "Action failed" },
-          );
+        const p = take(msg.requestId);
+        if (!p) {
+          return;
+        }
+        if (!msg.ok) {
+          p.resolve({ ok: false, error: msg.error ?? "Request failed" });
+        } else if (p.kind === "action") {
+          p.resolve({ ok: true, result: msg.result });
+        } else {
+          p.resolve({ ok: false, error: "The camera sent no image" });
         }
       },
       onClose(_event, ws) {

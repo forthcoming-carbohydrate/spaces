@@ -84,7 +84,9 @@ export function AppSidebar() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip="Device Simulation"
-                render={<a href="/sim/" target="_blank" rel="noreferrer" />}
+                render={
+                  <Link to="/simulation" activeProps={{ "data-active": "" }} />
+                }
               >
                 <Box />
                 <span>Device Simulation</span>

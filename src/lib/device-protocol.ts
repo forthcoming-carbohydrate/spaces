@@ -55,6 +55,8 @@ export const gatewayMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("hello"),
     spaceId: z.string(),
+    // Lets a gateway that reconnects replace its own stale connection.
+    instanceId: z.string().optional(),
     devices: z.array(deviceDescriptorSchema),
   }),
   z.object({
@@ -72,14 +74,37 @@ export const gatewayMessageSchema = z.discriminatedUnion("type", [
 ]);
 export type GatewayMessage = z.infer<typeof gatewayMessageSchema>;
 
-export const gatewayCommandSchema = z.object({
-  type: z.literal("action"),
-  requestId: z.string(),
-  deviceId: z.string(),
-  action: z.string(),
-  args: z.record(z.string(), z.union([z.string(), z.number()])),
-});
+export const gatewayCommandSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("action"),
+    requestId: z.string(),
+    deviceId: z.string(),
+    action: z.string(),
+    args: z.record(z.string(), z.union([z.string(), z.number()])),
+  }),
+  // Answered with one binary capture message, or a failed result.
+  z.object({
+    type: z.literal("capture"),
+    requestId: z.string(),
+    deviceId: z.string(),
+  }),
+  // The server accepted the hello; the gateway's devices are online.
+  z.object({ type: z.literal("welcome") }),
+]);
 export type GatewayCommand = z.infer<typeof gatewayCommandSchema>;
+
+// Close code for a gateway whose space another gateway is already serving.
+// The first one keeps it, so two simulators can't keep replacing each other.
+export const GATEWAY_TAKEN = 4000;
+
+export function parseMessage<T>(schema: z.ZodType<T>, text: string) {
+  try {
+    const parsed = schema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export type LiveDevice = DeviceDescriptor & { state: DeviceState };
 
@@ -88,10 +113,10 @@ export function isArrayBuffer(value: unknown): value is ArrayBuffer {
   return Object.prototype.toString.call(value) === "[object ArrayBuffer]";
 }
 
-// Camera frames travel as binary messages in both directions:
-// [1 byte: id length][device id, utf-8][JPEG bytes].
-export function encodeFrame(deviceId: string, jpeg: Uint8Array) {
-  const id = new TextEncoder().encode(deviceId);
+// A captured still travels as a binary message:
+// [1 byte: id length][request id, utf-8][JPEG bytes].
+export function encodeCapture(requestId: string, jpeg: Uint8Array) {
+  const id = new TextEncoder().encode(requestId);
   const out = new Uint8Array(1 + id.length + jpeg.length);
   out[0] = id.length;
   out.set(id, 1);
@@ -99,11 +124,11 @@ export function encodeFrame(deviceId: string, jpeg: Uint8Array) {
   return out;
 }
 
-export function decodeFrame(data: ArrayBuffer | Uint8Array<ArrayBuffer>) {
+export function decodeCapture(data: ArrayBuffer | Uint8Array<ArrayBuffer>) {
   const bytes = ArrayBuffer.isView(data) ? data : new Uint8Array(data);
   const len = bytes[0] ?? 0;
   return {
-    deviceId: new TextDecoder().decode(bytes.subarray(1, 1 + len)),
+    requestId: new TextDecoder().decode(bytes.subarray(1, 1 + len)),
     jpeg: bytes.subarray(1 + len),
   };
 }
