@@ -392,31 +392,55 @@ function DeviceRow({
 }) {
   const { descriptor } = device;
   const Icon = descriptor.id === "air" ? Wind : kindIcon[descriptor.kind];
+  // Hub devices, like the outbuildings', have no 3D space to show.
+  const space = rt.spaces.find((s) => s.devices.includes(device));
+  const show = () => {
+    if (rt.mode === "full" && selected) {
+      rt.view(null);
+      return;
+    }
+    if (descriptor.video) {
+      rt.view(descriptor.id);
+    } else if (space) {
+      rt.show(space.id);
+    }
+    if (rt.mode !== "full") {
+      tellApp({ type: "klaus-sim:open" });
+    }
+  };
+  const head = (
+    <>
+      <Icon size={15} strokeWidth={1.75} />
+      <span className="name">{descriptor.name}</span>
+      <span className="muted area">{descriptor.area}</span>
+    </>
+  );
   return (
     <li className={selected ? "device selected" : "device"}>
-      <div className="device-head">
-        <Icon size={15} strokeWidth={1.75} />
-        <span className="name">{descriptor.name}</span>
-        <span className="muted area">{descriptor.area}</span>
-      </div>
+      {space ? (
+        <button
+          type="button"
+          className="device-head"
+          onClick={show}
+          aria-label={`Show ${descriptor.name} in the simulation`}
+        >
+          {head}
+        </button>
+      ) : (
+        <div className="device-head">{head}</div>
+      )}
       <Readout state={device.state()} kind={descriptor.kind} />
-      {descriptor.video &&
-        (rt.mode === "full" ? (
-          <button
-            type="button"
-            className="feed"
-            onClick={() => rt.view(selected ? null : descriptor.id)}
-            aria-label={`View through ${descriptor.name}`}
-          >
-            <Thumbnail rt={rt} deviceId={descriptor.id} />
-            <span className="live">LIVE</span>
-          </button>
-        ) : (
-          <div className="feed">
-            <Thumbnail rt={rt} deviceId={descriptor.id} />
-            <span className="live">LIVE</span>
-          </div>
-        ))}
+      {descriptor.video && (
+        <button
+          type="button"
+          className="feed"
+          onClick={show}
+          aria-label={`View through ${descriptor.name}`}
+        >
+          <Thumbnail rt={rt} deviceId={descriptor.id} />
+          <span className="live">LIVE</span>
+        </button>
+      )}
     </li>
   );
 }
