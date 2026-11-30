@@ -74,7 +74,9 @@ export function AppSidebar() {
               <SidebarMenuItem key={link.to}>
                 <SidebarMenuButton
                   tooltip={link.label}
-                  render={<Link to={link.to} />}
+                  render={
+                    <Link to={link.to} activeProps={{ "data-active": "" }} />
+                  }
                 >
                   <FileText />
                   <span>{link.label}</span>
