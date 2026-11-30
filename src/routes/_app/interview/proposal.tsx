@@ -182,38 +182,6 @@ function ProposalPage() {
         companies that move first may not.
       </p>
 
-      <h2>What it does</h2>
-      <p>
-        Examples from the prototype’s two spaces, a woodshop and an apartment:
-      </p>
-      <ul>
-        <li>
-          <strong>Investigate.</strong> “Why did air quality spike this
-          afternoon?” Klaus checks the shop camera’s history, sees the table saw
-          ran with the dust collector off, and answers with the frames to prove
-          it.
-        </li>
-        <li>
-          <strong>Anticipate.</strong> Klaus notices a walnut offcut left on the
-          saw table before the next cut, or crumbs building up around the
-          kitchen counter, and raises it before it becomes a problem.
-        </li>
-        <li>
-          <strong>Act.</strong> Klaus sends the robot vacuum to the kitchen, or
-          has the bench arm clear the offcut, using actions the devices describe
-          themselves.
-        </li>
-        <li>
-          <strong>Do the digital work.</strong> Klaus reorders sandpaper when
-          the bin looks empty, logs hours against a commission, or drafts an
-          insurance claim with photos of the leak.
-        </li>
-      </ul>
-      <p>
-        One agent and one conversation cover all four. That’s the difference
-        between Spaces and a smarter camera.
-      </p>
-
       <h2>A compelling v1</h2>
       <p>v1 supports a narrow set of hardware and a wide range of jobs.</p>
       <ol>
@@ -243,16 +211,14 @@ function ProposalPage() {
           things Klaus observes turn into digital work.
         </li>
         <li>
-          <strong>Guardrails by default.</strong> Spaces is read-only until the
-          owner turns on actions device by device. Actions that move things or
+          <strong>Guardrails by default.</strong> Actions that move things or
           spend money need approval until the owner grants more autonomy, and
           every action goes into an audit log with frames attached.
         </li>
       </ol>
       <p>
-        <strong>Not in v1:</strong> our own hardware, safety-critical monitoring
-        (fire, medical, security response), multi-site enterprise deployments,
-        and on-device inference.
+        <strong>Not in v1:</strong> our own hardware, multi-site enterprise
+        deployments, and on-device inference.
       </p>
       <p>
         <strong>How we’ll know it’s working:</strong> weekly active spaces, the
