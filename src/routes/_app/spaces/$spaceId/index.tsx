@@ -48,6 +48,7 @@ import {
   useRemoveDeviceFromSpace,
 } from "@/lib/devices";
 import type { Device } from "@/lib/devices";
+import { useMarkFindingsSeen } from "@/lib/seen-findings";
 import {
   isNotFound,
   timeAgo,
@@ -282,6 +283,7 @@ function DeleteDialog({
 
 function FindingsSection({ space }: { space: Space }) {
   const { data: findings, error } = useFindings(space.id);
+  useMarkFindingsSeen(space.id, findings);
 
   return (
     <section>

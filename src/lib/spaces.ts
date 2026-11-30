@@ -132,15 +132,21 @@ export function useStopWatch(spaceId: string) {
 // always polls, faster while this page knows a watch is running.
 const FINDINGS_POLL_MS = 10_000;
 
-export function useFindings(spaceId: string) {
-  const { data: watch } = useWatch(spaceId);
-  return useQuery({
+export const findingsQuery = (spaceId: string) =>
+  queryOptions({
     queryKey: keys.findings(spaceId),
-    refetchInterval: watch?.running ? WATCH_POLL_MS : FINDINGS_POLL_MS,
+    refetchInterval: FINDINGS_POLL_MS,
     queryFn: () =>
       data(
         api.spaces[":spaceId"].findings.$get({ param: { spaceId }, query: {} }),
       ),
+  });
+
+export function useFindings(spaceId: string) {
+  const { data: watch } = useWatch(spaceId);
+  return useQuery({
+    ...findingsQuery(spaceId),
+    refetchInterval: watch?.running ? WATCH_POLL_MS : FINDINGS_POLL_MS,
   });
 }
 

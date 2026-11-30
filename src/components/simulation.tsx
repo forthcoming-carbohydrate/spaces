@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
 import { ChevronUp, PanelRightOpen } from "lucide-react";
+import { toast } from "sonner";
 import {
   useCallback,
   useEffect,
@@ -23,7 +24,7 @@ import {
   missingSimulationFeatures,
   PANEL_WIDTH,
 } from "@/lib/simulation-support";
-import type { ToSimulator } from "@/lib/simulation-support";
+import type { FromSimulator, ToSimulator } from "@/lib/simulation-support";
 
 let missing: Array<string> | undefined;
 export function useMissingSimulationFeatures() {
@@ -115,6 +116,22 @@ const HIDDEN: CSSProperties = {
 // right. It's mounted once and only restyled, since moving an iframe in the
 // DOM reloads it. On the simulation page it also covers the page, to show the
 // 3D world beside the same panel.
+type Scenario = Extract<FromSimulator, { scenario: unknown }>["scenario"];
+
+const DETECTION_DELAY = "It may take up to 30 seconds for the physical model to notice.";
+
+function toastScenario(scenario: Scenario) {
+  if (scenario === "mess") {
+    toast("Added debris to the kitchen floor", { description: DETECTION_DELAY });
+  } else if (scenario === "tip-over") {
+    toast("Tipped over the table saw in the woodshop", {
+      description: DETECTION_DELAY,
+    });
+  } else {
+    toast("Reset the apartment and woodshop");
+  }
+}
+
 export function SimulationHost() {
   const unsupported = useMissingSimulationFeatures().length > 0;
   const frame = useRef<HTMLIFrameElement>(null);
@@ -174,6 +191,8 @@ export function SimulationHost() {
       }
       if (message.data.type === "klaus-sim:ready") {
         announce();
+      } else if (message.data.type === "klaus-sim:scenario") {
+        toastScenario(message.data.scenario);
       } else if (message.data.type === "klaus-sim:open") {
         // On phones the sheet covers the simulation page, so it closes.
         if (mobile) {

@@ -240,7 +240,10 @@ function Scenarios({ rt }: { rt: Runtime }) {
         <button
           type="button"
           className="scenario"
-          onClick={showing(apartment, () => apartment.makeMess("Kitchen"))}
+          onClick={showing(apartment, () => {
+            apartment.makeMess("Kitchen");
+            tellApp({ type: "klaus-sim:scenario", scenario: "mess" });
+          })}
         >
           <Sparkles size={16} /> Make a mess in the kitchen
         </button>
@@ -249,7 +252,10 @@ function Scenarios({ rt }: { rt: Runtime }) {
         <button
           type="button"
           className="scenario"
-          onClick={showing(woodshop, () => woodshop.tipOverSaw())}
+          onClick={showing(woodshop, () => {
+            woodshop.tipOverSaw();
+            tellApp({ type: "klaus-sim:scenario", scenario: "tip-over" });
+          })}
         >
           <TriangleAlert size={16} /> Tip over machine
         </button>
@@ -260,6 +266,7 @@ function Scenarios({ rt }: { rt: Runtime }) {
         onClick={() => {
           apartment?.cleanFloor();
           woodshop?.reset();
+          tellApp({ type: "klaus-sim:scenario", scenario: "reset" });
         }}
       >
         <RotateCcw size={16} /> Reset both
