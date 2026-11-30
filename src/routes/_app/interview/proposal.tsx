@@ -114,8 +114,12 @@ function ProposalPage() {
         </li>
         <li>
           <strong>Not a profit center on its own.</strong> The goal isn’t plan
-          upgrades for the harness. Success is measured in API demand from
-          individuals and especially businesses.
+          upgrades. It’s to raise the level of spatial intelligence everyone
+          expects. We start with the people we can reach directly, individuals
+          and small businesses. Millions of people using general spatial
+          intelligence will raise what the industry imagines and expects, and
+          that brings large businesses, where most of the revenue is, to the
+          core model through the API.
         </li>
       </ul>
       <p>

@@ -39,7 +39,7 @@ Guiding principals
 - Not a point solution to a specific, deep problem. Anthropic makes their money selling API intelligence
 - Standards, not hardware partnerships: Anthropic shouldn't be in the business of working with lots of hardware manufacturers. It builds the standards and the general intelligence that can connect to any device, so it isn't the bottleneck for each one.
 - Pairs with an invested, empowered human with substantial role flexibility (see Claude Code x Software Engineer). Not a single job function or task. (Also see #1, Anthropic sells intelligence not solutions, modulo Ode)
-- Not a profit center in itself (i.e. get people to upgrade to the Ultra plan directly for the harness), but drives individual and especially enterprise API use.
+- Not a profit center on its own: the goal isn't plan upgrades. It's to raise the level of spatial intelligence everyone expects. We start with the people we can reach directly, individuals and small businesses. Millions of people using general spatial intelligence will raise what the industry imagines and expects, and that brings large businesses, where most of the revenue is, to the core model through the API.
 
 There is enormous product overhand even with text-based intelligence. The goal of this product is to induce demand for the new model capabilities, and also induce the introduction of standards across OEMs, AI labs, etc. (Idk we we actually need “standards” since the whole point of AI is we dont really need that, but I use teh term loosely).
 
