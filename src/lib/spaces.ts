@@ -159,13 +159,6 @@ export function useConversations(limit?: number) {
   });
 }
 
-export function useSpaceConversations(spaceId: string) {
-  return useQuery({
-    queryKey: [...keys.conversations, { spaceId }],
-    queryFn: () => data(api.conversations.$get({ query: { spaceId } })),
-  });
-}
-
 export function useConversation(conversationId: string) {
   return useQuery({
     queryKey: keys.conversation(conversationId),

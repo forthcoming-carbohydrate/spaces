@@ -9,8 +9,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ChatView } from "@/components/chat-view";
-import { Composer } from "@/components/composer";
 import { NotFound } from "@/components/not-found";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,11 +52,9 @@ import {
   useDeleteSpace,
   useFindings,
   useSpace,
-  useSpaceConversations,
   useUpdateSpace,
 } from "@/lib/spaces";
 import type { Finding, Space } from "@/lib/spaces";
-import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
   component: SpacePage,
@@ -90,21 +86,6 @@ function SpacePage() {
 }
 
 function SpaceView({ space }: { space: Space }) {
-  const chat = useStartChat(space.id);
-
-  if (chat.pendingText !== undefined) {
-    return (
-      <ChatView
-        space={space}
-        title={chat.pendingText}
-        messages={[]}
-        pendingText={chat.pendingText}
-        onDraftChange={chat.setDraft}
-        onSubmit={chat.submit}
-      />
-    );
-  }
-
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 md:px-8 md:py-12 lg:grid-cols-[1fr_20rem]">
       <div className="min-w-0">
@@ -122,19 +103,7 @@ function SpaceView({ space }: { space: Space }) {
           <SpaceMenu space={space} />
         </div>
 
-        <div className="mt-8">
-          <Composer
-            placeholder={`Ask about ${space.name}…`}
-            initialText={chat.failedText}
-            onSubmit={chat.submit}
-          />
-          {chat.error && (
-            <p className="mt-3 text-sm text-destructive">{chat.error}</p>
-          )}
-        </div>
-
         <FindingsSection space={space} />
-        <ChatsSection spaceId={space.id} />
       </div>
 
       <aside className="space-y-4">
@@ -316,42 +285,6 @@ function FindingRow({ space, finding }: { space: Space; finding: Finding }) {
         {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
       </p>
     </li>
-  );
-}
-
-function ChatsSection({ spaceId }: { spaceId: string }) {
-  const { data: chats } = useSpaceConversations(spaceId);
-
-  return (
-    <section>
-      <h2 className="mt-10 mb-2 text-sm font-medium text-muted-foreground">
-        Chats
-      </h2>
-      {!chats ? (
-        <Skeleton className="h-12" />
-      ) : chats.length === 0 ? (
-        <p className="py-6 text-sm text-muted-foreground">
-          No chats yet. Ask something about this space to start one.
-        </p>
-      ) : (
-        <ul className="divide-y border-y">
-          {chats.map((c) => (
-            <li key={c.id}>
-              <Link
-                to="/chat/$chatId"
-                params={{ chatId: c.id }}
-                className="flex items-baseline gap-4 px-1 py-3 hover:bg-accent/40"
-              >
-                <span className="min-w-0 flex-1 truncate">{c.title}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {timeAgo(c.updatedAt)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }
 
