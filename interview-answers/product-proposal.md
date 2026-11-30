@@ -6,7 +6,7 @@ I've built a first prototype of **Klaus Spaces**, bringing zero-shot intelligenc
 
 ## The problem
 
-Physical-world intelligence has so far been specialized to individual use cases. Autonomous driving, robotics and industrial vision systems understand the physical world well, but each one needs its own models, datasets and engineering team.
+Physical-world intelligence has so far been specialized to individual use cases. Autonomous driving, robotics and industrial robots understand the physical world well, but each one needs its own models, datasets and engineering team.
 
 Digital intelligence used to work the same way. Before LLMs, many problems were tractable with traditional machine learning, but each needed a specialized model, dataset and team. LLMs made zero-shot intelligence widely available, and applications that hadn't been worth building became practical.
 

@@ -19,9 +19,9 @@ function ProposalPage() {
       <h2>The problem</h2>
       <p>
         Physical-world intelligence has so far been specialized to individual
-        use cases. Autonomous driving, robotics and industrial vision systems
-        understand the physical world well, but each one needs its own models,
-        datasets and engineering team.
+        use cases. Autonomous driving, robotics and industrial robots understand
+        the physical world well, but each one needs its own models, datasets and
+        engineering team.
       </p>
       <p>
         Digital intelligence used to work the same way. Before LLMs, many
