@@ -45,7 +45,13 @@ class FakeStream implements PhysicalStream {
   async push(frame: Frame): Promise<Array<PhysicalOutput>> {
     this.pushed.push(frame);
     this.stats.framesSampled++;
-    return this.outputs.splice(0).map((summary) => ({ at: frame.at, summary }));
+    return this.outputs.splice(0).map((summary) => ({
+      at: frame.at,
+      summary,
+      actions: summary.startsWith("Danger")
+        ? [{ deviceId: "breaker", action: "cut_power" }]
+        : [],
+    }));
   }
 }
 
@@ -80,6 +86,7 @@ let app: Hono;
 let liveDevices: Map<string, LiveDevice>;
 let frames: Map<string, Uint8Array<ArrayBuffer>>;
 let captures: Array<string>;
+let actuatorCalls: Array<string>;
 
 beforeEach(() => {
   clock = T0;
@@ -96,13 +103,14 @@ beforeEach(() => {
         device("shop-cam", "Shop camera", "lumen-w2"),
         device("bench-cam", "Bench camera", "lumen-w2"),
         device("air", "Air quality monitor", "aeris-aq1"),
+        device("breaker", "Machine circuit breaker", "ampwise-cb4"),
       ],
       spaces: [
         {
           id: "shop",
           name: "Woodshop",
           instructions: "Flag anyone at the saw without eye protection.",
-          deviceIds: ["shop-cam", "bench-cam", "air"],
+          deviceIds: ["shop-cam", "bench-cam", "air", "breaker"],
           createdAt: T0,
           updatedAt: T0,
         },
@@ -130,7 +138,18 @@ beforeEach(() => {
     runAction: async () => ({ ok: false as const, error: "no" }),
   };
   model = new FakeModel();
-  watchers = createWatchers(store, model, link, {
+  actuatorCalls = [];
+  const actuators = {
+    simpleActions: (device: { id: string }) =>
+      device.id === "breaker"
+        ? [{ name: "cut_power", description: "Cut power" }]
+        : [],
+    callTool: async (device: { id: string }, tool: string) => {
+      actuatorCalls.push(`${device.id}/${tool}`);
+      return { content: [{ type: "text" as const, text: "Done" }] };
+    },
+  };
+  watchers = createWatchers(store, model, link, actuators, {
     intervalMs: 3_600_000,
     durationMs: 600_000,
     now: () => clock,
@@ -162,6 +181,14 @@ describe("watching a space", () => {
       {
         instructions: "Flag anyone at the saw without eye protection.",
         camera: "Shop camera (Table saw)",
+        actions: [
+          {
+            deviceId: "breaker",
+            deviceName: "Machine circuit breaker",
+            action: "cut_power",
+            description: "Cut power",
+          },
+        ],
       },
     ]);
     const { body } = await call<WatchStatus>("GET", "/spaces/shop/watch");
@@ -187,6 +214,26 @@ describe("watching a space", () => {
         at: T0,
       },
     ]);
+  });
+
+  test("offers the space's actions and runs the ones a finding takes", async () => {
+    frames.set("shop-cam", newFrame(1));
+    model.outputs.push("Danger: the table saw fell over.");
+    await watchers.start("shop");
+    await watchers.sample("shop");
+
+    expect(model.streams[0]?.task.actions).toEqual([
+      {
+        deviceId: "breaker",
+        deviceName: "Machine circuit breaker",
+        action: "cut_power",
+        description: "Cut power",
+      },
+    ]);
+    expect(actuatorCalls).toEqual(["breaker/cut_power"]);
+    expect((await store.listFindings("shop"))[0]?.summary).toBe(
+      "Danger: the table saw fell over. Ran cut_power on the Machine circuit breaker.",
+    );
   });
 
   test("captures a still from each camera every sample", async () => {
@@ -312,7 +359,7 @@ describe("space MCP server", () => {
     expect(result.structuredContent).toEqual({
       name: "Woodshop",
       instructions: "Flag anyone at the saw without eye protection.",
-      devices: { total: 3, online: 2 },
+      devices: { total: 4, online: 2 },
       watching: { running: false, stopsAt: null, cameras: [] },
       findings: { total: 5, latestAt: T0 + 4000 },
     });
@@ -368,6 +415,7 @@ describe("space MCP server", () => {
       ["shop-cam", true, "/api/devices/shop-cam/mcp"],
       ["bench-cam", false, "/api/devices/bench-cam/mcp"],
       ["air", true, "/api/devices/air/mcp"],
+      ["breaker", false, "/api/devices/breaker/mcp"],
     ]);
   });
 

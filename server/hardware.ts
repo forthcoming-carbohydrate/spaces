@@ -213,6 +213,19 @@ export const deviceTypes: Array<HardwareType> = [
     tools: [getState],
   },
   {
+    id: "ampwise-cb4",
+    kind: "switch",
+    manufacturer: "Ampwise",
+    model: "CB-4",
+    description:
+      "Smart breaker panel that can cut and restore power to a workshop's machine circuits.",
+    tools: [
+      getState,
+      action("cut_power", "Cut power to every machine circuit."),
+      action("restore_power", "Restore power to the machine circuits."),
+    ],
+  },
+  {
     id: "rainline-v1",
     kind: "switch",
     manufacturer: "Rainline",
@@ -272,6 +285,14 @@ function inputSchema(tool: ToolDef, live: LiveDevice | undefined) {
 
 function allTools(type: HardwareType) {
   return [deviceInfoTool, ...type.tools];
+}
+
+// Actions that take no parameters, which a physical model can choose.
+function simpleActions(device: Device) {
+  const type = findDeviceType(device.typeId);
+  return (type?.tools ?? [])
+    .filter((t) => t.action && Object.keys(t.params ?? {}).length === 0)
+    .map(({ name, description }) => ({ name, description }));
 }
 
 export function createHardware(link: HardwareLink = gatewayLink) {
@@ -386,7 +407,14 @@ export function createHardware(link: HardwareLink = gatewayLink) {
     };
   }
 
-  return { listTools, readDeviceInfo, callTool, mcpHandler, snapshot };
+  return {
+    listTools,
+    readDeviceInfo,
+    callTool,
+    mcpHandler,
+    snapshot,
+    simpleActions,
+  };
 }
 
 export type Hardware = ReturnType<typeof createHardware>;

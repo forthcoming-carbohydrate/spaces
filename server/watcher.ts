@@ -1,7 +1,9 @@
 import type { Device } from "../src/lib/device-schema";
 import type { Space, WatchStatus } from "../src/lib/space-schema";
-import type { HardwareLink } from "./hardware";
+import type { Hardware, HardwareLink } from "./hardware";
 import type {
+  AvailableAction,
+  ChosenAction,
   PhysicalModel,
   PhysicalStream,
   PhysicalTask,
@@ -9,6 +11,7 @@ import type {
 import type { DeviceStore, SpaceStore } from "./store";
 
 export type FrameLink = Pick<HardwareLink, "liveDevice" | "captureFrame">;
+export type Actuators = Pick<Hardware, "simpleActions" | "callTool">;
 
 export type WatchOptions = {
   intervalMs: number;
@@ -27,6 +30,7 @@ export const defaultWatchOptions: WatchOptions = {
 type CameraStream = {
   deviceName: string;
   instructions: string;
+  actions: string;
   stream: PhysicalStream;
 };
 
@@ -45,11 +49,17 @@ const idle: WatchStatus = {
   streams: [],
 };
 
-function taskFor(space: Space, device: Device, link: FrameLink): PhysicalTask {
+function taskFor(
+  space: Space,
+  device: Device,
+  actions: Array<AvailableAction>,
+  link: FrameLink,
+): PhysicalTask {
   const area = link.liveDevice(device.id)?.area;
   return {
     instructions: space.instructions,
     camera: area ? `${device.name} (${area})` : device.name,
+    actions,
   };
 }
 
@@ -59,6 +69,7 @@ export function createWatchers(
   store: SpaceStore & DeviceStore,
   model: PhysicalModel,
   link: FrameLink,
+  actuators: Actuators,
   options: WatchOptions = defaultWatchOptions,
 ) {
   const watches = new Map<string, Watch>();
@@ -95,13 +106,24 @@ export function createWatchers(
         watch.streams.delete(deviceId);
       }
     }
-    for (const device of await store.listDevices({ spaceId: space.id })) {
+    const devices = await store.listDevices({ spaceId: space.id });
+    const actions = devices.flatMap((d) =>
+      actuators.simpleActions(d).map((a) => ({
+        deviceId: d.id,
+        deviceName: d.name,
+        action: a.name,
+        description: a.description,
+      })),
+    );
+    const actionsKey = JSON.stringify(actions);
+    for (const device of devices) {
       const current = watch.streams.get(device.id);
       // Only the owner's edits reopen a stream, which wipes the model's
       // memory; a camera dropping offline for a moment shouldn't.
       if (
         current?.instructions === space.instructions &&
-        current.deviceName === device.name
+        current.deviceName === device.name &&
+        current.actions === actionsKey
       ) {
         continue;
       }
@@ -109,10 +131,26 @@ export function createWatchers(
         watch.streams.set(device.id, {
           deviceName: device.name,
           instructions: space.instructions,
-          stream: model.open(taskFor(space, device, link)),
+          actions: actionsKey,
+          stream: model.open(taskFor(space, device, actions, link)),
         });
       }
     }
+  }
+
+  async function run({ deviceId, action }: ChosenAction) {
+    const device = await store.getDevice(deviceId);
+    if (!device) {
+      return `Couldn't ${action}: the device is gone.`;
+    }
+    const result = await actuators.callTool(device, action, {});
+    if (result && !result.isError) {
+      return `Ran ${action} on the ${device.name}.`;
+    }
+    const reason = result?.content.find((c) => c.type === "text");
+    return `Tried to ${action} on the ${device.name}, but it failed${
+      reason?.type === "text" ? `: ${reason.text}` : ""
+    }.`;
   }
 
   async function observe(
@@ -136,9 +174,10 @@ export function createWatchers(
       return;
     }
     for (const output of outputs) {
+      const outcomes = await Promise.all(output.actions.map(run));
       await store.addFinding(spaceId, {
         deviceId,
-        summary: output.summary,
+        summary: [output.summary, ...outcomes].join(" "),
         at: output.at,
       });
     }

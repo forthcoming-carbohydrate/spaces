@@ -6,6 +6,8 @@ import { SimSpace, worldBox } from "../engine/space";
 import { Arm } from "../devices/arm";
 import type { Graspable, PlaceSpot } from "../devices/arm";
 import { securityCamera } from "../devices/camera";
+import { circuitBreaker } from "../devices/breaker";
+import type { Breaker } from "../devices/breaker";
 import { airMonitor } from "../devices/sensors";
 
 const W = 7;
@@ -25,6 +27,7 @@ export class Woodshop extends SimSpace {
   readonly name = "Woodshop";
   readonly blurb = "Detached garage with a bench-mounted arm";
   private items: Array<Graspable & { home: THREE.Vector3; rot: number }> = [];
+  private breaker?: Breaker;
   private saw?: {
     group: THREE.Group;
     body: RAPIER.RigidBody;
@@ -104,6 +107,13 @@ export class Woodshop extends SimSpace {
         dust: () => 0,
       }),
     );
+    this.breaker = circuitBreaker(this, {
+      id: "breaker",
+      area: "Shop floor",
+      position: [W / 2 - 0.05, 1.45, 0.2],
+      facing: -Math.PI / 2,
+    });
+    this.devices.push(this.breaker);
   }
 
   override worldActions() {
@@ -142,6 +152,7 @@ export class Woodshop extends SimSpace {
   reset() {
     this.resetBench();
     this.standSawUp();
+    this.breaker?.restore();
   }
 
   resetBench() {
@@ -422,7 +433,8 @@ export class Woodshop extends SimSpace {
 
   private tableSaw(x: number, z: number) {
     const paint = new THREE.MeshStandardMaterial({
-      color: 0x46_52_4a,
+      // Safety yellow, so the saw stands out on the grey floor on camera.
+      color: 0xf2_c1_1d,
       roughness: 0.55,
     });
     const iron = new THREE.MeshStandardMaterial({

@@ -8,14 +8,28 @@ import { pixelDelta } from "./frame-delta";
 // No API offers that yet, so SimulatedPhysicalModel stands in for it by
 // sampling frames and asking Claude about each change.
 
+export type AvailableAction = {
+  deviceId: string;
+  deviceName: string;
+  action: string;
+  description: string;
+};
+
 export type PhysicalTask = {
   instructions: string;
   camera: string;
+  actions: Array<AvailableAction>;
 };
 
 export type Frame = { jpeg: Uint8Array; at: number };
 
-export type PhysicalOutput = { at: number; summary: string };
+export type ChosenAction = { deviceId: string; action: string };
+
+export type PhysicalOutput = {
+  at: number;
+  summary: string;
+  actions: Array<ChosenAction>;
+};
 
 export type StreamStats = {
   framesSampled: number;
@@ -49,7 +63,12 @@ export type FrameReading = {
 
 export const judgementSchema = z.object({
   notes: z.string(),
-  findings: z.array(z.object({ summary: z.string().trim().min(1).max(2000) })),
+  findings: z.array(
+    z.object({
+      summary: z.string().trim().min(1).max(2000),
+      actions: z.array(z.object({ deviceId: z.string(), action: z.string() })),
+    }),
+  ),
 });
 export type Judgement = z.infer<typeof judgementSchema>;
 
@@ -148,6 +167,9 @@ class SimulatedStream implements PhysicalStream {
       raised: this.raised,
     });
     const summaries = judgement.findings.map((f) => f.summary);
+    const offered = new Set(
+      this.task.actions.map((a) => `${a.deviceId}/${a.action}`),
+    );
     this.previous = frame;
     this.notes = judgement.notes;
     this.raised = [...this.raised, ...summaries].slice(-RAISED_MEMORY);
@@ -155,7 +177,13 @@ class SimulatedStream implements PhysicalStream {
     stats.lastObservedAt = frame.at;
     stats.lastError = null;
     stats.findings += summaries.length;
-    return summaries.map((summary) => ({ at: frame.at, summary }));
+    return judgement.findings.map((f) => ({
+      at: frame.at,
+      summary: f.summary,
+      actions: f.actions.filter((a) =>
+        offered.has(`${a.deviceId}/${a.action}`),
+      ),
+    }));
   }
 }
 
@@ -181,6 +209,8 @@ Raise a finding only when all of these hold:
 
 A finding's summary is one plain sentence saying what happened and where, as the owner would want to read it later. Describe what you see; don't guess at identities or intentions.
 
+You may be offered actions on devices in the space. Take one only when the owner's instructions call for it in what you see, and list it with the finding that calls for it, using the device id and action name exactly as offered. Never take an action without a finding, and never take one you weren't offered.
+
 Your notes are your only memory between turns: you will next see only them and two frames. Keep them under 150 words: what is where, who is present and what they are doing, ongoing activities with the time they started, and anything you are waiting to see resolved.`;
 
 const imageBlock = (jpeg: Uint8Array): Anthropic.Beta.BetaImageBlockParam => ({
@@ -199,7 +229,20 @@ function readingContent(reading: FrameReading) {
   const content: Array<Anthropic.Beta.BetaContentBlockParam> = [
     {
       type: "text",
-      text: `Camera: ${task.camera}\n\nOwner's instructions for the space:\n${task.instructions || "(none)"}`,
+      text: [
+        `Camera: ${task.camera}`,
+        `Owner's instructions for the space:\n${task.instructions || "(none)"}`,
+        `Actions you can take:\n${
+          task.actions.length
+            ? task.actions
+                .map(
+                  (a) =>
+                    `- device ${a.deviceId} (${a.deviceName}), action ${a.action}: ${a.description}`,
+                )
+                .join("\n")
+            : "(none)"
+        }`,
+      ].join("\n\n"),
     },
   ];
   if (previous) {

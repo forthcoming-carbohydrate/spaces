@@ -32,6 +32,7 @@ export function demoSeed(now = Date.now()): Seed {
       device("bench-cam", "Bench camera", "lumen-w2", 73),
       device("shop-cam", "Shop camera", "lumen-w2", 73),
       device("air", "Air quality monitor", "aeris-aq1", 73),
+      device("breaker", "Machine circuit breaker", "ampwise-cb4", 73),
       device("garage-door", "Garage door opener", "portal-gd2", 2),
       device("freezer", "Chest freezer thermometer", "frostline-p1", 2),
       device("leak", "Water leak sensor", "aquaguard-l1", 2),
@@ -45,16 +46,15 @@ export function demoSeed(now = Date.now()): Seed {
         id: "workshop",
         name: "Woodshop",
         instructions:
-          "Flag anyone at the table saw without eye protection. Keep humidity between 35–50% for stock acclimation.",
-        deviceIds: ["arm", "bench-cam", "shop-cam", "air"],
+          "Watch for anything dangerous, like a machine that has tipped over, smoke or fire, or someone hurt. If you see one, cut power to the machines with the circuit breaker.",
+        deviceIds: ["arm", "bench-cam", "shop-cam", "air", "breaker"],
         createdAt: now - 72 * HOUR,
         updatedAt: now - 2 * HOUR,
       },
       {
         id: "home",
         name: "Apartment",
-        instructions:
-          "Quiet hours 10pm–7am. Don't run the vacuum then. Tell me about crumbs or spills on the floor.",
+        instructions: "Keep the house clean.",
         deviceIds: ["vacuum", "living-cam", "kitchen-cam", "thermostat"],
         createdAt: now - 240 * HOUR,
         updatedAt: now - 26 * HOUR,

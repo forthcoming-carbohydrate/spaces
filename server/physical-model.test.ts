@@ -31,20 +31,43 @@ function setup() {
     maxQuietMs: 60_000,
     delta: async (a, b) => Math.abs((a[0] ?? 0) - (b[0] ?? 0)) / 100,
   });
-  const stream = model.open({ instructions: "Flag spills", camera: "Kitchen" });
+  const stream = model.open({
+    instructions: "Flag spills",
+    camera: "Kitchen",
+    actions: [
+      {
+        deviceId: "vac",
+        deviceName: "Vacuum",
+        action: "clean",
+        description: "Clean",
+      },
+    ],
+  });
   return { reasoner, stream };
 }
 
 describe("simulated physical model", () => {
-  test("looks at the first frame and returns its findings as outputs", async () => {
+  test("looks at the first frame and returns its findings, with only offered actions", async () => {
     const { reasoner, stream } = setup();
     reasoner.next.push({
       notes: "Milk on the floor",
-      findings: [{ summary: "Milk spilled by the fridge." }],
+      findings: [
+        {
+          summary: "Milk spilled by the fridge.",
+          actions: [
+            { deviceId: "vac", action: "clean" },
+            { deviceId: "vac", action: "self_destruct" },
+          ],
+        },
+      ],
     });
 
     expect(await stream.push(frame(0, 1000))).toEqual([
-      { at: 1000, summary: "Milk spilled by the fridge." },
+      {
+        at: 1000,
+        summary: "Milk spilled by the fridge.",
+        actions: [{ deviceId: "vac", action: "clean" }],
+      },
     ]);
     expect(reasoner.readings[0]).toMatchObject({
       task: { instructions: "Flag spills", camera: "Kitchen" },
@@ -89,7 +112,7 @@ describe("simulated physical model", () => {
     const { reasoner, stream } = setup();
     reasoner.next.push({
       notes: "spill",
-      findings: [{ summary: "Spill by the fridge." }],
+      findings: [{ summary: "Spill by the fridge.", actions: [] }],
     });
     await stream.push(frame(0, 0));
     await stream.push(frame(50, 5000));

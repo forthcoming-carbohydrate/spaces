@@ -31,6 +31,7 @@ const watchers = createWatchers(
   store,
   new SimulatedPhysicalModel(new ClaudeFrameReasoner(new Anthropic())),
   { liveDevice, captureFrame },
+  hardware,
 );
 
 // `bun --hot` re-runs this module with a fresh store; stop the old watchers,

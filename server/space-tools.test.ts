@@ -76,7 +76,7 @@ beforeEach(async () => {
     .route("/", deviceRoutes(store, hardware))
     .route(
       "/",
-      spaceMcpRoutes(store, hardware, createWatchers(store, idleModel, link)),
+      spaceMcpRoutes(store, hardware, createWatchers(store, idleModel, link, hardware)),
     );
   toolbox = spaceToolbox(store, (request) => app.fetch(request));
 });
