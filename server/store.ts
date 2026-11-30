@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type {
   Device,
   DeviceQuery,
@@ -8,6 +9,8 @@ import type {
   Conversation,
   ConversationSummary,
   Finding,
+  FindingPage,
+  FindingPageQuery,
   FindingQuery,
   Message,
   NewFindingInput,
@@ -33,6 +36,11 @@ export interface SpaceStore {
   ): Promise<Space | undefined>;
 
   listFindings(spaceId: string, query?: FindingQuery): Promise<Array<Finding>>;
+  // Undefined when the cursor isn't one this store issued.
+  findingsPage(
+    spaceId: string,
+    query: FindingPageQuery,
+  ): Promise<FindingPage | undefined>;
   addFinding(spaceId: string, input: NewFindingInput): Promise<Finding>;
   updateFinding(
     spaceId: string,
@@ -82,6 +90,31 @@ function titleFrom(prompt: string) {
 
 function summarize({ messages: _, ...summary }: Conversation) {
   return summary;
+}
+
+type FindingKey = Pick<Finding, "at" | "id">;
+
+const newestFirst = (a: FindingKey, b: FindingKey) =>
+  b.at - a.at || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
+
+const cursorSchema = z.tuple([z.number(), z.string()]);
+
+// A cursor names the last finding of a page, so findings added while a client
+// pages through don't shift or repeat the pages after it.
+const encodeCursor = ({ at, id }: FindingKey) =>
+  Buffer.from(JSON.stringify([at, id])).toString("base64url");
+
+function decodeCursor(cursor: string): FindingKey | undefined {
+  try {
+    const parsed = cursorSchema.safeParse(
+      JSON.parse(Buffer.from(cursor, "base64url").toString()),
+    );
+    return parsed.success
+      ? { at: parsed.data[0], id: parsed.data[1] }
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 // In-memory: everything resets when the server restarts. Swap for a Postgres
@@ -247,8 +280,26 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
           (to === undefined || f.at <= to) &&
           (!unseen || !f.seen),
       )
-      .sort((a, b) => b.at - a.at)
+      .sort(newestFirst)
       .map((f) => structuredClone(f));
+  }
+
+  async findingsPage(
+    spaceId: string,
+    { limit, cursor, ...query }: FindingPageQuery,
+  ) {
+    const after = cursor === undefined ? undefined : decodeCursor(cursor);
+    if (cursor !== undefined && !after) {
+      return undefined;
+    }
+    const all = await this.listFindings(spaceId, query);
+    const rest = after ? all.filter((f) => newestFirst(after, f) < 0) : all;
+    const findings = rest.slice(0, limit);
+    const last = findings.at(-1);
+    return {
+      findings,
+      nextCursor: last && rest.length > limit ? encodeCursor(last) : null,
+    };
   }
 
   async addFinding(spaceId: string, input: NewFindingInput) {

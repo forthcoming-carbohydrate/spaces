@@ -56,7 +56,37 @@ export const findingQuerySchema = z.object({
 });
 export type FindingQuery = z.infer<typeof findingQuerySchema>;
 
+export type FindingPageQuery = FindingQuery & {
+  limit: number;
+  cursor?: string;
+};
+
+export type FindingPage = {
+  findings: Array<Finding>;
+  nextCursor: string | null;
+};
+
 export const findingUpdateSchema = z.object({ seen: z.boolean() });
+
+export type StreamStatus = {
+  deviceId: string;
+  deviceName: string;
+  framesSampled: number;
+  framesSkipped: number;
+  modelCalls: number;
+  findings: number;
+  lastDelta: number | null;
+  lastNotes: string | null;
+  lastError: string | null;
+  lastObservedAt: number | null;
+};
+
+export type WatchStatus = {
+  running: boolean;
+  startedAt: number | null;
+  stopsAt: number | null;
+  streams: Array<StreamStatus>;
+};
 
 export const stepSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("text"), text: z.string() }),

@@ -23,6 +23,8 @@ export type {
   NewSpaceInput,
   Space,
   Step,
+  StreamStatus,
+  WatchStatus,
 } from "@/lib/space-schema";
 export { newSpaceSchema } from "@/lib/space-schema";
 
@@ -69,6 +71,7 @@ export const keys = {
   space: (id: string) => ["spaces", id] as const,
   findings: (spaceId: string, query: FindingQuery = {}) =>
     ["spaces", spaceId, "findings", query] as const,
+  watch: (spaceId: string) => ["spaces", spaceId, "watch"] as const,
   conversations: ["conversations"] as const,
   conversation: (id: string) => ["conversations", id] as const,
 };
@@ -93,9 +96,43 @@ export function useSpace(spaceId: string) {
   return useQuery(spaceQuery(spaceId));
 }
 
+const WATCH_POLL_MS = 3000;
+// Slower while idle, to notice a watch started from another tab.
+const IDLE_WATCH_POLL_MS = 15_000;
+
+export function useWatch(spaceId: string) {
+  return useQuery({
+    queryKey: keys.watch(spaceId),
+    queryFn: () =>
+      data(api.spaces[":spaceId"].watch.$get({ param: { spaceId } })),
+    refetchInterval: (query) =>
+      query.state.data?.running ? WATCH_POLL_MS : IDLE_WATCH_POLL_MS,
+  });
+}
+
+export function useStartWatch(spaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      data(api.spaces[":spaceId"].watch.$put({ param: { spaceId } })),
+    onSuccess: (status) => client.setQueryData(keys.watch(spaceId), status),
+  });
+}
+
+export function useStopWatch(spaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      data(api.spaces[":spaceId"].watch.$delete({ param: { spaceId } })),
+    onSuccess: (status) => client.setQueryData(keys.watch(spaceId), status),
+  });
+}
+
 export function useFindings(spaceId: string) {
+  const { data: watch } = useWatch(spaceId);
   return useQuery({
     queryKey: keys.findings(spaceId),
+    refetchInterval: watch?.running ? WATCH_POLL_MS : false,
     queryFn: () =>
       data(
         api.spaces[":spaceId"].findings.$get({ param: { spaceId }, query: {} }),

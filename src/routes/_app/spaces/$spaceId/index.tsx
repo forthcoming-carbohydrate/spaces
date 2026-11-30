@@ -3,8 +3,10 @@ import {
   ArrowLeft,
   Check,
   Ellipsis,
+  Eye,
   Pencil,
   Plus,
+  Square,
   Trash2,
   X,
 } from "lucide-react";
@@ -55,9 +57,12 @@ import {
   useSetFindingSeen,
   useSpace,
   useSpaceConversations,
+  useStartWatch,
+  useStopWatch,
   useUpdateSpace,
+  useWatch,
 } from "@/lib/spaces";
-import type { Finding, Space } from "@/lib/spaces";
+import type { Finding, Space, StreamStatus } from "@/lib/spaces";
 import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
@@ -139,6 +144,7 @@ function SpaceView({ space }: { space: Space }) {
       </div>
 
       <aside className="space-y-4">
+        <PhysicalModelCard space={space} />
         <InstructionsCard space={space} />
         <DevicesCard space={space} />
       </aside>
@@ -384,6 +390,96 @@ function ChatsSection({ spaceId }: { spaceId: string }) {
         </ul>
       )}
     </section>
+  );
+}
+
+function minutesLeft(stopsAt: number) {
+  return Math.max(1, Math.ceil((stopsAt - Date.now()) / 60_000));
+}
+
+function PhysicalModelCard({ space }: { space: Space }) {
+  const { data: watch, error: statusError } = useWatch(space.id);
+  const start = useStartWatch(space.id);
+  const stop = useStopWatch(space.id);
+  const running = watch?.running ?? false;
+  const error = start.error ?? stop.error ?? statusError;
+
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle>Physical model</CardTitle>
+        <CardDescription>
+          {running && watch?.stopsAt
+            ? `Watching · stops in ${minutesLeft(watch.stopsAt)} min`
+            : "Watches the cameras for what the instructions ask about"}
+        </CardDescription>
+        <CardAction>
+          {running ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={stop.isPending}
+              onClick={() => {
+                start.reset();
+                stop.mutate();
+              }}
+            >
+              <Square />
+              Stop
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={start.isPending}
+              onClick={() => {
+                stop.reset();
+                start.mutate();
+              }}
+            >
+              <Eye />
+              Watch
+            </Button>
+          )}
+        </CardAction>
+      </CardHeader>
+      {(running || error) && (
+        <CardContent className="space-y-3">
+          {error && (
+            <p className="text-sm text-destructive">{error.message}</p>
+          )}
+          {running && watch?.streams.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Waiting for a camera in this space to come online.
+            </p>
+          )}
+          {watch?.streams.map((s) => (
+            <StreamRow key={s.deviceId} stream={s} />
+          ))}
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
+function StreamRow({ stream }: { stream: StreamStatus }) {
+  return (
+    <div className="space-y-1">
+      <p className="truncate font-medium">{stream.deviceName}</p>
+      <p className="text-xs text-muted-foreground">
+        {stream.framesSampled} frames · {stream.modelCalls} looked at ·{" "}
+        {stream.findings} {stream.findings === 1 ? "finding" : "findings"}
+      </p>
+      {stream.lastError ? (
+        <p className="text-xs text-destructive">{stream.lastError}</p>
+      ) : (
+        stream.lastNotes && (
+          <p className="line-clamp-4 text-xs text-muted-foreground">
+            {stream.lastNotes}
+          </p>
+        )
+      )}
+    </div>
   );
 }
 
