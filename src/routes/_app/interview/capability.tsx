@@ -116,37 +116,35 @@ function CapabilityPage() {
       <h2>Limitations</h2>
       <ul>
         <li>
-          <strong>Quality of service:</strong> Roughly 500 ms end-to-end, since
-          inference is cloud-hosted, and about two nines of reliability. Not
-          suited to latency-sensitive or mission-critical applications.
+          <strong>Quality of service:</strong> Cloud-hosted, with the same QoS
+          issues as current cloud models. ~500 ms latency and &lt;99.9% uptime.
+          Not suited to latency-sensitive or mission-critical applications.
         </li>
         <li>
-          <strong>Short spatial window:</strong> Full spatial context will
-          only fit in a sliding window of minutes, almost certainly under an
-          hour. Anything older will depend on compression into text, losing
-          spatial detail.
+          <strong>Safety:</strong> Continuous observation of physical spaces
+          requires very strong guardrails before broad adoption, slowing initial
+          rollout.
         </li>
         <li>
-          <strong>Short-horizon physical prediction:</strong> Models will
-          understand the immediate consequences of actions, but won&apos;t
-          reliably simulate physical dynamics far ahead. Foresight comes from
-          patterns over time, not physical simulation.
+          <strong>Short spatial window:</strong> Full spatial context fits only
+          in a sliding window of minutes, under an hour. Older context is
+          compressed into text and loses spatial detail.
         </li>
         <li>
-          <strong>Limited perspective:</strong> Input will initially be one or
-          a few video streams at a time. The camera can move, and any lens
-          works, from wide-angle to fisheye, but models won&apos;t reliably
-          fuse many simultaneous viewpoints into one understanding of a space.
+          <strong>Short-horizon physical prediction:</strong> Understands the
+          immediate consequences of actions. No reliable simulation of physical
+          dynamics far ahead; foresight comes from patterns over time.
         </li>
         <li>
-          <strong>Vision-based:</strong> Models will take camera video, plus
-          audio and text. Data from other sensors, such as lidar, thermal,
-          radar, or vibration, will need converting to images or text first.
+          <strong>Limited perspective:</strong> One or a few video streams at a
+          time. Moving cameras and any lens, wide-angle to fisheye, are
+          supported. No reliable fusion of many simultaneous viewpoints into one
+          understanding of a space.
         </li>
         <li>
-          <strong>Safety:</strong> Safety concerns will slow initial rollout.
-          Continuous observation of physical spaces will need very strong
-          guardrails before broad adoption.
+          <strong>Vision-based:</strong> Camera video, audio, and text only.
+          Other sensors, such as lidar, thermal, radar, or vibration, need
+          converting to images or text first.
         </li>
       </ul>
     </InterviewPage>
