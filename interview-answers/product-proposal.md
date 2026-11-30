@@ -2,7 +2,7 @@
 
 # Product proposal
 
-We're happy to announce **Klaus Spaces**, bringing frontier intelligence to the physical world. Klaus Spaces give Klaus the ability to understand and act proactively with what's happening in the real world.
+I've built a first prototype of **Klaus Spaces**, bringing frontier intelligence to the physical world. Klaus Spaces give Klaus the ability to understand and act proactively with what's happening in the real world.
 
 ## The problem
 
