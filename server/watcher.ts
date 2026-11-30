@@ -40,7 +40,13 @@ type Watch = {
   timer: Timer;
   sampling: Promise<void> | undefined;
   streams: Map<string, CameraStream>;
+  // When each device/action last ran, so cameras that see the same event
+  // don't repeat it.
+  ran: Map<string, number>;
 };
+
+const ACTION_COOLDOWN_MS = 60_000;
+const MAX_SUMMARY = 2000;
 
 const idle: WatchStatus = {
   running: false,
@@ -138,11 +144,22 @@ export function createWatchers(
     }
   }
 
-  async function run({ deviceId, action }: ChosenAction) {
+  async function run(
+    spaceId: string,
+    watch: Watch,
+    { deviceId, action }: ChosenAction,
+  ) {
+    const space = await store.getSpace(spaceId);
     const device = await store.getDevice(deviceId);
-    if (!device) {
-      return `Couldn't ${action}: the device is gone.`;
+    if (!device || !space?.deviceIds.includes(deviceId)) {
+      return `Couldn't ${action}: the device isn't in this space anymore.`;
     }
+    const key = `${deviceId}/${action}`;
+    const now = options.now();
+    if (now - (watch.ran.get(key) ?? -Infinity) < ACTION_COOLDOWN_MS) {
+      return `${action} on the ${device.name} had already run.`;
+    }
+    watch.ran.set(key, now);
     const result = await actuators.callTool(device, action, {});
     if (result && !result.isError) {
       return `Ran ${action} on the ${device.name}.`;
@@ -174,10 +191,14 @@ export function createWatchers(
       return;
     }
     for (const output of outputs) {
-      const outcomes = await Promise.all(output.actions.map(run));
+      const outcomes: Array<string> = [];
+      for (const action of output.actions) {
+        outcomes.push(await run(spaceId, watch, action));
+      }
+      const tail = outcomes.map((o) => ` ${o}`).join("");
       await store.addFinding(spaceId, {
         deviceId,
-        summary: [output.summary, ...outcomes].join(" "),
+        summary: output.summary.slice(0, MAX_SUMMARY - tail.length) + tail,
         at: output.at,
       });
     }
@@ -233,6 +254,7 @@ export function createWatchers(
       timer: setInterval(() => void sample(spaceId), options.intervalMs),
       sampling: undefined,
       streams: new Map(),
+      ran: new Map(),
     });
     void sample(spaceId);
     return status(spaceId);

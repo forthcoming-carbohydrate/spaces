@@ -287,8 +287,7 @@ function allTools(type: HardwareType) {
   return [deviceInfoTool, ...type.tools];
 }
 
-// Actions that take no parameters, which a physical model can choose.
-function simpleActions(device: Device) {
+function parameterlessActions(device: Device) {
   const type = findDeviceType(device.typeId);
   return (type?.tools ?? [])
     .filter((t) => t.action && Object.keys(t.params ?? {}).length === 0)
@@ -413,7 +412,7 @@ export function createHardware(link: HardwareLink = gatewayLink) {
     callTool,
     mcpHandler,
     snapshot,
-    simpleActions,
+    simpleActions: parameterlessActions,
   };
 }
 

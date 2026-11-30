@@ -8,8 +8,6 @@ const OFF = 0xd9_4b_3d;
 
 export type Breaker = SimDevice & { restore: () => void };
 
-// A wall-mounted panel whose light and lever show whether the machine
-// circuits have power.
 export function circuitBreaker(
   space: SimSpace,
   opts: {
@@ -71,6 +69,9 @@ export function circuitBreaker(
     },
     state: () => ({ power }),
     act: async (action) => {
+      if (action !== "cut_power" && action !== "restore_power") {
+        return { ok: false, error: `No action ${action}` };
+      }
       power = action === "cut_power" ? "off" : "on";
       show();
       return { ok: true };

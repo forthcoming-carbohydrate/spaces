@@ -236,6 +236,21 @@ describe("watching a space", () => {
     );
   });
 
+  test("doesn't repeat an action that just ran", async () => {
+    frames.set("shop-cam", newFrame(1));
+    model.outputs.push("Danger: the saw fell over.");
+    await watchers.start("shop");
+    await watchers.sample("shop");
+    clock += 5000;
+    model.outputs.push("Danger: the saw is still down.");
+    await watchers.sample("shop");
+
+    expect(actuatorCalls).toEqual(["breaker/cut_power"]);
+    expect((await store.listFindings("shop"))[0]?.summary).toBe(
+      "Danger: the saw is still down. cut_power on the Machine circuit breaker had already run.",
+    );
+  });
+
   test("captures a still from each camera every sample", async () => {
     frames.set("shop-cam", newFrame(1));
     await watchers.start("shop");
