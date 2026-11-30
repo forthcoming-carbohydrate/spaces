@@ -53,6 +53,7 @@ import {
   useFindings,
   useSpace,
   useUpdateSpace,
+  useWatch,
 } from "@/lib/spaces";
 import type { Finding, Space } from "@/lib/spaces";
 
@@ -247,13 +248,20 @@ function DeleteDialog({
 
 function FindingsSection({ space }: { space: Space }) {
   const { data: findings, error } = useFindings(space.id);
-  useMarkFindingsSeen(space.id, findings);
+  useMarkFindingsSeen(findings);
+  const { data: watch } = useWatch(space.id);
+  const failing = watch?.streams.filter((s) => s.lastError) ?? [];
 
   return (
     <section>
       <h2 className="mt-10 mb-2 text-sm font-medium text-muted-foreground">
         Findings
       </h2>
+      {failing.map((s) => (
+        <p key={s.deviceId} className="mb-2 text-sm text-destructive">
+          Klaus can&apos;t watch {s.deviceName}: {s.lastError}
+        </p>
+      ))}
       {error ? (
         <p className="py-6 text-sm text-destructive">{error.message}</p>
       ) : !findings ? (

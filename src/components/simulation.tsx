@@ -112,10 +112,6 @@ const HIDDEN: CSSProperties = {
   pointerEvents: "none",
 };
 
-// Runs the device simulator for as long as the app is open, docked on the
-// right. It's mounted once and only restyled, since moving an iframe in the
-// DOM reloads it. On the simulation page it also covers the page, to show the
-// 3D world beside the same panel.
 type Scenario = Extract<FromSimulator, { scenario: unknown }>["scenario"];
 
 const DETECTION_DELAY = "It may take up to 30 seconds for the physical model to notice.";
@@ -132,6 +128,10 @@ function toastScenario(scenario: Scenario) {
   }
 }
 
+// Runs the device simulator for as long as the app is open, docked on the
+// right. It's mounted once and only restyled, since moving an iframe in the
+// DOM reloads it. On the simulation page it also covers the page, to show the
+// 3D world beside the same panel.
 export function SimulationHost() {
   const unsupported = useMissingSimulationFeatures().length > 0;
   const frame = useRef<HTMLIFrameElement>(null);

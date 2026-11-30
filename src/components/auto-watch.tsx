@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,25 +16,39 @@ import { useSpaces, useStartWatches } from "@/lib/spaces";
 // than leaving the cameras unwatched without saying so.
 export function AutoWatch() {
   const { data: spaces } = useSpaces();
-  const start = useStartWatches();
-  const started = useRef(new Set<string>());
-  const [startedAt, setStartedAt] = useState(() => Date.now());
+  const { mutateAsync: startWatches } = useStartWatches();
+  const requested = useRef(new Set<string>());
+  const [startedAt, setStartedAt] = useState<number>();
   const [expired, setExpired] = useState(false);
+
+  const start = useEffectEvent(async (spaceIds: Array<string>) => {
+    for (const id of spaceIds) {
+      requested.current.add(id);
+    }
+    const started = await startWatches(spaceIds).catch((): Array<string> => []);
+    for (const id of spaceIds) {
+      if (!started.includes(id)) {
+        requested.current.delete(id);
+      }
+    }
+    if (started.length > 0) {
+      setStartedAt((at) => at ?? Date.now());
+    }
+  });
 
   useEffect(() => {
     const fresh = (spaces ?? [])
       .map((space) => space.id)
-      .filter((id) => !started.current.has(id));
-    if (expired || fresh.length === 0) {
-      return;
+      .filter((id) => !requested.current.has(id));
+    if (!expired && fresh.length > 0) {
+      void start(fresh);
     }
-    for (const id of fresh) {
-      started.current.add(id);
-    }
-    start.mutate(fresh);
-  }, [spaces, expired, start]);
+  }, [spaces, expired]);
 
   useEffect(() => {
+    if (startedAt === undefined) {
+      return;
+    }
     const timer = setTimeout(
       () => setExpired(true),
       startedAt + WATCH_DURATION_MS - Date.now(),
@@ -43,9 +57,8 @@ export function AutoWatch() {
   }, [startedAt]);
 
   function resume() {
-    started.current = new Set(spaces?.map((space) => space.id));
-    start.mutate([...started.current]);
-    setStartedAt(Date.now());
+    requested.current = new Set();
+    setStartedAt(undefined);
     setExpired(false);
   }
 

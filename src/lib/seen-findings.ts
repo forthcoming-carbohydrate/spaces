@@ -4,54 +4,70 @@ import { z } from "zod";
 import { findingsQuery, useSpaces } from "@/lib/spaces";
 import type { Finding } from "@/lib/spaces";
 
-// Which findings someone has seen is kept per browser, in localStorage.
+// Seen findings are kept per browser rather than on the server. Ids, not
+// times, since a finding's time is when its frame was taken and a slow model
+// call can store it after newer ones.
 const KEY = "klaus-seen-findings";
+const seenSchema = z.array(z.string());
 const listeners = new Set<() => void>();
 let snapshot = read();
 
-const seenSchema = z.record(z.string(), z.number());
-
-function read(): Record<string, number> {
+function read(): ReadonlySet<string> {
   try {
     const parsed = seenSchema.safeParse(
-      JSON.parse(localStorage.getItem(KEY) ?? "{}"),
+      JSON.parse(localStorage.getItem(KEY) ?? "[]"),
     );
-    return parsed.success ? parsed.data : {};
+    return new Set(parsed.success ? parsed.data : []);
   } catch {
-    return {};
+    return new Set();
   }
 }
 
-function markSeen(spaceId: string, at: number) {
-  if ((snapshot[spaceId] ?? 0) >= at) {
-    return;
-  }
-  snapshot = { ...snapshot, [spaceId]: at };
-  try {
-    localStorage.setItem(KEY, JSON.stringify(snapshot));
-  } catch {
-    // Seen findings just aren't remembered across reloads.
-  }
+function notify() {
   for (const listener of listeners) {
     listener();
   }
 }
 
+function markSeen(ids: Array<string>) {
+  // Re-read so another tab's writes aren't lost.
+  const current = read();
+  if (ids.every((id) => current.has(id))) {
+    return;
+  }
+  snapshot = new Set([...current, ...ids]);
+  try {
+    localStorage.setItem(KEY, JSON.stringify([...snapshot]));
+  } catch {
+    // Seen findings just aren't remembered across reloads.
+  }
+  notify();
+}
+
 function subscribe(listener: () => void) {
+  if (listeners.size === 0) {
+    window.addEventListener("storage", onStorage);
+  }
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
+    if (listeners.size === 0) {
+      window.removeEventListener("storage", onStorage);
+    }
   };
+}
+
+function onStorage(event: StorageEvent) {
+  if (event.key === KEY) {
+    snapshot = read();
+    notify();
+  }
 }
 
 function useSeen() {
   return useSyncExternalStore(subscribe, () => snapshot);
 }
 
-const unseen = (findings: Array<Finding> | undefined, seenAt = 0) =>
-  (findings ?? []).filter((f) => f.at > seenAt).length;
-
-// New findings per space, for every space.
 export function useNewFindings() {
   const seen = useSeen();
   const { data: spaces = [] } = useSpaces();
@@ -61,21 +77,18 @@ export function useNewFindings() {
   return new Map(
     spaces.map((space, i) => [
       space.id,
-      unseen(results[i]?.data, seen[space.id]),
+      (results[i]?.data ?? []).filter((f) => !seen.has(f.id)).length,
     ]),
   );
 }
 
 // Findings showing on a space's page count as seen, including ones that
 // arrive while it's open.
-export function useMarkFindingsSeen(
-  spaceId: string,
-  findings: Array<Finding> | undefined,
-) {
-  const newest = findings?.reduce((max, f) => Math.max(max, f.at), 0) ?? 0;
+export function useMarkFindingsSeen(findings: Array<Finding> | undefined) {
+  const ids = findings?.map((f) => f.id).join(",") ?? "";
   useEffect(() => {
-    if (newest > 0) {
-      markSeen(spaceId, newest);
+    if (ids) {
+      markSeen(ids.split(","));
     }
-  }, [spaceId, newest]);
+  }, [ids]);
 }

@@ -109,19 +109,23 @@ export function useWatch(spaceId: string) {
   });
 }
 
-// Starting a running watch pushes back when it stops.
+// Starting a running watch pushes back when it stops. Resolves to the spaces
+// whose watch started; the rest can be tried again.
 export function useStartWatches() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (spaceIds: Array<string>) =>
-      Promise.all(
+    mutationFn: async (spaceIds: Array<string>) => {
+      const results = await Promise.allSettled(
         spaceIds.map(async (spaceId) => {
           const status = await data(
             api.spaces[":spaceId"].watch.$put({ param: { spaceId } }),
           );
           client.setQueryData(keys.watch(spaceId), status);
+          return spaceId;
         }),
-      ),
+      );
+      return results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    },
   });
 }
 

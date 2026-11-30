@@ -10,7 +10,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         <div className="min-h-svh bg-background text-foreground antialiased">
           <Outlet />
         </div>
-        <Toaster />
+        {/* The app has no dark mode, so toasts mustn't follow the OS theme. */}
+        <Toaster theme="light" />
       </TooltipProvider>
     ),
   },
