@@ -334,10 +334,15 @@ function ProposalPage() {
       <h2>F.A.Q.</h2>
       <h3>Why build this within Claude?</h3>
       <p>
-        Anthropic is a platform company that ultimately sells intelligence. Even
-        products like Claude Code are intelligence specialized to a domain, and
-        Claude Code is increasingly less about coding and more a great
-        general-purpose agent harness with persistence.
+        Anthropic is a platform company that ultimately sells intelligence.
+        Products like Claude Code started in a specialized domain. Increasingly,
+        Claude Code is less about coding and more a great general-purpose
+        intelligence harness.
+      </p>
+      <p>
+        We should lean into that further by making Claude and Claude Code more
+        powerful, not by adding new product surfaces. See Claude Design →
+        Artifacts.
       </p>
       <p>
         Anthropic reached $30B+ in revenue with a few thousand employees by

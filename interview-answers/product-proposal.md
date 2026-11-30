@@ -59,7 +59,9 @@ Its a fit for Anthropic if its general purpose, drives businesses to consume mor
 
 ## F.A.Q.
 
-**Why within Claude?**: Anthropic is a platform company that ultimately sells intelligence. Even products such as Claude Code are intelligence, specialized to a specific domain. ANd increasingly Claude Code isnt for coding, its just a great general purpose agent harness with persistance.
+**Why within Claude?**: Anthropic is a platform company that ultimately sells intelligence. Products like Claude Code started in a specialized domain. Increasingly, Claude Code is less about coding and more a great general-purpose intelligence harness.
+
+We should lean into that further by making Claude and Claude Code more powerful, not by adding new product surfaces. See Claude Design → Artifacts.
  Anthropic has 30B+ in revenue, huge growth, with a couple of thousand employees by shipping general solutions, not selling B2B SaaS software.
 trend will continue continue, as general intellgience is broadly applicable. Claude already is that broad, general intelligence so *of course* it should be within the existing Claude ecosystem.
 
