@@ -12,6 +12,7 @@ import type {
   SetupStep,
 } from "../src/lib/setup-schema";
 import { AgentError, lockedIds, SESSION_BUDGET_CENTS } from "./agent";
+import { log, logSessionCost, SessionTurnUsage } from "./log";
 import { spaceGuidelines } from "./policy";
 
 export type SetupContext = {
@@ -135,6 +136,7 @@ export class ManagedSetupAgent implements SpaceSetupAgent {
         max_list_cost: { amount: SESSION_BUDGET_CENTS, currency: "USD" },
       },
     });
+    log("setup", "session created", { session: session.id });
     const pending = await this.run(session.id, [
       {
         type: "user.message",
@@ -174,6 +176,25 @@ export class ManagedSetupAgent implements SpaceSetupAgent {
     sessionId: string,
     events: Anthropic.Beta.Sessions.EventSendParams["events"],
   ): Promise<PendingStep> {
+    const started = performance.now();
+    const usage = new SessionTurnUsage();
+    try {
+      return await this.runTurn(sessionId, events, usage);
+    } finally {
+      log("setup", "turn finished", {
+        session: sessionId,
+        ...usage.fields(),
+        ms: Math.round(performance.now() - started),
+      });
+      void logSessionCost(this.client, "setup", sessionId);
+    }
+  }
+
+  private async runTurn(
+    sessionId: string,
+    events: Anthropic.Beta.Sessions.EventSendParams["events"],
+    usage: SessionTurnUsage,
+  ): Promise<PendingStep> {
     // Open the stream before sending so no events are missed.
     const stream = await this.client.beta.sessions.events.stream(
       sessionId,
@@ -193,6 +214,8 @@ export class ManagedSetupAgent implements SpaceSetupAgent {
     for await (const event of stream) {
       if (event.type === "agent.custom_tool_use") {
         calls.push({ id: event.id, name: event.name, input: event.input });
+      } else if (event.type === "span.model_request_end") {
+        usage.add(event.model_usage);
       } else if (event.type === "session.error") {
         lastError = event.error.message;
       } else if (event.type === "session.status_terminated") {

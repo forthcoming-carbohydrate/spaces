@@ -13,6 +13,7 @@ import { setupRoutes } from "./setup";
 import { spaceMcpRoutes } from "./space-mcp";
 import { spaceToolbox } from "./space-tools";
 import { spaceRoutes } from "./spaces";
+import { log, requestLog } from "./log";
 import { MemoryStore } from "./store";
 import { watchRoutes } from "./watch";
 import { createWatchers } from "./watcher";
@@ -37,17 +38,28 @@ running.__watchers = watchers;
 // requireSession, so they go straight to the routes, skipping it.
 const toolbox = spaceToolbox(store, (request) => routes.fetch(request));
 
+const assistant = assistantFromLockFile(toolbox);
+const setupAgent = setupAgentFromLockFile();
+log("server", "starting", {
+  chat_agent: Boolean(assistant),
+  setup_agent: setupAgent?.constructor.name ?? false,
+  policy: process.env.KLAUS_SCRIPTED_SETUP ? "keywords" : "claude",
+});
+
 const routes = new Hono()
   .basePath("/api")
   .get("/health", (c) => c.json({ ok: true }))
   .route("/auth", authRoutes())
-  .route("/", spaceRoutes(store, assistantFromLockFile(toolbox)))
-  .route("/", setupRoutes(store, setupAgentFromLockFile(), policyReviewer()))
+  .route("/", spaceRoutes(store, assistant))
+  .route("/", setupRoutes(store, setupAgent, policyReviewer()))
   .route("/", deviceRoutes(store, hardware))
   .route("/", watchRoutes(store, watchers))
   .route("/", spaceMcpRoutes(store, hardware, watchers))
   .route("/", gatewayRoutes);
 
-export const app = new Hono().use("/api/*", requireSession).route("/", routes);
+export const app = new Hono()
+  .use("/api/*", requestLog)
+  .use("/api/*", requireSession)
+  .route("/", routes);
 
 export type AppType = typeof app;

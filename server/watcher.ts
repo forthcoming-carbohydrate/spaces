@@ -9,6 +9,7 @@ import type {
   PhysicalStream,
   PhysicalTask,
 } from "./physical-model";
+import { log, logError } from "./log";
 import type { DeviceStore, SpaceStore } from "./store";
 
 export type FrameLink = Pick<HardwareLink, "liveDevice" | "captureFrame">;
@@ -101,6 +102,7 @@ export function createWatchers(
     if (watch) {
       clearInterval(watch.timer);
       watches.delete(spaceId);
+      log("watch", "stopped", { space: spaceId });
     }
     return idle;
   }
@@ -166,6 +168,12 @@ export function createWatchers(
     }
     watch.ran.set(key, now);
     const result = await actuators.callTool(device, action, {});
+    log("watch", "device action", {
+      space: spaceId,
+      device: device.name,
+      action,
+      ok: Boolean(result && !result.isError),
+    });
     if (result && !result.isError) {
       return `Ran ${action} on the ${device.name}.`;
     }
@@ -240,9 +248,7 @@ export function createWatchers(
     }
     watch.sampling = sampleOnce(spaceId, watch)
       .catch((error: unknown) => {
-        // The server has no logger; stderr is where a failed sample shows up.
-        // oxlint-disable-next-line no-console
-        console.error(`Watching space ${spaceId} failed:`, error);
+        logError("watch", "sample failed", error, { space: spaceId });
       })
       .finally(() => {
         watch.sampling = undefined;
@@ -268,6 +274,7 @@ export function createWatchers(
       streams: new Map(),
       ran: new Map(),
     });
+    log("watch", "started", { space: spaceId });
     void sample(spaceId);
     return status(spaceId);
   }
