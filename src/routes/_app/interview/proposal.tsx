@@ -4,6 +4,7 @@ import {
   ExampleCard,
   InterviewPage,
 } from "@/components/interview-page";
+import { ScreenshotGallery } from "@/components/screenshot-gallery";
 
 export const Route = createFileRoute("/_app/interview/proposal")({
   component: ProposalPage,
@@ -134,6 +135,23 @@ function ProposalPage() {
           space is the business.
         </li>
       </ul>
+
+      <ScreenshotGallery
+        shots={[
+          {
+            src: "/proposal/spaces-list.png",
+            alt: "The Klaus Spaces list, showing a Woodshop space and an Apartment space with their instructions and devices online.",
+          },
+          {
+            src: "/proposal/woodshop-space.png",
+            alt: "The Woodshop space. Its instructions say to cut power if anything dangerous happens, and a finding reports that the table saw tipped over and Klaus cut power at the machine circuit breaker.",
+          },
+          {
+            src: "/proposal/shop-chat.png",
+            alt: "A chat asking what's going on in the shop. Klaus reports the tipped-saw finding, compares it with a live frame showing the saw upright and the breaker reading power on, and advises checking the shop in person.",
+          },
+        ]}
+      />
 
       <h2>Why this fits Anthropic</h2>
       <p>
