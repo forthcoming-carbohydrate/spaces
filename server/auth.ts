@@ -68,7 +68,7 @@ function oneAtATime(minCheckMs: number) {
 
 export const authRoutes = ({
   accessCodeHash = ACCESS_CODE_HASH,
-  minCheckMs = 1000,
+  minCheckMs = 100,
 } = {}) => {
   const inTurn = oneAtATime(minCheckMs);
   return new Hono()
