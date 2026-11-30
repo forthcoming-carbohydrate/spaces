@@ -9,7 +9,7 @@ import { loginSchema } from "../src/lib/auth-schema";
 // fact the keys have low spend limits and will be terminated in a few days!
 // Only the argon2id hash of the shared access code is kept in the source.
 const ACCESS_CODE_HASH =
-  "$argon2id$v=19$m=65536,t=2,p=1$59siPZy4rXE8kF11MWfeM21PMmIfvS81I34C025gL+0$h1IGRkAS/Ioi9jjfhg4bmzbC+6I1IESuVdxhxoC99dM";
+  "$argon2id$v=19$m=65536,t=2,p=1$Ksa0ZH5de+i5K1qVgX/lDcg9uk7aIrufG9xgn8x4gYA$K3OOwAOVgNqlDI14GdO9L5nq2kMpjc4o+YiPFe8P8X0";
 
 export const SESSION_COOKIE = "klaus_session";
 export const LOGIN_PATH = "/api/auth/login";
@@ -55,7 +55,7 @@ export const authRoutes = (accessCodeHash = ACCESS_CODE_HASH) =>
   new Hono()
     .post("/login", zValidator("json", loginSchema), async (c) => {
       const { accessCode } = c.req.valid("json");
-      if (!(await Bun.password.verify(accessCode.trim(), accessCodeHash))) {
+      if (!(await Bun.password.verify(accessCode, accessCodeHash))) {
         return c.json({ error: "That access code isn't right." }, 401);
       }
       setCookie(c, SESSION_COOKIE, await issueSessionToken(), {

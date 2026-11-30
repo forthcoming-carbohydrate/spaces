@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { Hono } from "hono";
 import { authRoutes, requireSession, SESSION_COOKIE } from "./auth";
 
-const ACCESS_CODE = "test-code";
+const ACCESS_CODE = "abc-123";
 
 const app = new Hono()
   .use("/api/*", requireSession)
@@ -31,9 +31,13 @@ describe("access code auth", () => {
   });
 
   test("rejects a wrong access code without setting a cookie", async () => {
-    const res = await login("not-the-code");
+    const res = await login("zzz-999");
     expect(res.status).toBe(401);
     expect(res.headers.get("set-cookie")).toBeNull();
+  });
+
+  test("rejects a code that isn't two groups of three", async () => {
+    expect((await login("abc-12")).status).toBe(400);
   });
 
   test("rejects a forged session cookie", async () => {
@@ -44,7 +48,7 @@ describe("access code auth", () => {
   });
 
   test("the right access code opens a session for every endpoint", async () => {
-    const res = await login(` ${ACCESS_CODE} `);
+    const res = await login("ABC123");
     expect(res.status).toBe(200);
     expect(res.headers.get("set-cookie")).toContain("HttpOnly");
     const cookie = sessionCookie(res);
