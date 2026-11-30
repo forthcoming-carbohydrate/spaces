@@ -344,13 +344,6 @@ function ProposalPage() {
         already that general intelligence, so physical spaces belong inside the
         existing Claude ecosystem, not in a separate product.
       </p>
-      <h3>Why not partner with a camera or smart-home OEM?</h3>
-      <p>
-        An OEM partnership would tie Spaces to one vendor’s hardware and
-        roadmap, which is exactly the siloing owners suffer from today. Owners
-        have mixed fleets. Spaces is valuable because it sees across all of
-        them, and OEMs can still opt in through the protocol.
-      </p>
     </InterviewPage>
   );
 }
