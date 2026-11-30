@@ -9,6 +9,7 @@ import {
 } from "../src/lib/space-schema";
 import type { Message } from "../src/lib/space-schema";
 import type { AgentTurn, Assistant } from "./agent";
+import { logError } from "./log";
 import type { ConversationStore, DeviceStore, SpaceStore } from "./store";
 import { notFound, validate } from "./validate";
 
@@ -40,6 +41,7 @@ export function spaceRoutes(
         ],
       };
     } catch (error) {
+      logError("chat", "turn failed", error, { session: turn.sessionId });
       return {
         ok: false,
         error: error instanceof Error ? error.message : "The agent failed.",

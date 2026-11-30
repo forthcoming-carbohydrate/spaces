@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { policyVerdictSchema } from "../src/lib/setup-schema";
 import type { PolicyVerdict } from "../src/lib/setup-schema";
+import { log, usageFields } from "./log";
 
 export const spaceGuidelines = readFileSync(
   new URL("../policy/space-guidelines.md", import.meta.url),
@@ -33,6 +34,7 @@ export class ClaudePolicyReviewer implements PolicyReviewer {
   constructor(private client: Anthropic) {}
 
   async review(subject: PolicySubject) {
+    const started = performance.now();
     const response = await this.client.beta.messages.parse({
       model: "claude-opus-5-5",
       max_tokens: 4000,
@@ -44,6 +46,12 @@ export class ClaudePolicyReviewer implements PolicyReviewer {
       fallbacks: "default",
       system: SYSTEM,
       messages: [{ role: "user", content: JSON.stringify(subject, null, 2) }],
+    });
+    log("policy", "space reviewed", {
+      allowed: response.parsed_output?.allowed,
+      stop: response.stop_reason,
+      ...usageFields(response.model, response.usage),
+      ms: Math.round(performance.now() - started),
     });
     if (response.stop_reason === "refusal" || !response.parsed_output) {
       return {

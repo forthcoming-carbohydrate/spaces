@@ -2,6 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { pixelDelta } from "./frame-delta";
+import { log, logError, usageFields } from "./log";
 
 // The capability proposed in the README (Model capability): give the
 // model a task, stream in video from one camera, get a stream of outputs back.
@@ -127,6 +128,7 @@ class SimulatedStream implements PhysicalStream {
     try {
       return await this.observe(frame);
     } catch (error) {
+      logError("watch", "frame failed", error, { camera: this.task.camera });
       this.stats.lastError =
         error instanceof Error ? error.message : String(error);
       this.retryAt = frame.at + this.options.maxQuietMs;
@@ -275,6 +277,7 @@ export class ClaudeFrameReasoner implements FrameReasoner {
   constructor(private client: Anthropic) {}
 
   async judge(reading: FrameReading) {
+    const started = performance.now();
     const response = await this.client.beta.messages.parse(
       {
         model: "claude-sonnet-5-5",
@@ -292,6 +295,13 @@ export class ClaudeFrameReasoner implements FrameReasoner {
       // out or retrying at length.
       { timeout: 60_000, maxRetries: 1 },
     );
+    log("watch", "frame judged", {
+      camera: reading.task.camera,
+      findings: response.parsed_output?.findings.length,
+      stop: response.stop_reason,
+      ...usageFields(response.model, response.usage),
+      ms: Math.round(performance.now() - started),
+    });
     if (response.stop_reason === "refusal" || !response.parsed_output) {
       throw new Error(
         response.stop_reason === "refusal"

@@ -12,6 +12,7 @@ import type { PolicyReviewer } from "./policy";
 import { describeAnswer } from "./setup-agent";
 import type { SpaceSetupAgent } from "./setup-agent";
 import type { DeviceStore, SpaceStore } from "./store";
+import { logError } from "./log";
 import { validate } from "./validate";
 
 type Setup = SetupState & {
@@ -34,9 +35,10 @@ const view = ({ id, devices, step }: Setup): SetupState => ({
   step,
 });
 
-const failure = (error: unknown) => ({
-  error: error instanceof Error ? error.message : "Setup failed.",
-});
+function failure(error: unknown) {
+  logError("setup", "request failed", error);
+  return { error: error instanceof Error ? error.message : "Setup failed." };
+}
 
 // In-memory, like the store: a setup in progress is lost on restart.
 export function setupRoutes(

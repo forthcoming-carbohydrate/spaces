@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { Message, Step } from "../src/lib/space-schema";
 import { TurnRecorder } from "./agent-steps";
+import { log, logSessionCost, SessionTurnUsage } from "./log";
 import type { ToolOutput, Toolbox } from "./space-tools";
 
 export type AgentTurn = {
@@ -91,6 +92,11 @@ export class ManagedAgentAssistant implements Assistant {
     turn: TurnRecorder,
     tooMany: boolean,
   ) {
+    log("chat", "running tools", {
+      session: sessionId,
+      tools: calls.map((call) => call.name).join(","),
+      refused: tooMany || undefined,
+    });
     const outputs = await Promise.all(
       calls.map((call) =>
         tooMany
@@ -128,6 +134,7 @@ export class ManagedAgentAssistant implements Assistant {
     if (!sessionId) {
       const session = await this.createSession(`Chat: ${text.slice(0, 60)}`);
       sessionId = session.id;
+      log("chat", "session created", { session: sessionId });
       // The API only accepts a system.message as the last event in a request.
       events.push({
         type: "system.message",
@@ -139,51 +146,65 @@ export class ManagedAgentAssistant implements Assistant {
     const stream = await this.client.beta.sessions.events.stream(sessionId);
     await this.client.beta.sessions.events.send(sessionId, { events });
 
+    const started = performance.now();
+    const usage = new SessionTurnUsage();
     const turn = new TurnRecorder();
     let lastError: string | undefined;
     let calls: Array<{ id: string; name: string; input: unknown }> = [];
     let rounds = 0;
-    for await (const event of stream) {
-      if (event.type === "agent.custom_tool_use") {
-        calls.push({ id: event.id, name: event.name, input: event.input });
-        turn.toolUse(event.id, event.name, event.input);
-      } else if (event.type === "agent.message") {
-        for (const block of event.content) {
-          if (block.type === "text") {
-            turn.text(block.text);
+    try {
+      for await (const event of stream) {
+        if (event.type === "agent.custom_tool_use") {
+          calls.push({ id: event.id, name: event.name, input: event.input });
+          turn.toolUse(event.id, event.name, event.input);
+        } else if (event.type === "agent.message") {
+          for (const block of event.content) {
+            if (block.type === "text") {
+              turn.text(block.text);
+            }
           }
-        }
-      } else if (event.type === "session.error") {
-        lastError = event.error.message;
-      } else if (event.type === "session.status_terminated") {
-        break;
-      } else if (event.type === "session.status_idle") {
-        const reason = event.stop_reason.type;
-        if (reason === "end_turn") {
+        } else if (event.type === "span.model_request_end") {
+          usage.add(event.model_usage);
+        } else if (event.type === "session.error") {
+          lastError = event.error.message;
+        } else if (event.type === "session.status_terminated") {
           break;
-        }
-        if (reason === "requires_action") {
-          // Every call the session waits on must get a result, or the
-          // session stays stuck for the rest of the chat. Calls left over
-          // from a turn that failed have no tool_use event in this stream.
-          const known = new Set(calls.map((c) => c.id));
-          const leftover = event.stop_reason.event_ids.filter(
-            (id) => !known.has(id),
-          );
-          const tooMany = ++rounds > MAX_TOOL_ROUNDS;
-          await this.answer(sessionId, calls, leftover, turn, tooMany);
-          calls = [];
-          if (rounds > MAX_TOOL_ROUNDS + 2) {
-            throw new AgentError("The agent made too many tool calls.");
+        } else if (event.type === "session.status_idle") {
+          const reason = event.stop_reason.type;
+          if (reason === "end_turn") {
+            break;
           }
-          continue;
+          if (reason === "requires_action") {
+            // Every call the session waits on must get a result, or the
+            // session stays stuck for the rest of the chat. Calls left over
+            // from a turn that failed have no tool_use event in this stream.
+            const known = new Set(calls.map((c) => c.id));
+            const leftover = event.stop_reason.event_ids.filter(
+              (id) => !known.has(id),
+            );
+            const tooMany = ++rounds > MAX_TOOL_ROUNDS;
+            await this.answer(sessionId, calls, leftover, turn, tooMany);
+            calls = [];
+            if (rounds > MAX_TOOL_ROUNDS + 2) {
+              throw new AgentError("The agent made too many tool calls.");
+            }
+            continue;
+          }
+          throw new AgentError(
+            reason === "budget_reached"
+              ? "This chat reached its spending limit."
+              : `The agent stopped (${reason}).`,
+          );
         }
-        throw new AgentError(
-          reason === "budget_reached"
-            ? "This chat reached its spending limit."
-            : `The agent stopped (${reason}).`,
-        );
       }
+    } finally {
+      log("chat", "turn finished", {
+        session: sessionId,
+        tool_rounds: rounds,
+        ...usage.fields(),
+        ms: Math.round(performance.now() - started),
+      });
+      void logSessionCost(this.client, "chat", sessionId);
     }
 
     const { reply, steps } = turn.finish();
