@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ImagePlaceholder, InterviewPage } from "@/components/interview-page";
+import { InterviewPage } from "@/components/interview-page";
 
 export const Route = createFileRoute("/_app/interview/proposal")({
   component: ProposalPage,
@@ -39,7 +39,11 @@ function ProposalPage() {
       </p>
 
       <h2>The product</h2>
-      <ImagePlaceholder label="diagram of a Klaus Space" />
+      <img
+        src="/proposal/klaus-space-diagram.png"
+        alt="Devices and owner instructions feed into a Klaus Space, which understands the place and remembers what matters, and produces findings and actions."
+        className="mb-5 w-full rounded-lg"
+      />
       <p>
         A Klaus Space is a physical place, such as a workshop, a home or a
         studio, connected to Klaus. It’s made up of:

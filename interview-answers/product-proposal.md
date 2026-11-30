@@ -14,7 +14,7 @@ We want to bring zero-shot physical intelligence to everyone, not only to those 
 
 ## The product
 
-> [Placeholder image: diagram of a Klaus Space]
+![Devices and owner instructions feed into a Klaus Space, which produces findings and actions](../public/proposal/klaus-space-diagram.png)
 
 A Klaus Space is a physical place, such as a workshop, a home or a studio, connected to Klaus. It's made up of:
 
