@@ -1,5 +1,5 @@
-# The agent only reads files mounted into its container, so it needs no
-# network access.
+# The agent's only tools are custom tools that this app's server answers, so
+# its container needs no network access.
 name: klaus-assistant
 config:
   type: cloud

@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 import { ChatSteps } from "@/components/chat-steps";
 import { Composer } from "@/components/composer";
 import { KlausMark } from "@/components/klaus-mark";
+import { Markdown } from "@/components/markdown";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Message, Step } from "@/lib/spaces";
 
 type ChatViewProps = {
-  space?: { id: string; name: string | undefined };
   title: string | undefined;
   messages: Array<Message> | undefined;
   pendingText?: string;
@@ -21,7 +21,6 @@ type ChatViewProps = {
 };
 
 export function ChatView({
-  space,
   title,
   messages,
   pendingText,
@@ -53,19 +52,9 @@ export function ChatView({
   return (
     <div className="flex min-h-svh flex-1 flex-col">
       <header className="sticky top-0 z-10 flex h-12 items-center gap-1 bg-background/90 px-4 text-sm backdrop-blur">
-        {space ? (
-          <Link
-            to="/spaces/$spaceId"
-            params={{ spaceId: space.id }}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            {space.name ?? "…"}
-          </Link>
-        ) : (
-          <Link to="/" className="text-muted-foreground hover:text-foreground">
-            Chat
-          </Link>
-        )}
+        <Link to="/" className="text-muted-foreground hover:text-foreground">
+          Chat
+        </Link>
         <ChevronRight className="size-4 text-muted-foreground" />
         <span className="truncate">{title}</span>
       </header>
@@ -140,7 +129,7 @@ function AssistantMessage({
       <KlausMark className="mt-1 size-5 shrink-0" />
       <div className="min-w-0 flex-1">
         {steps && steps.length > 0 && <ChatSteps steps={steps} />}
-        <p className="leading-relaxed whitespace-pre-wrap">{text}</p>
+        <Markdown text={text} />
       </div>
     </div>
   );

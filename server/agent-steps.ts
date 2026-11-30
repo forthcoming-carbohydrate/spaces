@@ -1,19 +1,11 @@
 import { z } from "zod";
 import type { Step } from "../src/lib/space-schema";
 
-// Long tool output (a whole file) is cut so stored chats stay small.
+// Long tool output (such as a page of findings) is cut so stored chats stay
+// small.
 const MAX_OUTPUT_CHARS = 4000;
 
 type ToolStep = Extract<Step, { type: "tool" }>;
-
-const basename = (path: string) =>
-  path.split("/").filter(Boolean).at(-1) ?? path;
-
-const fileToolInput = z.object({
-  file_path: z.string().optional(),
-  pattern: z.string().optional(),
-  path: z.string().optional(),
-});
 
 const deviceReadInput = z.object({ device_id: z.string(), tool: z.string() });
 
@@ -29,16 +21,7 @@ function deviceReadSummary(input: unknown) {
 }
 
 export function summarizeTool(name: string, input: unknown) {
-  const parsed = fileToolInput.safeParse(input);
-  const { file_path, pattern, path } = parsed.success ? parsed.data : {};
-  const where = path ? ` in ${basename(path)}` : "";
   switch (name) {
-    case "read":
-      return file_path ? `Read ${basename(file_path)}` : "Read a file";
-    case "glob":
-      return `Listed ${pattern ?? "files"}${where}`;
-    case "grep":
-      return `Searched for "${pattern ?? ""}"${where}`;
     case "list_spaces":
       return "Listed spaces";
     case "space_status":

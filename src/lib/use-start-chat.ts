@@ -21,7 +21,7 @@ export function useStartChat() {
     setPendingText(text);
     draft.current = "";
     try {
-      const chat = await start.mutateAsync({ text });
+      const chat = await start.mutateAsync(text);
       if (!mounted.current) {
         return;
       }
@@ -41,7 +41,7 @@ export function useStartChat() {
   return {
     pendingText,
     error: start.error?.message,
-    failedText: start.error ? start.variables?.text : undefined,
+    failedText: start.error ? start.variables : undefined,
     submit,
     setDraft: (text: string) => {
       draft.current = text;

@@ -74,7 +74,7 @@ const descriptions: Record<(typeof toolNames)[number], string> = {
   space_status:
     "A space's current status, read live: its instructions, how many devices are online, whether its physical model is watching the cameras, and how many findings it has.",
   space_findings:
-    "A space's findings, newest first, read live. Each is something the space's physical model saw on a camera, with the device and the time in Unix milliseconds.",
+    "A space's findings, newest first, read live. Each is something the space's physical model saw on a camera, with the device, a readable `time` and `at`, the same time in Unix milliseconds for the from and to filters.",
   space_devices:
     "A space's devices, read live: what each is, where, whether it is online, its current readings and what it can do.",
   device_read:

@@ -54,12 +54,10 @@ export interface DeviceStore {
 
 export interface ConversationStore {
   listConversations(query?: {
-    spaceId?: string;
     limit?: number;
   }): Promise<Array<ConversationSummary>>;
   getConversation(id: string): Promise<Conversation | undefined>;
   createConversation(
-    spaceId: string | null,
     messages: Array<Message>,
     sessionId?: string,
   ): Promise<Conversation>;
@@ -175,11 +173,6 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
     for (const [fid, f] of this.findings) {
       if (f.spaceId === id) {
         this.findings.delete(fid);
-      }
-    }
-    for (const [cid, c] of this.conversations) {
-      if (c.spaceId === id) {
-        this.conversations.delete(cid);
       }
     }
     return true;
@@ -308,9 +301,8 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
     return structuredClone(finding);
   }
 
-  async listConversations(query: { spaceId?: string; limit?: number } = {}) {
+  async listConversations(query: { limit?: number } = {}) {
     return [...this.conversations.values()]
-      .filter((c) => !query.spaceId || c.spaceId === query.spaceId)
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, query.limit)
       .map(summarize);
@@ -321,15 +313,10 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
     return conversation && structuredClone(conversation);
   }
 
-  async createConversation(
-    spaceId: string | null,
-    messages: Array<Message>,
-    sessionId?: string,
-  ) {
+  async createConversation(messages: Array<Message>, sessionId?: string) {
     const now = this.now();
     const conversation: Conversation = {
       id: newId(),
-      spaceId,
       title: titleFrom(messages[0]?.text ?? "New chat"),
       sessionId,
       createdAt: now,
@@ -337,7 +324,6 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
       messages: structuredClone(messages),
     };
     this.conversations.set(conversation.id, conversation);
-    this.touch(spaceId, now);
     return structuredClone(conversation);
   }
 
@@ -354,7 +340,6 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
     conversation.messages.push(...structuredClone(messages));
     conversation.updatedAt = now;
     conversation.sessionId = sessionId ?? conversation.sessionId;
-    this.touch(conversation.spaceId, now);
     return structuredClone(conversation);
   }
 
@@ -366,12 +351,5 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
     fn(space);
     space.updatedAt = this.now();
     return structuredClone(space);
-  }
-
-  private touch(spaceId: string | null, at: number) {
-    const space = spaceId === null ? undefined : this.spaces.get(spaceId);
-    if (space) {
-      space.updatedAt = at;
-    }
   }
 }

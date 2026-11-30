@@ -2,6 +2,7 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { Hono } from "hono";
 import { z } from "zod";
 import { mcpPath } from "../src/lib/device-schema";
+import { agentTime } from "../src/lib/time";
 import type { Hardware } from "./hardware";
 import type { DeviceStore, SpaceStore } from "./store";
 import { notFound } from "./validate";
@@ -83,12 +84,12 @@ export function spaceMcpRoutes(
           },
           watching: {
             running: watch.running,
-            stopsAt: watch.stopsAt,
+            stopsAt: watch.stopsAt === null ? null : agentTime(watch.stopsAt),
             cameras: watch.streams.map((s) => s.deviceName),
           },
           findings: {
             total: findings.length,
-            latestAt: findings[0]?.at ?? null,
+            latest: findings[0] ? agentTime(findings[0].at) : null,
           },
         });
       },
@@ -98,15 +99,19 @@ export function spaceMcpRoutes(
       "list_findings",
       {
         description:
-          "Findings in this space, newest first, one page at a time. Each finding is something the space's physical model noticed, tied to the device that saw it and the time, in Unix milliseconds.",
+          "Findings in this space, newest first, one page at a time. Each finding is something the space's physical model noticed, tied to the device that saw it. `time` is when it happened, to show people; `at` is the same time in Unix milliseconds, for the from and to filters.",
         inputSchema: findingsInput,
         annotations: readOnly,
       },
       async (args: z.output<typeof findingsInput>) => {
         const page = await store.findingsPage(spaceId, args);
-        return page
-          ? json(page)
-          : failure("That cursor isn't valid. Start again without one.");
+        if (!page) {
+          return failure("That cursor isn't valid. Start again without one.");
+        }
+        return json({
+          ...page,
+          findings: page.findings.map((f) => ({ ...f, time: agentTime(f.at) })),
+        });
       },
     );
 

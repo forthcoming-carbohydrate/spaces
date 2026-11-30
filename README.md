@@ -1,12 +1,12 @@
-# Claude Spaces
+# Klaus Spaces
 
-Claude Spaces is an AI workspace for people who own physical spaces. It gives
-Claude direct, persistent access to a physical environment, so it can
+Klaus Spaces is an AI workspace for people who own physical spaces. It gives
+Klaus direct, persistent access to a physical environment, so it can
 investigate problems, direct automation, and complete digital work grounded in
 what's happening in the room.
 
 This repo holds the capability prediction, the product proposal, and a working
-prototype (code name Klaus).
+prototype.
 
 - [Model capability](#model-capability)
 - [Product proposal](#product-proposal)
@@ -106,8 +106,8 @@ to directly manipulate its surroundings.
 
 # Product proposal
 
-Claude Spaces is an AI workspace for people who own physical spaces. It gives
-Claude direct, persistent access to a physical environment, so it can
+Klaus Spaces is an AI workspace for people who own physical spaces. It gives
+Klaus direct, persistent access to a physical environment, so it can
 investigate problems, direct automation, and complete digital work grounded in
 what's happening in the room.
 
@@ -134,12 +134,12 @@ don't help much:
   task.
 
 Meanwhile, the digital work around a space (ordering, logging, scheduling,
-customer email, insurance) lives in tools Claude already uses, cut off from
+customer email, insurance) lives in tools Klaus already uses, cut off from
 what's happening on the floor.
 
 ## Who it's for
 
-**Ideal customer profile:** we want to pair Claude with an invested and
+**Ideal customer profile:** we want to pair Klaus with an invested and
 empowered human, someone who owns the outcome for a space and is free to change
 how it's run. That's why we start with:
 
@@ -159,15 +159,15 @@ project.
 
 Examples from the prototype's two spaces, a woodshop and an apartment:
 
-- **Investigate.** "Why did air quality spike this afternoon?" Claude checks
+- **Investigate.** "Why did air quality spike this afternoon?" Klaus checks
   the shop camera's history, sees the table saw ran with the dust collector
   off, and answers with the frames to prove it.
-- **Anticipate.** Claude notices a walnut offcut left on the saw table before
+- **Anticipate.** Klaus notices a walnut offcut left on the saw table before
   the next cut, or crumbs building up around the kitchen counter, and raises it
   before it becomes a problem.
-- **Act.** Claude sends the robot vacuum to the kitchen, or has the bench arm
+- **Act.** Klaus sends the robot vacuum to the kitchen, or has the bench arm
   clear the offcut, using actions the devices describe themselves.
-- **Do the digital work.** Claude reorders sandpaper when the bin looks empty,
+- **Do the digital work.** Klaus reorders sandpaper when the bin looks empty,
   logs hours against a commission, or drafts an insurance claim with photos of
   the leak.
 
@@ -181,7 +181,7 @@ v1 supports a narrow set of hardware and a wide range of jobs.
 1. **Connect what you already have.** A small gateway (an app on a hub, a mini
    PC or a spare phone) finds cameras and devices on the local network and
    connects them to a Space over a single protocol. Each device announces
-   itself along with its actions and their parameters, so Claude can call them
+   itself along with its actions and their parameters, so Klaus can call them
    as tools without any device-specific integration. The prototype's device
    protocol is that contract.
 2. **A persistent space.** Each Space keeps a working model of the place:
@@ -189,20 +189,21 @@ v1 supports a narrow set of hardware and a wide range of jobs.
    owner's standing notes ("the saw is never left running"). Conversations
    start from this state instead of from scratch.
 3. **Ask, and be told.** A chat for questions and delegation, plus proactive
-   messages when Claude decides something needs attention, scoped by the
+   messages when Klaus decides something needs attention, scoped by the
    owner's standing instructions.
-4. **Tools beyond the room.** Standard MCP connectors, so things Claude
+4. **Tools beyond the room.** Standard MCP connectors, so things Klaus
    observes turn into digital work.
-5. **Guardrails by default.** Spaces is read-only until the owner turns on
-   actions device by device. Actions that move things or spend money need
-   approval until the owner grants more autonomy, and every action goes into an
-   audit log with frames attached.
+5. **Guardrails by default.** Klaus acts on a device only when the owner's
+   standing instructions call for it, and only through the actions the device
+   offers. Anything else that moves things or spends money needs the owner's
+   approval, and every action is recorded with the finding that triggered it.
 
-**Not in v1:** our own hardware, safety-critical monitoring (fire, medical,
-security response), multi-site enterprise deployments, and on-device inference.
+**Not in v1:** our own hardware, replacing certified safety systems (smoke
+alarms, machine interlocks, alarm monitoring), multi-site enterprise
+deployments, and on-device inference.
 
 **How we'll know it's working:** weekly active spaces, the share of
-Claude-initiated messages that owners act on rather than dismiss, and the
+Klaus-initiated messages that owners act on rather than dismiss, and the
 number of distinct jobs per space. Breadth of jobs is the thesis, so it's the
 metric that matters most.
 
@@ -215,7 +216,7 @@ metric that matters most.
   model's proactive agency doubles as our main cost lever.
 - **Latency and uptime.** About 500 ms and roughly two nines are fine for
   noticing and assisting, but not for closing a control loop. Devices keep
-  their own low-level control: the vacuum navigates itself, so Claude says
+  their own low-level control: the vacuum navigates itself, so Klaus says
   "clean the kitchen," not "turn left."
 - **Memory.** Raw footage won't fit in context. Space state is a structured
   summary with pointers back to frames, compacted over time the same way Claude
@@ -255,7 +256,7 @@ advantage when someone is deciding which lab to let in.
 ## Taken to its full potential
 
 - **An open device protocol.** Any OEM or hobbyist can make a device
-  Claude-ready, just as any developer can write an MCP server today.
+  Klaus-ready, just as any developer can write an MCP server today.
 - **From one space to many.** The same harness can serve a franchise owner, a
   property manager or a school district once trust is established with single
   spaces.
@@ -271,18 +272,18 @@ advantage when someone is deciding which lab to let in.
 - **Surveillance of others.** Employees, guests and neighbors are affected but
   didn't opt in. In v1, owners attest that they control the space, recording is
   visibly indicated, there is no face recognition or tracking of individuals,
-  and Claude declines to operate in spaces the owner doesn't control.
-- **Automating harm.** Physical actions can hurt people. Approval gates and
-  per-device action allowlists come first, and devices keep their own safety
-  interlocks.
-- **Unexpected events.** Claude will see things nobody asked about, such as
+  and Klaus declines to operate in spaces the owner doesn't control.
+- **Automating harm.** Physical actions can hurt people. Klaus takes only
+  the actions the owner's instructions call for, from those each device offers,
+  everything else needs approval, and devices keep their own safety interlocks.
+- **Unexpected events.** Klaus will see things nobody asked about, such as
   someone collapsing or a crime in progress. We need a clear policy before
-  launch on what Claude surfaces, to whom, and how it avoids implying it's a
+  launch on what Klaus surfaces, to whom, and how it avoids implying it's a
   monitoring service.
 - **Contested uses.** Some uses are legal but sensitive, such as dynamic
   pricing from foot traffic or scoring employee productivity. We should draw
   these lines in the usage policy up front, not after the press cycle.
-- **Over-reliance.** With two nines of uptime, Spaces must never be anyone's
+- **Over-reliance.** With two nines of uptime, Klaus must never be anyone's
   only smoke detector.
 
 ## F.A.Q.

@@ -46,7 +46,7 @@ beforeEach(() => {
   assistant = new FakeAssistant();
   app = new Hono()
     .basePath("/api")
-    .route("/", spaceRoutes(store, assistant, offline))
+    .route("/", spaceRoutes(store, assistant))
     .route("/", deviceRoutes(store, offline));
 });
 
@@ -191,7 +191,6 @@ describe("spaces", () => {
       ["GET", `/devices?spaceId=${missing}`],
       ["GET", `/spaces/${missing}/findings`],
       ["POST", `/spaces/${missing}/findings`, { deviceId: "d", summary: "x" }],
-      ["POST", `/spaces/${missing}/conversations`, { text: "hi" }],
     ];
     for (const [method, path, body] of cases) {
       const res = await call<{ error: string }>(method, path, body);
@@ -204,7 +203,7 @@ describe("spaces", () => {
     }
   });
 
-  test("delete removes the space and its findings and chats", async () => {
+  test("delete removes the space and its findings", async () => {
     const space = await createSpace();
     const keep = await createSpace("Other");
     const device = await addDevice(space.id);
@@ -217,26 +216,18 @@ describe("spaces", () => {
       deviceId: keepDevice.id,
       summary: "Stays",
     });
-    await call("POST", `/spaces/${space.id}/conversations`, { text: "gone" });
-    await call("POST", `/spaces/${keep.id}/conversations`, { text: "stays" });
 
     const res = await call("DELETE", `/spaces/${space.id}`);
     expect(res).toEqual({ status: 204, body: undefined });
     expect((await call("GET", `/spaces/${space.id}`)).status).toBe(404);
     expect((await call("DELETE", `/spaces/${space.id}`)).status).toBe(404);
 
-    const chats = await call<Array<ConversationSummary>>(
-      "GET",
-      "/conversations",
-    );
-    expect(chats.body.map((c) => c.title)).toEqual(["stays"]);
     const findings = await call<Array<Finding>>(
       "GET",
       `/spaces/${keep.id}/findings`,
     );
     expect(findings.body.map((f) => f.summary)).toEqual(["Stays"]);
     expect(await store.listFindings(space.id)).toEqual([]);
-    expect(await store.listConversations({ spaceId: space.id })).toEqual([]);
   });
 });
 
@@ -449,18 +440,12 @@ describe("findings", () => {
 
 describe("conversations", () => {
   test("start, reply and list", async () => {
-    const space = await createSpace();
     clock += 1000;
-    const started = await call<Conversation>(
-      "POST",
-      `/spaces/${space.id}/conversations`,
-      {
-        text: "  Why is the planer leaving snipe?  ",
-      },
-    );
+    const started = await call<Conversation>("POST", "/conversations", {
+      text: "  Why is the planer leaving snipe?  ",
+    });
     expect(started.status).toBe(201);
     expect(started.body).toMatchObject({
-      spaceId: space.id,
       title: "Why is the planer leaving snipe?",
       createdAt: T0 + 1000,
       updatedAt: T0 + 1000,
@@ -489,50 +474,19 @@ describe("conversations", () => {
       (await call<Conversation>("GET", `/conversations/${started.body.id}`))
         .body,
     ).toEqual(replied.body);
-    expect(
-      (await call<Space>("GET", `/spaces/${space.id}`)).body.updatedAt,
-    ).toBe(T0 + 2000);
   });
 
-  test("the agent gets the space, the session and the history", async () => {
-    const space = await createSpace("Woodshop", "Wear goggles.");
-    await addDevice(space.id, "Saw cam");
-    const started = await call<Conversation>(
-      "POST",
-      `/spaces/${space.id}/conversations`,
-      { text: "Hi" },
-    );
+  test("the agent gets the session and the history", async () => {
+    const started = await call<Conversation>("POST", "/conversations", {
+      text: "Hi",
+    });
     await call("POST", `/conversations/${started.body.id}/messages`, {
       text: "Again",
     });
 
     const [first, second] = assistant.turns;
-    expect(first).toMatchObject({ text: "Hi", history: [] });
-    expect(first?.sessionId).toBeUndefined();
-    expect(first?.space).toMatchObject({
-      name: "Woodshop",
-      instructions: "Wear goggles.",
-    });
-    expect(first?.devices).toEqual([
-      {
-        id: expect.any(String),
-        name: "Saw cam",
-        kind: "camera",
-        manufacturer: "Lumen",
-        model: "W2",
-        description: expect.any(String),
-        online: false,
-        serialNumber: null,
-        firmwareVersion: null,
-        area: null,
-        state: null,
-        capabilities: expect.arrayContaining([
-          { name: "device_info", description: expect.any(String) },
-          { name: "capture_frame", description: expect.any(String) },
-        ]),
-      },
-    ]);
-    expect(second).toMatchObject({
+    expect(first).toEqual({ text: "Hi", history: [] });
+    expect(second).toEqual({
       text: "Again",
       sessionId: "sesn-1",
       history: started.body.messages,
@@ -540,7 +494,6 @@ describe("conversations", () => {
   });
 
   test("the agent's steps are stored with its reply", async () => {
-    const space = await createSpace();
     assistant.steps = [
       { type: "text", text: "Let me check." },
       {
@@ -552,11 +505,9 @@ describe("conversations", () => {
         isError: false,
       },
     ];
-    const started = await call<Conversation>(
-      "POST",
-      `/spaces/${space.id}/conversations`,
-      { text: "Hi" },
-    );
+    const started = await call<Conversation>("POST", "/conversations", {
+      text: "Hi",
+    });
     expect(started.body.messages).toEqual([
       { role: "user", text: "Hi" },
       { role: "assistant", text: "Reply to: Hi", steps: assistant.steps },
@@ -564,11 +515,8 @@ describe("conversations", () => {
   });
 
   test("an agent failure is a 502 and stores nothing", async () => {
-    const space = await createSpace();
     const started = (
-      await call<Conversation>("POST", `/spaces/${space.id}/conversations`, {
-        text: "Hi",
-      })
+      await call<Conversation>("POST", "/conversations", { text: "Hi" })
     ).body;
     assistant.failWith = "This chat reached its spending limit.";
 
@@ -586,43 +534,18 @@ describe("conversations", () => {
         .messages,
     ).toHaveLength(2);
 
-    const start = await call("POST", `/spaces/${space.id}/conversations`, {
-      text: "New",
-    });
+    const start = await call("POST", "/conversations", { text: "New" });
     expect(start.status).toBe(502);
     expect(
       (await call<Array<ConversationSummary>>("GET", "/conversations")).body,
     ).toHaveLength(1);
   });
 
-  test("a general chat belongs to no space and the agent gets no space", async () => {
-    const res = await call<Conversation>("POST", "/conversations", {
-      text: "What's going on?",
-    });
-    expect(res.status).toBe(201);
-    expect(res.body.spaceId).toBeNull();
-    expect(assistant.turns[0]).toMatchObject({ space: null, devices: [] });
-
-    const replied = await call<Conversation>(
-      "POST",
-      `/conversations/${res.body.id}/messages`,
-      { text: "And now?" },
-    );
-    expect(replied.status).toBe(200);
-    expect(assistant.turns[1]).toMatchObject({
-      space: null,
-      sessionId: "sesn-1",
-    });
-    expect(
-      (await call<Array<ConversationSummary>>("GET", "/conversations")).body,
-    ).toMatchObject([{ id: res.body.id, spaceId: null }]);
-  });
-
   test("without an agent, chats explain how to set one up", async () => {
     const bare = new Hono()
       .basePath("/api")
       .route("/", spaceRoutes(new MemoryStore(demoSeed(T0))));
-    const res = await bare.request("/api/spaces/workshop/conversations", {
+    const res = await bare.request("/api/conversations", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ text: "Hi" }),
@@ -632,28 +555,19 @@ describe("conversations", () => {
   });
 
   test("long prompts get a truncated title", async () => {
-    const space = await createSpace();
-    const res = await call<Conversation>(
-      "POST",
-      `/spaces/${space.id}/conversations`,
-      {
-        text: "x".repeat(100),
-      },
-    );
+    const res = await call<Conversation>("POST", "/conversations", {
+      text: "x".repeat(100),
+    });
     expect(res.body.title).toHaveLength(58);
     expect(res.body.title.endsWith("…")).toBe(true);
   });
 
-  test("list is most recently updated first, filterable and limited, without messages", async () => {
-    const a = await createSpace("A");
-    const b = await createSpace("B");
+  test("list is most recently updated first and limited, without messages", async () => {
     const first = (
-      await call<Conversation>("POST", `/spaces/${a.id}/conversations`, {
-        text: "first",
-      })
+      await call<Conversation>("POST", "/conversations", { text: "first" })
     ).body;
     clock += 1000;
-    await call("POST", `/spaces/${b.id}/conversations`, { text: "second" });
+    await call("POST", "/conversations", { text: "second" });
     clock += 1000;
     await call("POST", `/conversations/${first.id}/messages`, { text: "bump" });
 
@@ -663,13 +577,6 @@ describe("conversations", () => {
     expect(all.map((c) => c.title)).toEqual(["first", "second"]);
     expect(all[0]).not.toHaveProperty("messages");
 
-    const forB = (
-      await call<Array<ConversationSummary>>(
-        "GET",
-        `/conversations?spaceId=${b.id}`,
-      )
-    ).body;
-    expect(forB.map((c) => c.title)).toEqual(["second"]);
     const limited = (
       await call<Array<ConversationSummary>>("GET", "/conversations?limit=1")
     ).body;
@@ -677,11 +584,9 @@ describe("conversations", () => {
   });
 
   test("validation and 404s", async () => {
-    const space = await createSpace();
-    expect(
-      (await call("POST", `/spaces/${space.id}/conversations`, { text: "  " }))
-        .status,
-    ).toBe(400);
+    expect((await call("POST", "/conversations", { text: "  " })).status).toBe(
+      400,
+    );
     expect((await call("GET", "/conversations/nope")).status).toBe(404);
     expect(
       (await call("POST", "/conversations/nope/messages", { text: "hi" }))

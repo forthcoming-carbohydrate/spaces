@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Hono } from "hono";
 import type { LiveDevice } from "../src/lib/device-protocol";
+import { agentTime } from "../src/lib/time";
 import type {
   Finding,
   FindingPage,
@@ -376,7 +377,7 @@ describe("space MCP server", () => {
       instructions: "Flag anyone at the saw without eye protection.",
       devices: { total: 4, online: 2 },
       watching: { running: false, stopsAt: null, cameras: [] },
-      findings: { total: 5, latestAt: T0 + 4000 },
+      findings: { total: 5, latest: agentTime(T0 + 4000) },
     });
   });
 
@@ -403,6 +404,16 @@ describe("space MCP server", () => {
       cursor = page.structuredContent.nextCursor;
     }
     expect(summaries).toEqual(["Finding 2", "Finding 1", "Finding 0"]);
+  });
+
+  test("list_findings gives each finding a readable time", async () => {
+    const result = await tool<{ findings: Array<Finding & { time: string }> }>(
+      "list_findings",
+      { limit: 1 },
+    );
+    const [finding] = result.structuredContent.findings;
+    expect(finding?.time).toBe(agentTime(T0 + 4000));
+    expect(finding?.time).toContain("UTC");
   });
 
   test("list_findings filters by device", async () => {
