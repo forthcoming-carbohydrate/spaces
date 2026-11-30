@@ -32,7 +32,11 @@ function LoginPage() {
 
   const login = useMutation({
     mutationFn: async (accessCode: string) => {
-      const res = await api.auth.login.$post({ json: { accessCode } });
+      const res = await api.auth.login
+        .$post({ json: { accessCode } })
+        .catch(() => {
+          throw new Error("Couldn't reach the server. Try again.");
+        });
       if (res.status === 401) {
         throw new Error("That access code isn't right.");
       }

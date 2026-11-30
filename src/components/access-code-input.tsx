@@ -63,6 +63,12 @@ export function AccessCodeInput({
 
   function handleChange(index: number, event: ChangeEvent<HTMLInputElement>) {
     const typed = event.target.value;
+    // Android keyboards often report every key as "Unidentified", so their
+    // Backspace never reaches handleKeyDown and only empties the box here.
+    if (!typed) {
+      onChange(value.slice(0, index) + value.slice(index + 1));
+      return;
+    }
     const current = (value[index] ?? "").toUpperCase();
     // Focus selects the box's character so typing replaces it, but a click
     // can move the caret beside it instead; drop the old character then.

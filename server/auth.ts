@@ -58,13 +58,20 @@ function oneAtATime(minCheckMs: number) {
   let previous: Promise<unknown> = Promise.resolve();
   return (check: () => Promise<boolean>) => {
     const result = previous.then(async () => {
-      const [ok] = await Promise.all([check(), Bun.sleep(minCheckMs)]);
-      return ok;
+      const minimum = Bun.sleep(minCheckMs);
+      try {
+        return await check();
+      } finally {
+        await minimum;
+      }
     });
     previous = result.catch(() => undefined);
     return result;
   };
 }
+
+const isHttps = (url: string, forwardedProto: string | undefined) =>
+  (forwardedProto ?? new URL(url).protocol.replace(":", "")) === "https";
 
 export const authRoutes = ({
   accessCodeHash = ACCESS_CODE_HASH,
@@ -83,7 +90,9 @@ export const authRoutes = ({
       setCookie(c, SESSION_COOKIE, await issueSessionToken(), {
         httpOnly: true,
         sameSite: "Strict",
-        secure: process.env.NODE_ENV === "production",
+        // Browsers drop Secure cookies sent over plain http, which would
+        // leave a demo served without TLS stuck on the login page.
+        secure: isHttps(c.req.url, c.req.header("x-forwarded-proto")),
         path: "/",
         maxAge: SESSION_SECONDS,
       });
