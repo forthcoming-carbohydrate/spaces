@@ -13,7 +13,7 @@ function CapabilityPage() {
         By late 2027, commercially available models will provide zero-shot
         intelligence over physical environments. These models will
         continuously observe, understand, and reason about the physical world
-        without environment- or task-specific training.
+        without environment- or task-specific fine-tuning.
       </p>
       <p>Their core capabilities:</p>
       <ul>
@@ -38,19 +38,6 @@ function CapabilityPage() {
       <p>Physical intelligence sits at the confluence of important forces</p>
       <ul>
         <li>
-          <strong>Economic share:</strong> Physical industries, including
-          manufacturing, construction, healthcare, energy, and logistics,
-          account for about 37% of US GDP. Physical tasks make up{" "}
-          <a href="https://www.anthropic.com/research/what-work-can-robots-do">
-            46% of US working time
-          </a>
-          . AI adoption is{" "}
-          <a href="https://www2.census.gov/library/working-papers/2026/adrm/ces/CES-WP-26-25.pdf">
-            lowest in these sectors
-          </a>
-          .
-        </li>
-        <li>
           <strong>National priority:</strong> The{" "}
           <a href="https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf">
             AI Action Plan
@@ -69,9 +56,11 @@ function CapabilityPage() {
           Key results:
           <ul className="mt-2">
             <li>
-              <a href="https://arxiv.org/abs/2406.11816">VideoLLM-online</a>{" "}
-              (NUS and Meta, 2024) was the first video LLM to comment on a live
-              stream as events happen, rather than answering after a clip ends.
+              <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-3-8-live">
+                Gemini 3.8 Live
+              </a>{" "}
+              (Google, 2026) is generally available and takes a live camera
+              feed at one frame per second, responding with sub-second latency.
             </li>
             <li>
               <a href="https://arxiv.org/abs/2510.18269">StreamingTOM</a>{" "}
@@ -131,13 +120,9 @@ function CapabilityPage() {
       <h2>Limitations</h2>
       <ul>
         <li>
-          <strong>Latency:</strong> ~500 ms end-to-end, since inference is
-          still cloud-hosted. Not suited to real-time applications through the
-          API.
-        </li>
-        <li>
-          <strong>Uptime:</strong> ~Two nines, similar to today&apos;s model
-          APIs. Not suited to mission-critical applications.
+          <strong>Quality of service:</strong> Roughly 500 ms end-to-end, since
+          inference is cloud-hosted, and about two nines of reliability. Not
+          suited to latency-sensitive or mission-critical applications.
         </li>
         <li>
           <strong>Short spatial window:</strong> Full spatial context will
