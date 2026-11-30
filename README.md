@@ -22,9 +22,8 @@ or task-specific fine-tuning.
 
 Their core capabilities:
 
-- **Continuous perception:** Consume a live video stream, not uploaded clips or
-  single images, and respond in near real time. Developers give the model a
-  task, stream video in, and get a stream of outputs back.
+- **Continuous perception:** Consume a live video stream and provide outputs
+  in near real time.
 - **Persistent world state:** Keep an evolving picture of the environment,
   including recent events and objects briefly out of view.
 - **Physical understanding:** Grasp common physical relationships and the
@@ -32,33 +31,39 @@ Their core capabilities:
 
 ## Why now?
 
-Physical intelligence sits at the confluence of important forces
+Physical intelligence is a widely understood limitation of current AI models,
+and an area of heavy investment from research, venture funding, and national
+priority standpoints.
 
-- **National priority:** The
-  [AI Action Plan](https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf)
-  states that AI "will enable a wide range of new innovations in the physical
-  world." The
-  [October 2026 robotics proclamation](https://www.whitehouse.gov/fact-sheets/2026/10/fact-sheet-president-donald-j-trump-adjusts-imports-of-robotics-industrial-machinery-and-their-parts-and-components-into-the-united-states/)
-  describes robotics and industrial machinery as "indispensable to virtually
-  all modern manufacturing."
-- **Research feasibility:** Streaming video understanding has become an active
-  field, with work from more than 15 labs in 2026. Key results:
-  - [Gemini 3.8 Live](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-3-8-live)
-    (Google, 2026) is generally available and takes a live camera feed at one
-    frame per second, responding with sub-second latency.
-  - [StreamingTOM](https://arxiv.org/abs/2510.18269) (CVPR 2026) cut the memory
-    cache for streaming video 15.7x and halved time to first response, making
-    always-on video cheaper.
-  - [Cambrian-S](https://arxiv.org/abs/2511.04670) (NYU, 2025) showed that
-    training on spatial data adds about 30 points on the VSI-Bench spatial
-    reasoning benchmark, and that a memory driven by prediction error
-    outperforms proprietary models on long-video spatial recall.
-  - [OneStreamer](https://arxiv.org/abs/2610.01762) (NJU and Shanghai AI Lab, 2026) combines streaming perception, time-stamped memory, and deciding when
-    to respond in one open 4B model, leading eight streaming benchmarks among
-    open models.
-  - [V-JEPA 2](https://arxiv.org/abs/2506.09985) (Meta, 2025), trained on over
-    1M hours of video, planned robot actions zero-shot in two unseen labs after
-    under 62 hours of robot data, though its planning horizon is short.
+**Research feasibility:** Streaming video understanding has become an active
+field, with work from more than 15 labs in 2026. Key results:
+
+- **Commercial continuous perception:**
+  [Gemini Robotics-ER 2 Streaming](https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-streaming-preview)
+  (Google, July 2026 preview) is a commercial API model that takes a live
+  camera stream for the length of a robot task and revises its plan as it
+  watches.
+- **Continuous perception at viable cost:**
+  [StreamingTOM](https://arxiv.org/abs/2510.18269) (CVPR 2026) showed the
+  memory cost of watching video can be held fixed instead of growing with every
+  frame, so a model can watch all day.
+- **Persistent world state:** Researchers are now building shared evaluations
+  for memory in streaming video, which happens once enough groups are working
+  on the same problem. Four were released between September and November 2026:
+  [APM-Bench](https://arxiv.org/abs/2609.37559),
+  [WorldMemBench](https://arxiv.org/abs/2610.19063),
+  [ProSpace](https://arxiv.org/abs/2611.25865), and
+  [MemInStream](https://arxiv.org/abs/2611.15640). They test whether models
+  recall objects after they leave view, keep events consistent over time, and
+  carry memory across sessions.
+- **All three in one model:** [OneStreamer](https://arxiv.org/abs/2610.01762)
+  (NJU and Shanghai AI Lab, 2026) showed streaming perception, time-stamped
+  memory of past events, and deciding when to speak can be trained into a
+  single model, leading open models on eight streaming benchmarks.
+- **Physical understanding:** [V-JEPA 2](https://arxiv.org/abs/2506.09985)
+  (Meta, 2025) learned physical dynamics from video well enough to plan robot
+  actions zero-shot in labs it had never seen, with under 62 hours of robot
+  data, though only over short horizons.
 
 ## Why is this transformative?
 
@@ -78,222 +83,138 @@ natural language, and deploy intelligence into previously unseen physical
 environments.
 
 Making intelligence ambiently available in the physical world will
-fundamentally expand the scope of work AI can perform, even without the ability
-to directly manipulate its surroundings.
+fundamentally expand the scope of work AI can perform.
 
 ## Limitations
 
-- **Quality of service:** Roughly 500 ms end-to-end, since inference is
-  cloud-hosted, and about two nines of reliability. Not suited to
+- **Quality of service:** Cloud-hosted, with the same QoS issues as current
+  cloud models. ~500 ms latency and <99.9% uptime. Not suited to
   latency-sensitive or mission-critical applications.
-- **Short spatial window:** Full spatial context will only fit in a sliding
-  window of minutes, almost certainly under an hour. Anything older will depend
-  on compression into text, losing spatial detail.
-- **Short-horizon physical prediction:** Models will understand the immediate
-  consequences of actions, but won't reliably simulate physical dynamics far
-  ahead. Foresight comes from patterns over time, not physical simulation.
-- **Limited perspective:** Input will initially be one or a few video streams
-  at a time. The camera can move, and any lens works, from wide-angle to
-  fisheye, but models won't reliably fuse many simultaneous viewpoints into one
-  understanding of a space.
-- **Vision-based:** Models will take camera video, plus audio and text. Data
-  from other sensors, such as lidar, thermal, radar, or vibration, will need
-  converting to images or text first.
-- **Safety:** Safety concerns will slow initial rollout. Continuous observation
-  of physical spaces will need very strong guardrails before broad adoption.
+- **Safety:** Continuous observation of physical spaces requires very strong
+  guardrails before broad adoption, slowing initial rollout.
+- **Short spatial window:** Full spatial context fits only in a sliding window
+  of minutes, under an hour. Older context is compressed into text and loses
+  spatial detail.
+- **Short-horizon physical prediction:** Understands the immediate
+  consequences of actions. No reliable simulation of physical dynamics far
+  ahead; foresight comes from patterns over time.
+- **Limited perspective:** One or a few video streams at a time. Moving cameras
+  and any lens, wide-angle to fisheye, are supported. No reliable fusion of
+  many simultaneous viewpoints into one understanding of a space.
+- **Vision-based:** Camera video, audio, and text only. Other sensors, such as
+  lidar, thermal, radar, or vibration, need converting to images or text first.
 
 ---
 
 # Product proposal
 
-Klaus Spaces is an AI workspace for people who own physical spaces. It gives
-Klaus direct, persistent access to a physical environment, so it can
-investigate problems, direct automation, and complete digital work grounded in
-what's happening in the room.
-
-Owners connect their existing setup to a persistent workspace: cameras and
-other sensors, connected machines, and the tools and MCP servers they already
-use (documents, email, suppliers, point of sale). Spaces is the product that
-puts [zero-shot physical intelligence](#model-capability) in front of the
-people who will get the most out of it first.
+I've built a first prototype of **Klaus Spaces**, bringing zero-shot
+intelligence to the physical world. Klaus Spaces give Klaus the ability to
+understand and act proactively with what's happening in the real world.
 
 ## The problem
 
-Running a physical space is mostly noticing: stock running low, a saw left on,
-dust building up, a leak under the sink. AI has become fluent in everything
-that's written down, but it can't see any of this. The tools owners have today
-don't help much:
+Physical-world intelligence has so far been specialized to individual use
+cases. Autonomous driving, robotics and industrial robots understand the
+physical world well, but each one needs its own models, datasets and
+engineering team.
 
-- **Cameras record but don't understand.** Motion alerts fire on shadows and
-  miss what matters. Working out what happened means scrubbing through footage
-  by hand.
-- **Smart devices are siloed.** Every OEM ships its own app and its own narrow
-  automations ("run at 9am"), and none of them shares a picture of the space.
-- **Bespoke vision systems only work at scale.** They work, but only for
-  operators who can pay for a dataset, a model and an integration team for each
-  task.
+Digital intelligence used to work the same way. Before LLMs, many problems were
+tractable with traditional machine learning, but each needed a specialized
+model, dataset and team. LLMs made zero-shot intelligence widely available, and
+applications that hadn't been worth building became practical.
 
-Meanwhile, the digital work around a space (ordering, logging, scheduling,
-customer email, insurance) lives in tools Klaus already uses, cut off from
-what's happening on the floor.
+We want to bring [zero-shot physical intelligence](#model-capability) to
+everyone, not only to those with their own datasets and engineering teams,
+starting with individuals and small practitioners at home and in small
+businesses.
+
+## The product
+
+![Devices and owner instructions feed into a Klaus Space, which holds an understanding of the place and persistent memory. It produces findings and actions, and findings go to Klaus, which talks back to the Space.](public/proposal/klaus-space-diagram.png)
+
+A Klaus Space is a digital companion to a physical space, such as a workshop, a
+home or a studio. It's made up of:
+
+- **Devices:** the cameras, sensors and connected machines in the place. Each
+  device describes its readings and the actions it supports.
+- **Instructions:** the owner's standing guidance in plain language: how the
+  place runs, its rules, and what to watch for.
+- **Findings:** what Klaus has noticed, each tied to the device that saw it and
+  the time it happened.
+- **Actions:** what Klaus can tell the devices to do.
+
+### Example: Home woodshop
+
+- **Devices:** a shop camera, a bench camera, an air quality monitor, a bench
+  arm, a dehumidifier and a smart breaker panel that can cut power to the
+  machines.
+- **Instructions:** "I'm building a walnut side table from this plan."
+
+1. **Asking from anywhere.** Away from the shop, the owner asks from their
+   phone, "Do I have enough walnut for a second table?" Klaus has the bench arm
+   move a camera along the lumber rack, counts the boards and answers.
+2. **Humidity.** Klaus tracks the shop's air humidity against the range the
+   plan gives for the walnut. When the air is consistently out of range, Klaus
+   warns the woodworker to check the moisture content of the boards before
+   cutting.
+3. **Following the plan.** Klaus follows the build and notices when the owner
+   skips a step, such as gluing the aprons before dry-fitting the legs, and
+   tells them before the glue sets.
+4. **Safety.** Without being told to, Klaus watches for danger. If it sees
+   smoke, fire or someone hurt, it cuts power to the machines at the breaker
+   panel.
 
 ## Who it's for
 
-**Ideal customer profile:** we want to pair Klaus with an invested and
-empowered human, someone who owns the outcome for a space and is free to change
-how it's run. That's why we start with:
+The product aim is to bring the physical intelligence API into Klaus and get
+millions of people using physical intelligence.
 
-- **Small businesses:** owner-operated workshops, cafés, studios, small retail
-  and clinics. One person wears every hat, and the space is the business.
+Our ICP is empowered humans: a solo person who owns a physical space and is
+free to change it. We start with consumers in their homes and with small
+businesses:
+
 - **Homes:** homeowners and people with private spaces they control, where
   ownership and consent are clear.
+- **Small businesses:** owner-operated workshops, cafés, studios, small retail
+  and clinics. One person wears every hat, and the space is the business.
 
-These users already own cameras and connected devices, make their own
-purchasing decisions, and will put up with a v1. They're the Spaces equivalent
-of the software engineer who adopted Claude Code: one person who can reshape
-their own work around an agent. We avoid starting in enterprise facilities,
-where the buyer isn't the user and every deployment becomes an integration
-project.
+![The Klaus Spaces list, showing a Woodshop space and an Apartment space with their instructions and devices online.](public/proposal/spaces-list.png)
 
-## What it does
+![The Woodshop space. Its instructions say to cut power if anything dangerous happens, and a finding reports that the table saw tipped over and Klaus cut power at the machine circuit breaker.](public/proposal/woodshop-space.png)
 
-Examples from the prototype's two spaces, a woodshop and an apartment:
+![A chat asking what's going on in the shop. Klaus reports the tipped-saw finding, compares it with a live frame showing the saw upright and the breaker reading power on, and advises checking the shop in person.](public/proposal/shop-chat.png)
 
-- **Investigate.** "Why did air quality spike this afternoon?" Klaus checks
-  the shop camera's history, sees the table saw ran with the dust collector
-  off, and answers with the frames to prove it.
-- **Anticipate.** Klaus notices a walnut offcut left on the saw table before
-  the next cut, or crumbs building up around the kitchen counter, and raises it
-  before it becomes a problem.
-- **Act.** Klaus sends the robot vacuum to the kitchen, or has the bench arm
-  clear the offcut, using actions the devices describe themselves.
-- **Do the digital work.** Klaus reorders sandpaper when the bin looks empty,
-  logs hours against a commission, or drafts an insurance claim with photos of
-  the leak.
+## Why this fits Anthropic
 
-One agent and one conversation cover all four. That's the difference between
-Spaces and a smarter camera.
+**Anthropic sells general intelligence, not point solutions.** Spaces is a
+general harness, not a vertical computer-vision product, so each new job it
+takes on means more model usage, not more product to build. It connects to any
+device through a common protocol, the way MCP did for software tools, so
+Anthropic isn't the bottleneck for each hardware maker.
 
-## A compelling v1
+**Induce demand.** I don't expect Spaces to drive a large number of
+subscriptions directly. There's an enormous product overhang even with today's
+text and image intelligence. Spaces gives hundreds of millions of people their
+first use of physical intelligence, which raises what they and the industry
+expect, and brings large businesses, where most of the revenue is, to the core
+model through the API.
 
-v1 supports a narrow set of hardware and a wide range of jobs.
-
-1. **Connect what you already have.** A small gateway (an app on a hub, a mini
-   PC or a spare phone) finds cameras and devices on the local network and
-   connects them to a Space over a single protocol. Each device announces
-   itself along with its actions and their parameters, so Klaus can call them
-   as tools without any device-specific integration. The prototype's device
-   protocol is that contract.
-2. **A persistent space.** Each Space keeps a working model of the place:
-   areas, devices, notable objects, a timeline of events with frames, and the
-   owner's standing notes ("the saw is never left running"). Conversations
-   start from this state instead of from scratch.
-3. **Ask, and be told.** A chat for questions and delegation, plus proactive
-   messages when Klaus decides something needs attention, scoped by the
-   owner's standing instructions.
-4. **Tools beyond the room.** Standard MCP connectors, so things Klaus
-   observes turn into digital work.
-5. **Guardrails by default.** Klaus acts on a device only when the owner has
-   let it operate that device and the owner's standing instructions call for
-   it, and only through the actions the device offers. Anything else that moves things or spends money needs the owner's
-   approval, and every action is recorded with the finding that triggered it.
-
-**Not in v1:** our own hardware, replacing certified safety systems (smoke
-alarms, machine interlocks, alarm monitoring), multi-site enterprise
-deployments, and on-device inference.
-
-**How we'll know it's working:** weekly active spaces, the share of
-Klaus-initiated messages that owners act on rather than dismiss, and the
-number of distinct jobs per space. Breadth of jobs is the thesis, so it's the
-metric that matters most.
-
-## Engineering tradeoffs
-
-- **Continuous video is expensive.** Streaming every frame from every camera
-  into a frontier model isn't viable. The gateway runs cheap change detection
-  and sends sampled frames and events, and the model decides when it needs a
-  closer look (a fresh snapshot, a higher frame rate, another angle). The
-  model's proactive agency doubles as our main cost lever.
-- **Latency and uptime.** About 500 ms and roughly two nines are fine for
-  noticing and assisting, but not for closing a control loop. Devices keep
-  their own low-level control: the vacuum navigates itself, so Klaus says
-  "clean the kitchen," not "turn left."
-- **Memory.** Raw footage won't fit in context. Space state is a structured
-  summary with pointers back to frames, compacted over time the same way Claude
-  Code compacts long sessions.
-- **Privacy as architecture.** Frames stay on the gateway unless the model asks
-  for them, owners control retention, and nothing leaves the space just to be
-  stored.
-
-## Why Anthropic
-
-Guiding principles:
-
-- **Sell intelligence, not point solutions.** Spaces is a general harness, not
-  a vertical computer-vision product. Each new job it takes on means more model
-  usage, not more product to build.
-- **No hardware, and no waiting on OEMs.** It works with devices people already
-  own. The device protocol makes it cheap for OEMs to opt in, but nothing
-  depends on them doing so.
-- **Pair with an empowered human.** Like Claude Code with software engineers,
-  Spaces serves a person with a flexible role, not a single job function or
-  task.
-- **Not a profit center on its own.** The goal isn't plan upgrades for the
-  harness. Success is measured in API demand from individuals and especially
-  businesses.
-
-There's an enormous product overhang even with today's text and image
-intelligence. Spaces exists to create demand for physical intelligence as the
-capability arrives, and to pull OEMs, other labs and developers toward a common
-way of exposing devices to models, the way MCP did for software tools.
-("Standard" is used loosely here. Part of the point of general intelligence is
-that it can work without one.)
-
-Trust matters too. A model watching your home or business is a far more
-intimate product than a chatbot, and Anthropic's safety posture is a real
-advantage when someone is deciding which lab to let in.
-
-## Taken to its full potential
-
-- **An open device protocol.** Any OEM or hobbyist can make a device
-  Klaus-ready, just as any developer can write an MCP server today.
-- **From one space to many.** The same harness can serve a franchise owner, a
-  property manager or a school district once trust is established with single
-  spaces.
-- **Robots are just another device.** As manipulation improves, a Space that
-  only watched can start to act, and the relationship and trust between owner
-  and agent are already in place.
-- **Space as a platform.** Developers build vertical apps (inventory,
-  compliance, accessibility) on top of Space state instead of building their
-  own perception.
-
-## Risks and safety
-
-- **Surveillance of others.** Employees, guests and neighbors are affected but
-  didn't opt in. In v1, owners attest that they control the space, recording is
-  visibly indicated, there is no face recognition or tracking of individuals,
-  and Klaus declines to operate in spaces the owner doesn't control.
-- **Automating harm.** Physical actions can hurt people. Klaus takes only
-  the actions the owner's instructions call for, from those each device offers,
-  everything else needs approval, and devices keep their own safety interlocks.
-- **Unexpected events.** Klaus will see things nobody asked about, such as
-  someone collapsing or a crime in progress. We need a clear policy before
-  launch on what Klaus surfaces, to whom, and how it avoids implying it's a
-  monitoring service.
-- **Contested uses.** Some uses are legal but sensitive, such as dynamic
-  pricing from foot traffic or scoring employee productivity. We should draw
-  these lines in the usage policy up front, not after the press cycle.
-- **Over-reliance.** With two nines of uptime, Klaus must never be anyone's
-  only smoke detector.
+**Anthropic should set the safety bar.** Understanding physical spaces at scale
+and agents acting broadly in the world are exceptionally dangerous. Both are
+also inevitable. For Anthropic's mission, it's critical that it leads the way
+and sets a high bar for the controls people come to expect.
 
 ## F.A.Q.
 
 ### Why build this within Claude?
 
-Anthropic is a platform company that ultimately sells intelligence. Even
-products like Claude Code are intelligence specialized to a domain, and Claude
-Code is increasingly less about coding and more a great general-purpose agent
-harness with persistence.
+Anthropic is a platform company that ultimately sells intelligence. Products
+like Claude Code started in a specialized domain. Increasingly, Claude Code is
+less about coding and more a great general-purpose intelligence harness.
+
+We should lean into that further by making Claude and Claude Code more
+powerful, not by adding new product surfaces. See Claude Design → Artifacts.
 
 Anthropic reached $30B+ in revenue with a few thousand employees by shipping
 general solutions, not by selling B2B SaaS. That trend will continue because
@@ -301,9 +222,19 @@ general intelligence is broadly applicable. Claude is already that general
 intelligence, so physical spaces belong inside the existing Claude ecosystem,
 not in a separate product.
 
-### Why not partner with a camera or smart-home OEM?
+### What about safety?
 
-An OEM partnership would tie Spaces to one vendor's hardware and roadmap, which
-is exactly the siloing owners suffer from today. Owners have mixed fleets.
-Spaces is valuable because it sees across all of them, and OEMs can still opt
-in through the protocol.
+- **Surveillance of others.** Employees, guests and neighbors didn't opt in.
+  Owners attest that they control the space, recording is visibly indicated,
+  and there's no face recognition or tracking of individuals.
+- **Automating harm.** Physical actions can hurt people. Klaus takes only the
+  actions the owner's instructions call for, from those each device offers,
+  everything else needs approval, and devices keep their own safety interlocks.
+- **Unexpected events.** Klaus will see things nobody asked about, such as
+  someone collapsing or a crime in progress. We need a policy before launch on
+  what it reports and to whom.
+- **Contested uses.** Some uses are legal but sensitive, such as dynamic
+  pricing from foot traffic or scoring employee productivity. The usage policy
+  should rule on these up front.
+- **Over-reliance.** With two nines of uptime, Klaus must never be anyone's
+  only smoke detector.
