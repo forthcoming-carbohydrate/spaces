@@ -11,9 +11,9 @@ function ProposalPage() {
       <h1>Product proposal</h1>
       <p>
         I’ve built a first prototype of <strong>Klaus Spaces</strong>, bringing
-        frontier intelligence to the physical world. Klaus Spaces give Klaus the
-        ability to understand and act proactively with what’s happening in the
-        real world.
+        zero-shot intelligence to the physical world. Klaus Spaces give Klaus
+        the ability to understand and act proactively with what’s happening in
+        the real world.
       </p>
 
       <h2>The problem</h2>
