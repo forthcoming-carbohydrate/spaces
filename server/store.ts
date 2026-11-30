@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type {
   Device,
   DeviceQuery,
@@ -8,6 +9,8 @@ import type {
   Conversation,
   ConversationSummary,
   Finding,
+  FindingPage,
+  FindingPageQuery,
   FindingQuery,
   Message,
   NewFindingInput,
@@ -33,12 +36,12 @@ export interface SpaceStore {
   ): Promise<Space | undefined>;
 
   listFindings(spaceId: string, query?: FindingQuery): Promise<Array<Finding>>;
-  addFinding(spaceId: string, input: NewFindingInput): Promise<Finding>;
-  updateFinding(
+  // Undefined when the cursor isn't one this store issued.
+  findingsPage(
     spaceId: string,
-    findingId: string,
-    patch: { seen: boolean },
-  ): Promise<Finding | undefined>;
+    query: FindingPageQuery,
+  ): Promise<FindingPage | undefined>;
+  addFinding(spaceId: string, input: NewFindingInput): Promise<Finding>;
 }
 
 export interface DeviceStore {
@@ -56,7 +59,7 @@ export interface ConversationStore {
   }): Promise<Array<ConversationSummary>>;
   getConversation(id: string): Promise<Conversation | undefined>;
   createConversation(
-    spaceId: string,
+    spaceId: string | null,
     messages: Array<Message>,
     sessionId?: string,
   ): Promise<Conversation>;
@@ -82,6 +85,31 @@ function titleFrom(prompt: string) {
 
 function summarize({ messages: _, ...summary }: Conversation) {
   return summary;
+}
+
+type FindingKey = Pick<Finding, "at" | "id">;
+
+const newestFirst = (a: FindingKey, b: FindingKey) =>
+  b.at - a.at || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
+
+const cursorSchema = z.tuple([z.number(), z.string()]);
+
+// A cursor names the last finding of a page, so findings added while a client
+// pages through don't shift or repeat the pages after it.
+const encodeCursor = ({ at, id }: FindingKey) =>
+  Buffer.from(JSON.stringify([at, id])).toString("base64url");
+
+function decodeCursor(cursor: string): FindingKey | undefined {
+  try {
+    const parsed = cursorSchema.safeParse(
+      JSON.parse(Buffer.from(cursor, "base64url").toString()),
+    );
+    return parsed.success
+      ? { at: parsed.data[0], id: parsed.data[1] }
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 // In-memory: everything resets when the server restarts. Swap for a Postgres
@@ -237,18 +265,35 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
   }
 
   async listFindings(spaceId: string, query: FindingQuery = {}) {
-    const { deviceId, from, to, unseen } = query;
+    const { deviceId, from, to } = query;
     return [...this.findings.values()]
       .filter(
         (f) =>
           f.spaceId === spaceId &&
           (deviceId === undefined || f.deviceId === deviceId) &&
           (from === undefined || f.at >= from) &&
-          (to === undefined || f.at <= to) &&
-          (!unseen || !f.seen),
+          (to === undefined || f.at <= to),
       )
-      .sort((a, b) => b.at - a.at)
+      .sort(newestFirst)
       .map((f) => structuredClone(f));
+  }
+
+  async findingsPage(
+    spaceId: string,
+    { limit, cursor, ...query }: FindingPageQuery,
+  ) {
+    const after = cursor === undefined ? undefined : decodeCursor(cursor);
+    if (cursor !== undefined && !after) {
+      return undefined;
+    }
+    const all = await this.listFindings(spaceId, query);
+    const rest = after ? all.filter((f) => newestFirst(after, f) < 0) : all;
+    const findings = rest.slice(0, limit);
+    const last = findings.at(-1);
+    return {
+      findings,
+      nextCursor: last && rest.length > limit ? encodeCursor(last) : null,
+    };
   }
 
   async addFinding(spaceId: string, input: NewFindingInput) {
@@ -258,22 +303,8 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
       deviceId: input.deviceId,
       summary: input.summary,
       at: input.at ?? this.now(),
-      seen: false,
     };
     this.findings.set(finding.id, finding);
-    return structuredClone(finding);
-  }
-
-  async updateFinding(
-    spaceId: string,
-    findingId: string,
-    patch: { seen: boolean },
-  ) {
-    const finding = this.findings.get(findingId);
-    if (finding?.spaceId !== spaceId) {
-      return undefined;
-    }
-    finding.seen = patch.seen;
     return structuredClone(finding);
   }
 
@@ -291,7 +322,7 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
   }
 
   async createConversation(
-    spaceId: string,
+    spaceId: string | null,
     messages: Array<Message>,
     sessionId?: string,
   ) {
@@ -337,8 +368,8 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
     return structuredClone(space);
   }
 
-  private touch(spaceId: string, at: number) {
-    const space = this.spaces.get(spaceId);
+  private touch(spaceId: string | null, at: number) {
+    const space = spaceId === null ? undefined : this.spaces.get(spaceId);
     if (space) {
       space.updatedAt = at;
     }

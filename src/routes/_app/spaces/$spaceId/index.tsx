@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  Check,
   Ellipsis,
   Pencil,
   Plus,
@@ -10,9 +9,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ChatView } from "@/components/chat-view";
-import { Composer } from "@/components/composer";
 import { NotFound } from "@/components/not-found";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -47,18 +45,17 @@ import {
   useRemoveDeviceFromSpace,
 } from "@/lib/devices";
 import type { Device } from "@/lib/devices";
+import { useMarkFindingsSeen } from "@/lib/seen-findings";
 import {
   isNotFound,
   timeAgo,
   useDeleteSpace,
   useFindings,
-  useSetFindingSeen,
   useSpace,
-  useSpaceConversations,
   useUpdateSpace,
+  useWatch,
 } from "@/lib/spaces";
 import type { Finding, Space } from "@/lib/spaces";
-import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
   component: SpacePage,
@@ -90,22 +87,6 @@ function SpacePage() {
 }
 
 function SpaceView({ space }: { space: Space }) {
-  const chat = useStartChat(space.id);
-
-  if (chat.pendingText !== undefined) {
-    return (
-      <ChatView
-        spaceId={space.id}
-        spaceName={space.name}
-        title={chat.pendingText}
-        messages={[]}
-        pendingText={chat.pendingText}
-        onDraftChange={chat.setDraft}
-        onSubmit={chat.submit}
-      />
-    );
-  }
-
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 md:px-8 md:py-12 lg:grid-cols-[1fr_20rem]">
       <div className="min-w-0">
@@ -123,19 +104,7 @@ function SpaceView({ space }: { space: Space }) {
           <SpaceMenu space={space} />
         </div>
 
-        <div className="mt-8">
-          <Composer
-            placeholder={`Ask about ${space.name}…`}
-            initialText={chat.failedText}
-            onSubmit={chat.submit}
-          />
-          {chat.error && (
-            <p className="mt-3 text-sm text-destructive">{chat.error}</p>
-          )}
-        </div>
-
         <FindingsSection space={space} />
-        <ChatsSection spaceId={space.id} />
       </div>
 
       <aside className="space-y-4">
@@ -279,18 +248,20 @@ function DeleteDialog({
 
 function FindingsSection({ space }: { space: Space }) {
   const { data: findings, error } = useFindings(space.id);
-  const unseen = findings?.filter((f) => !f.seen).length ?? 0;
+  useMarkFindingsSeen(findings);
+  const { data: watch } = useWatch(space.id);
+  const failing = watch?.streams.filter((s) => s.lastError) ?? [];
 
   return (
     <section>
-      <h2 className="mt-10 mb-2 flex items-baseline gap-2 text-sm font-medium text-muted-foreground">
+      <h2 className="mt-10 mb-2 text-sm font-medium text-muted-foreground">
         Findings
-        {unseen > 0 && (
-          <span className="text-xs font-normal text-foreground">
-            {unseen} new
-          </span>
-        )}
       </h2>
+      {failing.map((s) => (
+        <p key={s.deviceId} className="mb-2 text-sm text-destructive">
+          Klaus can&apos;t watch {s.deviceName}: {s.lastError}
+        </p>
+      ))}
       {error ? (
         <p className="py-6 text-sm text-destructive">{error.message}</p>
       ) : !findings ? (
@@ -312,78 +283,16 @@ function FindingsSection({ space }: { space: Space }) {
 }
 
 function FindingRow({ space, finding }: { space: Space; finding: Finding }) {
-  const setSeen = useSetFindingSeen(space.id);
   const { data: devices } = useDevices(space.id);
   const device = devices?.find((d) => d.id === finding.deviceId);
 
   return (
-    <li className="group/finding flex items-start gap-3 px-1 py-3">
-      <span
-        className={
-          finding.seen
-            ? "mt-2 size-2 shrink-0 rounded-full"
-            : "mt-2 size-2 shrink-0 rounded-full bg-brand"
-        }
-        aria-label={finding.seen ? undefined : "New"}
-      />
-      <div className="min-w-0 flex-1">
-        <p className={finding.seen ? "text-muted-foreground" : undefined}>
-          {finding.summary}
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
-        </p>
-      </div>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={finding.seen ? "Mark as new" : "Mark as seen"}
-        title={finding.seen ? "Mark as new" : "Mark as seen"}
-        className="opacity-0 group-hover/finding:opacity-100 focus-visible:opacity-100"
-        disabled={setSeen.isPending}
-        onClick={() =>
-          setSeen.mutate({ findingId: finding.id, seen: !finding.seen })
-        }
-      >
-        {finding.seen ? <X /> : <Check />}
-      </Button>
+    <li className="px-1 py-3">
+      <p>{finding.summary}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
+      </p>
     </li>
-  );
-}
-
-function ChatsSection({ spaceId }: { spaceId: string }) {
-  const { data: chats } = useSpaceConversations(spaceId);
-
-  return (
-    <section>
-      <h2 className="mt-10 mb-2 text-sm font-medium text-muted-foreground">
-        Chats
-      </h2>
-      {!chats ? (
-        <Skeleton className="h-12" />
-      ) : chats.length === 0 ? (
-        <p className="py-6 text-sm text-muted-foreground">
-          No chats yet. Ask something about this space to start one.
-        </p>
-      ) : (
-        <ul className="divide-y border-y">
-          {chats.map((c) => (
-            <li key={c.id}>
-              <Link
-                to="/spaces/$spaceId/chat/$chatId"
-                params={{ spaceId, chatId: c.id }}
-                className="flex items-baseline gap-4 px-1 py-3 hover:bg-accent/40"
-              >
-                <span className="min-w-0 flex-1 truncate">{c.title}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {timeAgo(c.updatedAt)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }
 
@@ -461,6 +370,7 @@ function DevicesCard({ space }: { space: Space }) {
   const [open, setOpen] = useState(false);
   const { data: devices = [] } = useDevices(space.id);
   const online = useOnlineCount(space.deviceIds);
+  const { data: findings = [] } = useFindings(space.id);
 
   return (
     <Card size="sm">
@@ -486,7 +396,12 @@ function DevicesCard({ space }: { space: Space }) {
         <CardContent>
           <ul className="-mx-1 space-y-0.5">
             {devices.map((d) => (
-              <SpaceDeviceRow key={d.id} space={space} device={d} />
+              <SpaceDeviceRow
+                key={d.id}
+                space={space}
+                device={d}
+                findings={findings.filter((f) => f.deviceId === d.id).length}
+              />
             ))}
           </ul>
         </CardContent>
@@ -496,7 +411,15 @@ function DevicesCard({ space }: { space: Space }) {
   );
 }
 
-function SpaceDeviceRow({ space, device }: { space: Space; device: Device }) {
+function SpaceDeviceRow({
+  space,
+  device,
+  findings,
+}: {
+  space: Space;
+  device: Device;
+  findings: number;
+}) {
   const { data: status } = useDeviceStatus(device.id);
   const remove = useRemoveDeviceFromSpace(space.id);
   const info = status?.info;
@@ -519,6 +442,15 @@ function SpaceDeviceRow({ space, device }: { space: Space; device: Device }) {
           </span>
         )}
       </span>
+      {findings > 0 && (
+        <Badge
+          variant="secondary"
+          className="tabular-nums"
+          title={`${findings} ${findings === 1 ? "finding" : "findings"}`}
+        >
+          {findings}
+        </Badge>
+      )}
       <Button
         variant="ghost"
         size="icon-xs"

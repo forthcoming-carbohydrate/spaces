@@ -1,6 +1,5 @@
 import { cn } from "cn";
 import { ArrowRight, Check, CornerDownLeft, Eye, Zap } from "lucide-react";
-import { useEffect, useEffectEvent } from "react";
 import { Button } from "@/components/ui/button";
 import type { QuestionInput } from "@/lib/setup-preview";
 import type { AvailableDevice, SetupOption, SetupQuestion } from "@/lib/setup-schema";
@@ -37,25 +36,6 @@ export function QuestionStep({
     }
   }
 
-  const onKey = useEffectEvent((event: KeyboardEvent) => {
-    const typing = document.activeElement?.tagName === "INPUT";
-    if (typing || event.metaKey || event.ctrlKey) {
-      return;
-    }
-    const option = options[Number(event.key) - 1];
-    if (option) {
-      event.preventDefault();
-      toggle(option.label);
-    } else if (event.key === "Enter" && canSubmit) {
-      event.preventDefault();
-      onSubmit();
-    }
-  });
-  useEffect(() => {
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   return (
     <form
       className="animate-in duration-500 fade-in slide-in-from-bottom-2"
@@ -77,19 +57,16 @@ export function QuestionStep({
         role={multiSelect ? "group" : "radiogroup"}
         aria-label={question.question}
         className="mt-8 space-y-2"
-        onMouseLeave={() => onInput({ ...input, focused: undefined })}
       >
-        {options.map((option, i) => (
+        {options.map((option) => (
           <OptionCard
             key={option.label}
             option={option}
-            index={i}
             devices={devices}
             multiSelect={multiSelect}
             selected={input.selected.includes(option.label)}
             disabled={pending}
             onToggle={() => toggle(option.label)}
-            onFocus={() => onInput({ ...input, focused: option.label })}
           />
         ))}
       </div>
@@ -118,17 +95,11 @@ export function QuestionStep({
         )}
       </label>
 
-      <div className="mt-8 flex items-center gap-4">
+      <div className="mt-8">
         <Button type="submit" size="lg" disabled={!canSubmit}>
           Continue
           <ArrowRight data-icon="inline-end" />
         </Button>
-        {options.length > 0 && (
-          <span className="hidden text-xs text-muted-foreground sm:inline">
-            Press {options.length > 1 ? `1–${options.length}` : "1"} to choose,
-            Enter to continue
-          </span>
-        )}
       </div>
     </form>
   );
@@ -136,22 +107,18 @@ export function QuestionStep({
 
 function OptionCard({
   option,
-  index,
   devices,
   multiSelect,
   selected,
   disabled,
   onToggle,
-  onFocus,
 }: {
   option: SetupOption;
-  index: number;
   devices: Array<AvailableDevice>;
   multiSelect: boolean;
   selected: boolean;
   disabled: boolean;
   onToggle: () => void;
-  onFocus: () => void;
 }) {
   const uses = devices
     .filter((d) => option.instruction && option.deviceRefs?.includes(d.ref))
@@ -165,8 +132,6 @@ function OptionCard({
       aria-checked={selected}
       disabled={disabled}
       onClick={onToggle}
-      onMouseEnter={onFocus}
-      onFocus={onFocus}
       className={cn(
         "group flex w-full items-start gap-3.5 rounded-xl border bg-card px-4 py-3.5 text-left transition-all outline-none",
         "hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-60",
@@ -175,12 +140,12 @@ function OptionCard({
     >
       <span
         className={cn(
-          "mt-0.5 flex size-5 shrink-0 items-center justify-center border text-[11px] font-medium text-muted-foreground transition-colors",
+          "mt-0.5 flex size-5 shrink-0 items-center justify-center border transition-colors",
           multiSelect ? "rounded-md" : "rounded-full",
           selected && "border-foreground bg-foreground text-background",
         )}
       >
-        {selected ? <Check className="size-3" strokeWidth={3} /> : index + 1}
+        {selected && <Check className="size-3" strokeWidth={3} />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] leading-snug">{option.label}</span>

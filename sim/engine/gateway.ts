@@ -1,36 +1,40 @@
-import { encodeFrame, gatewayCommandSchema } from "@/lib/device-protocol";
+import {
+  encodeCapture,
+  GATEWAY_TAKEN,
+  gatewayCommandSchema,
+  parseMessage,
+} from "@/lib/device-protocol";
 import type { GatewayCommand, GatewayMessage } from "@/lib/device-protocol";
 import type { SimSpace } from "./space";
 
 export type GatewaySource = Pick<SimSpace, "id" | "devices">;
 
 const STATE_INTERVAL_MS = 250;
+const TAKEN_RETRY_MS = 10_000;
+
+export type Capture = (deviceId: string) => Promise<Uint8Array>;
 
 export class Gateway {
   online = false;
+  servedByAnotherBrowser = false;
   private ws: WebSocket | null = null;
   private sent = new Map<string, string>();
   private retry = 500;
+  private instanceId = crypto.randomUUID();
 
   constructor(
     private space: GatewaySource,
     private onChange: () => void,
+    private capture?: Capture,
   ) {
     this.connect();
     setInterval(() => this.pushState(), STATE_INTERVAL_MS);
   }
 
-  sendFrame(deviceId: string, jpeg: Uint8Array) {
-    if (
-      this.ws?.readyState === WebSocket.OPEN &&
-      this.ws.bufferedAmount < 1_000_000
-    ) {
-      this.ws.send(encodeFrame(deviceId, jpeg));
-    }
-  }
-
   private send(message: GatewayMessage) {
-    this.ws?.send(JSON.stringify(message));
+    if (this.ws?.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify(message));
+    }
   }
 
   private connect() {
@@ -40,35 +44,67 @@ export class Gateway {
     ws.binaryType = "arraybuffer";
     this.ws = ws;
     ws.onopen = () => {
-      this.online = true;
-      this.retry = 500;
       this.sent.clear();
       this.send({
         type: "hello",
         spaceId: this.space.id,
+        instanceId: this.instanceId,
         devices: this.space.devices.map((d) => d.descriptor),
       });
-      this.pushState();
-      this.onChange();
     };
-    ws.onclose = () => {
+    ws.onclose = (event) => {
       this.online = false;
+      this.servedByAnotherBrowser = event.code === GATEWAY_TAKEN;
       this.onChange();
-      setTimeout(() => this.connect(), this.retry);
+      setTimeout(
+        () => this.connect(),
+        this.servedByAnotherBrowser ? TAKEN_RETRY_MS : this.retry,
+      );
       this.retry = Math.min(this.retry * 2, 5000);
     };
     ws.onmessage = (event) => {
       if (typeof event.data !== "string") {
         return;
       }
-      const parsed = gatewayCommandSchema.safeParse(JSON.parse(event.data));
-      if (parsed.success) {
-        void this.run(parsed.data);
+      const command = parseMessage(gatewayCommandSchema, event.data);
+      if (!command) {
+        return;
+      }
+      if (command.type === "welcome") {
+        this.online = true;
+        this.servedByAnotherBrowser = false;
+        this.retry = 500;
+        this.pushState();
+        this.onChange();
+      } else if (command.type === "capture") {
+        void this.sendCapture(command.requestId, command.deviceId);
+      } else {
+        void this.run(command);
       }
     };
   }
 
-  private async run(command: GatewayCommand) {
+  private async sendCapture(requestId: string, deviceId: string) {
+    if (!this.capture) {
+      this.send({ type: "result", requestId, ok: false, error: "No camera" });
+      return;
+    }
+    try {
+      const jpeg = await this.capture(deviceId);
+      if (this.ws?.readyState === WebSocket.OPEN) {
+        this.ws.send(encodeCapture(requestId, jpeg));
+      }
+    } catch (error) {
+      this.send({
+        type: "result",
+        requestId,
+        ok: false,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  private async run(command: Extract<GatewayCommand, { type: "action" }>) {
     const device = this.space.devices.find(
       (d) => d.descriptor.id === command.deviceId,
     );

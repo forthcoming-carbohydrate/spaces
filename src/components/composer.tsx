@@ -1,24 +1,8 @@
-import {
-  ArrowUp,
-  Check,
-  ChevronDown,
-  Mic,
-  Plus,
-  AudioLines,
-} from "lucide-react";
+import { ArrowUp, Mic, Plus, AudioLines } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
-import { useSpaces } from "@/lib/spaces";
-import { Link } from "@tanstack/react-router";
 
 type ComposerProps = {
   placeholder?: string;
@@ -27,7 +11,6 @@ type ComposerProps = {
   onSubmit: (text: string) => Promise<void>;
   busy?: boolean;
   autoFocus?: boolean;
-  space?: { value: string | undefined; onChange: (spaceId: string) => void };
 };
 
 export function Composer({
@@ -37,7 +20,6 @@ export function Composer({
   onSubmit,
   autoFocus,
   busy,
-  space,
 }: ComposerProps) {
   const [text, setText] = useState(initialText ?? "");
   const trimmed = text.trim();
@@ -120,42 +102,8 @@ export function Composer({
         </div>
       </form>
       <div className="mt-2 flex items-center px-2 text-sm">
-        {space && <SpacePicker {...space} />}
         <span className="ml-auto">Haiku 5.5</span>
       </div>
     </div>
-  );
-}
-
-function SpacePicker({
-  value,
-  onChange,
-}: {
-  value: string | undefined;
-  onChange: (spaceId: string) => void;
-}) {
-  const spaces = useSpaces().data ?? [];
-  const selected = spaces.find((s) => s.id === value);
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>
-        {selected ? selected.name : "Space"}
-        <ChevronDown data-icon="inline-end" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        {spaces.map((s) => (
-          <DropdownMenuItem key={s.id} onClick={() => onChange(s.id)}>
-            {s.name}
-            {s.id === value && <Check className="ml-auto" />}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link to="/spaces/new" />}>
-          <Plus />
-          New space
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

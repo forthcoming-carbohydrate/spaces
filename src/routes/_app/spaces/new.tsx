@@ -151,11 +151,6 @@ function NewSpacePage() {
       <section className="flex min-h-0 min-w-0 flex-col overflow-x-hidden lg:overflow-y-auto">
         <header className="flex items-center gap-2.5 px-6 py-5 md:px-10">
           <span className="text-sm font-medium">New space</span>
-          {history.length > 0 && (
-            <span className="text-sm text-muted-foreground">
-              · {review ? "Review" : `Step ${history.length + 1}`}
-            </span>
-          )}
           <Button
             variant="ghost"
             size="icon"

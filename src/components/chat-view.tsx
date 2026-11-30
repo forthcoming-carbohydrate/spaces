@@ -9,8 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Message, Step } from "@/lib/spaces";
 
 type ChatViewProps = {
-  spaceId: string;
-  spaceName: string | undefined;
+  space?: { id: string; name: string | undefined };
   title: string | undefined;
   messages: Array<Message> | undefined;
   pendingText?: string;
@@ -22,8 +21,7 @@ type ChatViewProps = {
 };
 
 export function ChatView({
-  spaceId,
-  spaceName,
+  space,
   title,
   messages,
   pendingText,
@@ -55,13 +53,19 @@ export function ChatView({
   return (
     <div className="flex min-h-svh flex-1 flex-col">
       <header className="sticky top-0 z-10 flex h-12 items-center gap-1 bg-background/90 px-4 text-sm backdrop-blur">
-        <Link
-          to="/spaces/$spaceId"
-          params={{ spaceId }}
-          className="text-muted-foreground hover:text-foreground"
-        >
-          {spaceName ?? "…"}
-        </Link>
+        {space ? (
+          <Link
+            to="/spaces/$spaceId"
+            params={{ spaceId: space.id }}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            {space.name ?? "…"}
+          </Link>
+        ) : (
+          <Link to="/" className="text-muted-foreground hover:text-foreground">
+            Chat
+          </Link>
+        )}
         <ChevronRight className="size-4 text-muted-foreground" />
         <span className="truncate">{title}</span>
       </header>

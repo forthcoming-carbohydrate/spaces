@@ -23,7 +23,10 @@ const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
 
 const link: HardwareLink = {
   liveDevice: (id) => live.get(id),
-  latestFrame: (id) => (id === "cam-hw" ? JPEG : undefined),
+  captureFrame: async (id) =>
+    id === "cam-hw"
+      ? { ok: true, jpeg: JPEG }
+      : { ok: false, error: "Device has no camera" },
   runAction: async (deviceId, action, args) => {
     actions.push({ deviceId, action, args });
     return action === "dock"
@@ -278,7 +281,7 @@ describe("tools", () => {
     ]);
   });
 
-  test("capture_frame before any frame is an error", async () => {
+  test("capture_frame on a device without a camera is an error", async () => {
     const device = await connect();
     const res = await callTool(device.id, "capture_frame");
     expect(res.body.isError).toBe(true);

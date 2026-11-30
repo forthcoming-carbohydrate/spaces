@@ -9,22 +9,17 @@ import type { ClientResponse } from "hono/client";
 import { z } from "zod";
 import { api } from "@/lib/api";
 import type { SetupAnswer, SetupCreateInput } from "@/lib/setup-schema";
-import type {
-  FindingQuery,
-  NewSpaceInput,
-  SpaceUpdate,
-} from "@/lib/space-schema";
+import type { FindingQuery, SpaceUpdate } from "@/lib/space-schema";
 
 export type {
   Conversation,
   ConversationSummary,
   Finding,
   Message,
-  NewSpaceInput,
   Space,
   Step,
+  WatchStatus,
 } from "@/lib/space-schema";
-export { newSpaceSchema } from "@/lib/space-schema";
 
 export class ApiError extends Error {
   constructor(
@@ -69,6 +64,7 @@ export const keys = {
   space: (id: string) => ["spaces", id] as const,
   findings: (spaceId: string, query: FindingQuery = {}) =>
     ["spaces", spaceId, "findings", query] as const,
+  watch: (spaceId: string) => ["spaces", spaceId, "watch"] as const,
   conversations: ["conversations"] as const,
   conversation: (id: string) => ["conversations", id] as const,
 };
@@ -93,13 +89,59 @@ export function useSpace(spaceId: string) {
   return useQuery(spaceQuery(spaceId));
 }
 
-export function useFindings(spaceId: string) {
+const WATCH_POLL_MS = 3000;
+// Slower while idle, to notice a watch started from another tab.
+const IDLE_WATCH_POLL_MS = 15_000;
+
+export function useWatch(spaceId: string) {
   return useQuery({
+    queryKey: keys.watch(spaceId),
+    queryFn: () =>
+      data(api.spaces[":spaceId"].watch.$get({ param: { spaceId } })),
+    refetchInterval: (query) =>
+      query.state.data?.running ? WATCH_POLL_MS : IDLE_WATCH_POLL_MS,
+  });
+}
+
+// Starting a running watch pushes back when it stops. Resolves to the spaces
+// whose watch started; the rest can be tried again.
+export function useStartWatches() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (spaceIds: Array<string>) => {
+      const results = await Promise.allSettled(
+        spaceIds.map(async (spaceId) => {
+          const status = await data(
+            api.spaces[":spaceId"].watch.$put({ param: { spaceId } }),
+          );
+          client.setQueryData(keys.watch(spaceId), status);
+          return spaceId;
+        }),
+      );
+      return results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    },
+  });
+}
+
+// Findings can come from a watch started anywhere, or the API, so the list
+// always polls, faster while this page knows a watch is running.
+const FINDINGS_POLL_MS = 10_000;
+
+export const findingsQuery = (spaceId: string) =>
+  queryOptions({
     queryKey: keys.findings(spaceId),
+    refetchInterval: FINDINGS_POLL_MS,
     queryFn: () =>
       data(
         api.spaces[":spaceId"].findings.$get({ param: { spaceId }, query: {} }),
       ),
+  });
+
+export function useFindings(spaceId: string) {
+  const { data: watch } = useWatch(spaceId);
+  return useQuery({
+    ...findingsQuery(spaceId),
+    refetchInterval: watch?.running ? WATCH_POLL_MS : FINDINGS_POLL_MS,
   });
 }
 
@@ -112,13 +154,6 @@ export function useConversations(limit?: number) {
           query: limit ? { limit: String(limit) } : {},
         }),
       ),
-  });
-}
-
-export function useSpaceConversations(spaceId: string) {
-  return useQuery({
-    queryKey: [...keys.conversations, { spaceId }],
-    queryFn: () => data(api.conversations.$get({ query: { spaceId } })),
   });
 }
 
@@ -143,15 +178,6 @@ export function useInvalidate() {
     Promise.all(
       queryKeys.map((queryKey) => client.invalidateQueries({ queryKey })),
     );
-}
-
-export function useCreateSpace() {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: (input: NewSpaceInput) =>
-      data(api.spaces.$post({ json: input })),
-    onSuccess: () => invalidate(keys.spaces),
-  });
 }
 
 export function useStartSetup() {
@@ -208,31 +234,19 @@ export function useDeleteSpace() {
   });
 }
 
-export function useSetFindingSeen(spaceId: string) {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: ({ findingId, seen }: { findingId: string; seen: boolean }) =>
-      data(
-        api.spaces[":spaceId"].findings[":findingId"].$patch({
-          param: { spaceId, findingId },
-          json: { seen },
-        }),
-      ),
-    onSuccess: () => invalidate(["spaces", spaceId, "findings"]),
-  });
-}
-
 export function useStartConversation() {
   const client = useQueryClient();
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ spaceId, text }: { spaceId: string; text: string }) =>
-      data(
-        api.spaces[":spaceId"].conversations.$post({
-          param: { spaceId },
-          json: { text },
-        }),
-      ),
+    mutationFn: ({ spaceId, text }: { spaceId?: string; text: string }) =>
+      spaceId
+        ? data(
+            api.spaces[":spaceId"].conversations.$post({
+              param: { spaceId },
+              json: { text },
+            }),
+          )
+        : data(api.conversations.$post({ json: { text } })),
     onSuccess: (conversation) => {
       client.setQueryData(keys.conversation(conversation.id), conversation);
       return invalidate(keys.conversations, keys.spaces);

@@ -19,7 +19,7 @@ Generated code (`src/components/ui/`, `src/routeTree.gen.ts`) is left as is.
 ## Live testing costs money
 
 Anything that reaches the Anthropic API (chats in the app, Managed Agents
-sessions, `bun run setup:agent`) is billed to the owner's account. Unit tests
+sessions, the new-space wizard) is billed to the owner's account. Unit tests
 use a fake assistant and are free; prefer them.
 
 Before a live call, state the specific hypothesis it tests (for example, "the

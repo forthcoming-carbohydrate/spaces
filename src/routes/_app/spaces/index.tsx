@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Page } from "@/components/page";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOnlineCount } from "@/lib/devices";
+import { useNewFindings } from "@/lib/seen-findings";
 import { timeAgo, useSpaces } from "@/lib/spaces";
 import type { Space } from "@/lib/spaces";
 
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/_app/spaces/")({
 function SpacesPage() {
   const { data: spaces, isPending, error } = useSpaces();
   const [query, setQuery] = useState("");
+  const newFindings = useNewFindings();
   const filtered = (spaces ?? []).filter((s) =>
     `${s.name} ${s.instructions}`.toLowerCase().includes(query.toLowerCase()),
   );
@@ -51,7 +54,11 @@ function SpacesPage() {
         {isPending &&
           [0, 1].map((i) => <Skeleton key={i} className="h-32 rounded-xl" />)}
         {filtered.map((space) => (
-          <SpaceCard key={space.id} space={space} />
+          <SpaceCard
+            key={space.id}
+            space={space}
+            newFindings={newFindings.get(space.id) ?? 0}
+          />
         ))}
       </div>
 
@@ -71,14 +78,27 @@ function SpacesPage() {
   );
 }
 
-function SpaceCard({ space }: { space: Space }) {
+function SpaceCard({
+  space,
+  newFindings,
+}: {
+  space: Space;
+  newFindings: number;
+}) {
   const online = useOnlineCount(space.deviceIds);
 
   return (
     <Link to="/spaces/$spaceId" params={{ spaceId: space.id }}>
       <Card className="h-full transition-colors hover:bg-accent/40">
         <CardHeader>
-          <CardTitle>{space.name}</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            {space.name}
+            {newFindings > 0 && (
+              <Badge className="bg-brand text-white">
+                {newFindings} new {newFindings === 1 ? "finding" : "findings"}
+              </Badge>
+            )}
+          </CardTitle>
           <CardDescription className="line-clamp-2">
             {space.instructions || "No instructions yet"}
           </CardDescription>

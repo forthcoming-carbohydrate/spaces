@@ -35,6 +35,12 @@ export class Dirt {
     space.add(this.mesh);
   }
 
+  clear() {
+    this.points = [];
+    this.mesh.count = 0;
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+
   get remaining() {
     return this.points.filter(Boolean).length;
   }
@@ -44,6 +50,7 @@ export class Dirt {
     radius: number,
     count: number,
     free: (p: THREE.Vector2) => boolean,
+    size = 1,
   ) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -58,19 +65,21 @@ export class Dirt {
       let slot = this.points.indexOf(null);
       if (slot === -1) {
         if (this.points.length >= this.max) {
-          return;
+          break;
         }
         slot = this.points.length;
         this.points.push(null);
       }
       this.points[slot] = p;
-      this.dummy.position.set(p.x, 0.003, p.y);
+      const scale = (0.6 + Math.random() * 0.9) * size;
+      // Lifted by the piece's radius so bigger pieces rest on the floor.
+      this.dummy.position.set(p.x, 0.006 * scale, p.y);
       this.dummy.rotation.set(
         Math.random() * 3,
         Math.random() * 3,
         Math.random() * 3,
       );
-      this.dummy.scale.setScalar(0.6 + Math.random() * 0.9);
+      this.dummy.scale.setScalar(scale);
       this.dummy.updateMatrix();
       this.mesh.setMatrixAt(slot, this.dummy.matrix);
     }

@@ -10,18 +10,18 @@ import type {
   ToolInfo,
   ToolResult,
 } from "../src/lib/device-schema";
-import { latestFrame, liveDevice, runAction } from "./gateway";
+import { captureFrame, liveDevice, runAction } from "./gateway";
 
 type Args = Record<string, string | number>;
 
 // The connection to physical devices. Tests swap in a fake.
 export type HardwareLink = {
   liveDevice: typeof liveDevice;
-  latestFrame: typeof latestFrame;
+  captureFrame: typeof captureFrame;
   runAction: typeof runAction;
 };
 
-const gatewayLink: HardwareLink = { liveDevice, latestFrame, runAction };
+const gatewayLink: HardwareLink = { liveDevice, captureFrame, runAction };
 
 type ToolDef = {
   name: string;
@@ -70,23 +70,23 @@ const getState: ToolDef = {
   }),
 };
 
-const captureFrame: ToolDef = {
+const captureFrameTool: ToolDef = {
   name: "capture_frame",
   description: "Capture a still image from the device's camera (640×360 JPEG).",
   readOnly: true,
-  run: (live, link) => {
-    const jpeg = link.latestFrame(live.id);
-    return jpeg
+  run: async (live, link) => {
+    const capture = await link.captureFrame(live.id);
+    return capture.ok
       ? {
           content: [
             {
               type: "image",
-              data: Buffer.from(jpeg).toString("base64"),
+              data: Buffer.from(capture.jpeg).toString("base64"),
               mimeType: "image/jpeg",
             },
           ],
         }
-      : failure("The camera hasn't produced a frame yet");
+      : failure(capture.error);
   },
 };
 
@@ -109,7 +109,7 @@ export const deviceTypes: Array<HardwareType> = [
     manufacturer: "Lumen",
     model: "W2",
     description: "Wall-mounted 1080p camera with a 110° wide-angle lens.",
-    tools: [getState, captureFrame],
+    tools: [getState, captureFrameTool],
   },
   {
     id: "kestrel-ra5",
@@ -120,7 +120,7 @@ export const deviceTypes: Array<HardwareType> = [
       "5-axis benchtop arm with a parallel gripper and wrist camera. 1.5 kg payload.",
     tools: [
       getState,
-      captureFrame,
+      captureFrameTool,
       action("pick", "Pick up an object from the bench.", {
         object: { type: "string", description: "Object to pick up" },
       }),
@@ -141,7 +141,7 @@ export const deviceTypes: Array<HardwareType> = [
       "Lidar-navigating robot vacuum with a front camera and self-charging dock.",
     tools: [
       getState,
-      captureFrame,
+      captureFrameTool,
       action(
         "clean",
         "Vacuum a room, then return to the dock.",
@@ -213,6 +213,19 @@ export const deviceTypes: Array<HardwareType> = [
     tools: [getState],
   },
   {
+    id: "ampwise-cb4",
+    kind: "switch",
+    manufacturer: "Ampwise",
+    model: "CB-4",
+    description:
+      "Smart breaker panel that can cut and restore power to a workshop's machine circuits.",
+    tools: [
+      getState,
+      action("cut_power", "Cut power to every machine circuit."),
+      action("restore_power", "Restore power to the machine circuits."),
+    ],
+  },
+  {
     id: "rainline-v1",
     kind: "switch",
     manufacturer: "Rainline",
@@ -272,6 +285,13 @@ function inputSchema(tool: ToolDef, live: LiveDevice | undefined) {
 
 function allTools(type: HardwareType) {
   return [deviceInfoTool, ...type.tools];
+}
+
+function parameterlessActions(device: Device) {
+  const type = findDeviceType(device.typeId);
+  return (type?.tools ?? [])
+    .filter((t) => t.action && Object.keys(t.params ?? {}).length === 0)
+    .map(({ name, description }) => ({ name, description }));
 }
 
 export function createHardware(link: HardwareLink = gatewayLink) {
@@ -386,7 +406,14 @@ export function createHardware(link: HardwareLink = gatewayLink) {
     };
   }
 
-  return { listTools, readDeviceInfo, callTool, mcpHandler, snapshot };
+  return {
+    listTools,
+    readDeviceInfo,
+    callTool,
+    mcpHandler,
+    snapshot,
+    simpleActions: parameterlessActions,
+  };
 }
 
 export type Hardware = ReturnType<typeof createHardware>;

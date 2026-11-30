@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { modelSize, surface } from "../engine/assets";
 import { SimSpace, worldBox } from "../engine/space";
+import type { Room } from "../engine/space";
 import { securityCamera } from "../devices/camera";
 import { thermostat } from "../devices/sensors";
 import { Dirt, Vacuum } from "../devices/vacuum";
@@ -10,6 +11,14 @@ const W = 9;
 const D = 6;
 const H = 2.7;
 const PARTITION_X = 0.6;
+
+// Kept off the walls, where cabinets and furniture stand.
+function randomPointIn(room: Room) {
+  return new THREE.Vector2(
+    THREE.MathUtils.lerp(room.min.x + 0.6, room.max.x - 0.6, Math.random()),
+    THREE.MathUtils.lerp(room.min.y + 0.6, room.max.y - 0.6, Math.random()),
+  );
+}
 
 export class Apartment extends SimSpace {
   readonly id = "home";
@@ -97,12 +106,24 @@ export class Apartment extends SimSpace {
     if (!room) {
       return null;
     }
-    const p = new THREE.Vector2(
-      THREE.MathUtils.lerp(room.min.x + 0.6, room.max.x - 0.6, Math.random()),
-      THREE.MathUtils.lerp(room.min.y + 0.6, room.max.y - 0.6, Math.random()),
-    );
-    this.dirt.spill(p, 0.5, 90, () => true);
+    this.dirt.spill(randomPointIn(room), 0.5, 90, () => true);
     return room.name;
+  }
+
+  // Several heavy spills of bigger debris, so a 640×360 camera across the
+  // room can make them out against the parquet.
+  makeMess(roomName = "Kitchen") {
+    const room = this.rooms.find((r) => r.name === roomName);
+    if (!room) {
+      return;
+    }
+    for (let i = 0; i < 3; i++) {
+      this.dirt.spill(randomPointIn(room), 0.45, 160, () => true, 3);
+    }
+  }
+
+  cleanFloor() {
+    this.dirt.clear();
   }
 
   private shell() {

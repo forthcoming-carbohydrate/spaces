@@ -15,6 +15,19 @@ const fileToolInput = z.object({
   path: z.string().optional(),
 });
 
+const deviceReadInput = z.object({ device_id: z.string(), tool: z.string() });
+
+function deviceReadSummary(input: unknown) {
+  const parsed = deviceReadInput.safeParse(input);
+  if (!parsed.success) {
+    return "Read a device";
+  }
+  const { device_id, tool } = parsed.data;
+  return tool === "capture_frame"
+    ? `Captured a frame from ${device_id}`
+    : `Read ${device_id}`;
+}
+
 export function summarizeTool(name: string, input: unknown) {
   const parsed = fileToolInput.safeParse(input);
   const { file_path, pattern, path } = parsed.success ? parsed.data : {};
@@ -26,6 +39,16 @@ export function summarizeTool(name: string, input: unknown) {
       return `Listed ${pattern ?? "files"}${where}`;
     case "grep":
       return `Searched for "${pattern ?? ""}"${where}`;
+    case "list_spaces":
+      return "Listed spaces";
+    case "space_status":
+      return "Checked the space's status";
+    case "space_findings":
+      return "Read findings";
+    case "space_devices":
+      return "Listed devices";
+    case "device_read":
+      return deviceReadSummary(input);
     default:
       return name;
   }
