@@ -89,8 +89,7 @@ function ProposalPage() {
         own purchasing decisions, and have no option for general physical
         intelligence. They’re the Spaces equivalent of the software engineer who
         adopted Claude Code: one person who can reshape their own work around an
-        agent. We avoid starting in enterprise facilities, where the buyer isn’t
-        the user and every deployment becomes an integration project.
+        agent.
       </p>
 
       <h2>What it does</h2>
