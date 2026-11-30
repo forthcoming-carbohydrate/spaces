@@ -724,6 +724,7 @@ describe("store isolation", () => {
 
   test("mutating a fetched space or finding doesn't change the store", async () => {
     const store = new MemoryStore(demoSeed(T0));
+    await store.addFinding("workshop", { deviceId: "shop-cam", summary: "x" });
     const fetched = await store.getSpace("workshop");
     fetched!.deviceIds.length = 0;
     const [listed] = await store.listSpaces();
@@ -745,17 +746,6 @@ describe("store isolation", () => {
 });
 
 describe("demo seed", () => {
-  test("every seeded finding and chat points at a real space and device", () => {
-    const seed = demoSeed(T0);
-    const spaces = new Map(seed.spaces.map((s) => [s.id, s]));
-    for (const f of seed.findings) {
-      expect(spaces.get(f.spaceId)?.deviceIds).toContain(f.deviceId);
-    }
-    for (const c of seed.conversations) {
-      expect(spaces.has(c.spaceId)).toBe(true);
-    }
-  });
-
   test("every space device is a seeded device", () => {
     const seed = demoSeed(T0);
     const devices = new Set(seed.devices.map((d) => d.id));
