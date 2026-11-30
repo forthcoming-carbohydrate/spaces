@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Sparkles,
   Thermometer,
+  TriangleAlert,
   Wind,
   X,
 } from "lucide-react";
@@ -22,7 +23,7 @@ import {
 import type { FromSimulator } from "@/lib/simulation-support";
 import { Runtime } from "../engine/runtime";
 import type { SimMode } from "../engine/runtime";
-import type { SimDevice } from "../engine/space";
+import type { SimDevice, SimSpace } from "../engine/space";
 
 let runtime: Runtime | null = null;
 let lockRequested = false;
@@ -164,6 +165,7 @@ export function App() {
           collapsible={mode === "panel"}
         />
         {body}
+        {ready && runtime && <Scenarios rt={runtime} />}
       </aside>
     </div>
   );
@@ -220,6 +222,49 @@ function Banner({
         {status}
       </div>
     </header>
+  );
+}
+
+// Below the scrolling device list, so they stay in reach.
+function Scenarios({ rt }: { rt: Runtime }) {
+  const { apartment, woodshop } = rt;
+  const showing = (space: SimSpace, change: () => void) => () => {
+    if (rt.mode === "full") {
+      rt.show(space.id);
+    }
+    change();
+  };
+  return (
+    <footer className="scenarios">
+      {apartment && (
+        <button
+          type="button"
+          className="chip"
+          onClick={showing(apartment, () => apartment.makeMess("Kitchen"))}
+        >
+          <Sparkles size={13} /> Make a mess in the kitchen
+        </button>
+      )}
+      {woodshop && (
+        <button
+          type="button"
+          className="chip"
+          onClick={showing(woodshop, () => woodshop.tipOverSaw())}
+        >
+          <TriangleAlert size={13} /> Tip over machine
+        </button>
+      )}
+      <button
+        type="button"
+        className="chip"
+        onClick={() => {
+          apartment?.cleanFloor();
+          woodshop?.reset();
+        }}
+      >
+        <RotateCcw size={13} /> Reset both
+      </button>
+    </footer>
   );
 }
 
