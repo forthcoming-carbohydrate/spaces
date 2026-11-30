@@ -34,11 +34,30 @@ export function ExampleCard({
   children: ReactNode;
 }) {
   return (
-    <aside className="mb-5 rounded-lg border border-brand/25 bg-brand/[0.06] px-5 pt-4 pb-0.5 text-[15px] leading-6">
+    <aside className="mb-5 rounded-lg border border-brand/25 bg-brand/[0.06] px-5 pt-4 pb-0.5 text-[15px] leading-6 [&>section]:border-t [&>section]:border-brand/20 [&>section]:pt-4">
       <p className="mb-3! font-sans text-xs font-semibold tracking-wide text-brand uppercase">
-        Example: {title}
+        {title}
       </p>
       {children}
     </aside>
+  );
+}
+
+export function Example({
+  number,
+  title,
+  children,
+}: {
+  number: number;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section>
+      <p className="mb-2! font-sans text-sm font-semibold">
+        Example {number}: {title}
+      </p>
+      {children}
+    </section>
   );
 }

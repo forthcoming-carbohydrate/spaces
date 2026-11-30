@@ -27,10 +27,14 @@ A Klaus Space is a digital companion to a physical space, such as a workshop, a 
 >
 > - **Devices:** a shop camera, a bench camera, an air quality monitor, a bench arm, a dehumidifier and a smart breaker panel that can cut power to the machines.
 > - **Instructions:** "I'm building a walnut side table from this plan."
-> - **Findings:** Klaus follows the build and notices when a step is skipped, such as gluing the aprons before dry-fitting the legs. It keeps track of stock, such as only two sheets of 220-grit sandpaper left. It checks the shop's humidity against what the plan says the walnut needs. It also watches for danger without being told to, such as someone at the table saw without eye protection.
-> - **Actions:** to take stock, Klaus has the bench arm move a camera along the lumber rack and shelves. If humidity drifts out of range, it turns on the dehumidifier. If it sees smoke, fire or someone hurt, it cuts power to the machines at the breaker panel.
 >
-> Away from the shop, the owner can ask from their phone, "Do I have enough walnut for a second table?", and Klaus answers from the latest count.
+> **Example 1: Asking from anywhere.** Away from the shop, the owner asks from their phone, "Do I have enough walnut for a second table?" Klaus has the bench arm move a camera along the lumber rack, counts the boards and answers.
+>
+> **Example 2: Humidity.** Klaus checks the shop's humidity against what the plan says the walnut needs. When it drifts out of range, Klaus turns on the dehumidifier.
+>
+> **Example 3: Following the plan.** Klaus follows the build and notices when the owner skips a step, such as gluing the aprons before dry-fitting the legs, and tells them before the glue sets.
+>
+> **Example 4: Safety.** Without being told to, Klaus watches for danger. If it sees smoke, fire or someone hurt, it cuts power to the machines at the breaker panel.
 
 ## Who it's for
 

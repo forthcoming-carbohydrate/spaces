@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ExampleCard, InterviewPage } from "@/components/interview-page";
+import {
+  Example,
+  ExampleCard,
+  InterviewPage,
+} from "@/components/interview-page";
 
 export const Route = createFileRoute("/_app/interview/proposal")({
   component: ProposalPage,
@@ -66,7 +70,7 @@ function ProposalPage() {
           <strong>Actions:</strong> what Klaus can tell the devices to do.
         </li>
       </ul>
-      <ExampleCard title="Home woodshop">
+      <ExampleCard title="Example: Home woodshop">
         <ul>
           <li>
             <strong>Devices:</strong> a shop camera, a bench camera, an air
@@ -77,26 +81,35 @@ function ProposalPage() {
             <strong>Instructions:</strong> “I’m building a walnut side table
             from this plan.”
           </li>
-          <li>
-            <strong>Findings:</strong> Klaus follows the build and notices when
-            a step is skipped, such as gluing the aprons before dry-fitting the
-            legs. It keeps track of stock, such as only two sheets of 220-grit
-            sandpaper left. It checks the shop’s humidity against what the plan
-            says the walnut needs. It also watches for danger without being told
-            to, such as someone at the table saw without eye protection.
-          </li>
-          <li>
-            <strong>Actions:</strong> to take stock, Klaus has the bench arm
-            move a camera along the lumber rack and shelves. If humidity drifts
-            out of range, it turns on the dehumidifier. If it sees smoke, fire
-            or someone hurt, it cuts power to the machines at the breaker panel.
-          </li>
         </ul>
-        <p>
-          Away from the shop, the owner can ask from their phone, “Do I have
-          enough walnut for a second table?”, and Klaus answers from the latest
-          count.
-        </p>
+        <Example number={1} title="Asking from anywhere">
+          <p>
+            Away from the shop, the owner asks from their phone, “Do I have
+            enough walnut for a second table?” Klaus has the bench arm move a
+            camera along the lumber rack, counts the boards and answers.
+          </p>
+        </Example>
+        <Example number={2} title="Humidity">
+          <p>
+            Klaus checks the shop’s humidity against what the plan says the
+            walnut needs. When it drifts out of range, Klaus turns on the
+            dehumidifier.
+          </p>
+        </Example>
+        <Example number={3} title="Following the plan">
+          <p>
+            Klaus follows the build and notices when the owner skips a step,
+            such as gluing the aprons before dry-fitting the legs, and tells
+            them before the glue sets.
+          </p>
+        </Example>
+        <Example number={4} title="Safety">
+          <p>
+            Without being told to, Klaus watches for danger. If it sees smoke,
+            fire or someone hurt, it cuts power to the machines at the breaker
+            panel.
+          </p>
+        </Example>
       </ExampleCard>
 
       <h2>Who it’s for</h2>
