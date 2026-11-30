@@ -23,6 +23,15 @@ A Klaus Space is a digital companion to a physical space, such as a workshop, a 
 - **Findings:** what Klaus has noticed, each tied to the device that saw it and the time it happened.
 - **Actions:** what Klaus can tell the devices to do.
 
+> **Example: Woodshop**
+>
+> - **Devices:** a shop camera, a bench camera, an air quality monitor and a bench arm.
+> - **Instructions:** "I'm building a walnut side table from this plan. Flag anyone at the table saw without eye protection. Keep humidity between 35 and 50%."
+> - **Findings:** Klaus follows the build and notices when a step is skipped, such as gluing the aprons before dry-fitting the legs. It flags the table saw running without eye protection, and keeps track of stock, such as only two sheets of 220-grit sandpaper left.
+> - **Actions:** to take stock, Klaus has the bench arm move a camera along the lumber rack and shelves.
+>
+> Away from the shop, the owner can ask from their phone, "Do I have enough walnut for a second table?", and Klaus answers from the latest count.
+
 ## Who it's for
 
 We want to pair Klaus with an invested and empowered human, someone who owns the outcome of a physical space and is free to change how it's run. That's why we start with:

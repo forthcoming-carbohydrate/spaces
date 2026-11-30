@@ -25,3 +25,20 @@ export function ImagePlaceholder({ label }: { label: string }) {
     </div>
   );
 }
+
+export function ExampleCard({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <aside className="mb-5 rounded-lg border border-border bg-muted/50 px-5 pt-4 pb-0.5 text-[15px] leading-6">
+      <p className="mb-3! font-sans text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        Example · {title}
+      </p>
+      {children}
+    </aside>
+  );
+}

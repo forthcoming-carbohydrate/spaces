@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { InterviewPage } from "@/components/interview-page";
+import { ExampleCard, InterviewPage } from "@/components/interview-page";
 
 export const Route = createFileRoute("/_app/interview/proposal")({
   component: ProposalPage,
@@ -66,6 +66,35 @@ function ProposalPage() {
           <strong>Actions:</strong> what Klaus can tell the devices to do.
         </li>
       </ul>
+      <ExampleCard title="Woodshop">
+        <ul>
+          <li>
+            <strong>Devices:</strong> a shop camera, a bench camera, an air
+            quality monitor and a bench arm.
+          </li>
+          <li>
+            <strong>Instructions:</strong> “I’m building a walnut side table
+            from this plan. Flag anyone at the table saw without eye protection.
+            Keep humidity between 35 and 50%.”
+          </li>
+          <li>
+            <strong>Findings:</strong> Klaus follows the build and notices when
+            a step is skipped, such as gluing the aprons before dry-fitting the
+            legs. It flags the table saw running without eye protection, and
+            keeps track of stock, such as only two sheets of 220-grit sandpaper
+            left.
+          </li>
+          <li>
+            <strong>Actions:</strong> to take stock, Klaus has the bench arm
+            move a camera along the lumber rack and shelves.
+          </li>
+        </ul>
+        <p>
+          Away from the shop, the owner can ask from their phone, “Do I have
+          enough walnut for a second table?”, and Klaus answers from the latest
+          count.
+        </p>
+      </ExampleCard>
 
       <h2>Who it’s for</h2>
       <p>
