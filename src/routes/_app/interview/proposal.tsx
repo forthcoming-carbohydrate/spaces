@@ -4,6 +4,7 @@ import {
   ExampleCard,
   InterviewPage,
 } from "@/components/interview-page";
+import { ScreenshotGallery } from "@/components/screenshot-gallery";
 
 export const Route = createFileRoute("/_app/interview/proposal")({
   component: ProposalPage,
@@ -91,9 +92,10 @@ function ProposalPage() {
         </Example>
         <Example number={2} title="Humidity">
           <p>
-            Klaus checks the shop’s humidity against what the plan says the
-            walnut needs. When it drifts out of range, Klaus turns on the
-            dehumidifier.
+            Klaus tracks the shop’s air humidity against the range the plan
+            gives for the walnut. When the air is consistently out of range,
+            Klaus warns the woodworker to check the moisture content of the
+            boards before cutting.
           </p>
         </Example>
         <Example number={3} title="Following the plan">
@@ -114,9 +116,13 @@ function ProposalPage() {
 
       <h2>Who it’s for</h2>
       <p>
-        We want to pair Klaus with an invested and empowered human, someone who
-        owns the outcome of a physical space and is free to change how it’s run.
-        That’s why we start with:
+        The product aim is to bring the physical intelligence API into Klaus
+        and get millions of people using physical intelligence.
+      </p>
+      <p>
+        Our ICP is empowered humans: a solo person who owns a physical space and
+        is free to change it. We start with consumers in their homes and with
+        small businesses:
       </p>
       <ul>
         <li>
@@ -129,159 +135,50 @@ function ProposalPage() {
           space is the business.
         </li>
       </ul>
-      <p>
-        These users already own cameras, sensors and other devices, make their
-        own purchasing decisions, and have no option for general physical
-        intelligence. They’re the Spaces equivalent of the software engineer who
-        adopted Claude Code: one person who can reshape their own work around an
-        agent.
-      </p>
+
+      <ScreenshotGallery
+        shots={[
+          {
+            src: "/proposal/spaces-list.png",
+            alt: "The Klaus Spaces list, showing a Woodshop space and an Apartment space with their instructions and devices online.",
+          },
+          {
+            src: "/proposal/woodshop-space.png",
+            alt: "The Woodshop space. Its instructions say to cut power if anything dangerous happens, and a finding reports that the table saw tipped over and Klaus cut power at the machine circuit breaker.",
+          },
+          {
+            src: "/proposal/shop-chat.png",
+            alt: "A chat asking what's going on in the shop. Klaus reports the tipped-saw finding, compares it with a live frame showing the saw upright and the breaker reading power on, and advises checking the shop in person.",
+          },
+        ]}
+      />
 
       <h2>Why this fits Anthropic</h2>
-      <p>Guiding principles:</p>
-      <ul>
-        <li>
-          <strong>Sell intelligence, not point solutions.</strong> Spaces is a
-          general harness, not a vertical computer-vision product. Each new job
-          it takes on means more model usage, not more product to build.
-        </li>
-        <li>
-          <strong>Standards, not hardware partnerships.</strong> Anthropic
-          shouldn’t be in the business of working with lots of hardware
-          manufacturers. It builds the standards and the general intelligence
-          that can connect to any device, so it isn’t the bottleneck for each
-          one.
-        </li>
-        <li>
-          <strong>Pair with an empowered human.</strong> Like Claude Code with
-          software engineers, Spaces serves a person with a flexible role, not a
-          single job function or task.
-        </li>
-        <li>
-          <strong>Not a profit center on its own.</strong> The goal isn’t plan
-          upgrades. It’s to raise the level of spatial intelligence everyone
-          expects. We start with the people we can reach directly, individuals
-          and small businesses. Millions of people using general spatial
-          intelligence will raise what the industry imagines and expects, and
-          that brings large businesses, where most of the revenue is, to the
-          core model through the API.
-        </li>
-      </ul>
       <p>
-        There’s an enormous product overhang even with today’s text and image
-        intelligence. Spaces exists to create demand for physical intelligence
-        as the capability arrives, and to pull OEMs, other labs and developers
-        toward a common way of exposing devices to models, the way MCP did for
-        software tools. (“Standard” is used loosely here. Part of the point of
-        general intelligence is that it can work without one.)
+        <strong>Anthropic sells general intelligence, not point
+        solutions.</strong>{" "}
+        Spaces is a general harness, not a vertical computer-vision product, so
+        each new job it takes on means more model usage, not more product to
+        build. It connects to any device through a common protocol, the way MCP
+        did for software tools, so Anthropic isn’t the bottleneck for each
+        hardware maker.
       </p>
       <p>
-        A model watching a home or business is far more intimate than a chatbot,
-        and the first products in this space will set what people expect.
-        Anthropic should set the safety bar from the start, because the
-        companies that move first may not.
-      </p>
-
-      <h2>A compelling v1</h2>
-      <p>v1 supports a narrow set of hardware and a wide range of jobs.</p>
-      <ol>
-        <li>
-          <strong>Connect what you already have.</strong> A small gateway (an
-          app on a hub, a mini PC or a spare phone) finds cameras and devices on
-          the local network and connects them to a Space over a single protocol.
-          Each device announces itself along with its actions and their
-          parameters, so Klaus can call them as tools without any
-          device-specific integration. The prototype’s device protocol is that
-          contract.
-        </li>
-        <li>
-          <strong>A persistent space.</strong> Each Space keeps a working model
-          of the place: areas, devices, notable objects, a timeline of events
-          with frames, and the owner’s standing notes (“the saw is never left
-          running”). Conversations start from this state instead of from
-          scratch.
-        </li>
-        <li>
-          <strong>Ask, and be told.</strong> A chat for questions and
-          delegation, plus proactive messages when Klaus decides something needs
-          attention, scoped by the owner’s standing instructions.
-        </li>
-        <li>
-          <strong>Tools beyond the room.</strong> Standard MCP connectors, so
-          things Klaus observes turn into digital work.
-        </li>
-        <li>
-          <strong>Guardrails by default.</strong> Klaus acts on a device only
-          when the owner has let it operate that device and the owner’s
-          standing instructions call for it, and only through the actions the
-          device offers. Anything else that moves
-          things or spends money needs the owner’s approval, and every
-          action is recorded with the finding that triggered it.
-        </li>
-      </ol>
-      <p>
-        <strong>Not in v1:</strong> our own hardware, replacing certified
-        safety systems (smoke alarms, machine interlocks, alarm monitoring),
-        multi-site enterprise deployments, and on-device inference.
+        <strong>Induce demand.</strong> I don’t expect
+        Spaces to drive a large number of subscriptions directly. There’s an
+        enormous product overhang even with today’s text and image
+        intelligence. Spaces gives hundreds of millions of people their first
+        use of physical intelligence, which raises what they and the industry
+        expect, and brings large businesses, where most of the revenue is, to
+        the core model through the API.
       </p>
       <p>
-        <strong>How we’ll know it’s working:</strong> weekly active spaces, the
-        share of Klaus-initiated messages that owners act on rather than
-        dismiss, and the number of distinct jobs per space. Breadth of jobs is
-        the thesis, so it’s the metric that matters most.
+        <strong>Anthropic should set the safety bar.</strong> Understanding
+        physical spaces at scale and agents acting broadly in the world are
+        exceptionally dangerous. Both are also inevitable. For Anthropic’s
+        mission, it’s critical that it leads the way and sets a high bar for the
+        controls people come to expect.
       </p>
-
-      <h2>Engineering tradeoffs</h2>
-      <ul>
-        <li>
-          <strong>Continuous video is expensive.</strong> Streaming every frame
-          from every camera into a frontier model isn’t viable. The gateway runs
-          cheap change detection and sends sampled frames and events, and the
-          model decides when it needs a closer look (a fresh snapshot, a higher
-          frame rate, another angle). The model’s proactive agency doubles as
-          our main cost lever.
-        </li>
-        <li>
-          <strong>Latency and uptime.</strong> About 500 ms and roughly two
-          nines are fine for noticing and assisting, but not for closing a
-          control loop. Devices keep their own low-level control: the vacuum
-          navigates itself, so Klaus says “clean the kitchen,” not “turn left.”
-        </li>
-        <li>
-          <strong>Memory.</strong> Raw footage won’t fit in context. Space state
-          is a structured summary with pointers back to frames, compacted over
-          time the same way Claude Code compacts long sessions.
-        </li>
-        <li>
-          <strong>Privacy as architecture.</strong> Frames stay on the gateway
-          unless the model asks for them, owners control retention, and nothing
-          leaves the space just to be stored.
-        </li>
-      </ul>
-
-      <h2>Taken to its full potential</h2>
-      <ul>
-        <li>
-          <strong>An open device protocol.</strong> Any OEM or hobbyist can make
-          a device Klaus-ready, just as any developer can write an MCP server
-          today.
-        </li>
-        <li>
-          <strong>From one space to many.</strong> The same harness can serve a
-          franchise owner, a property manager or a school district once trust is
-          established with single spaces.
-        </li>
-        <li>
-          <strong>Robots are just another device.</strong> As manipulation
-          improves, a Space that only watched can start to act, and the
-          relationship and trust between owner and agent are already in place.
-        </li>
-        <li>
-          <strong>Space as a platform.</strong> Developers build vertical apps
-          (inventory, compliance, accessibility) on top of Space state instead
-          of building their own perception.
-        </li>
-      </ul>
 
       <h2>F.A.Q.</h2>
       <h3>Why build this within Claude?</h3>
