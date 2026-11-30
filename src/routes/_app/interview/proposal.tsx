@@ -15,43 +15,27 @@ function ProposalPage() {
         to understand and act proactively with what’s happening in the real
         world.
       </p>
-      <p>
-        Owners connect their existing setup to a persistent workspace: cameras
-        and other sensors, connected machines, and the tools and MCP servers
-        they already use (documents, email, suppliers, point of sale). Spaces is
-        the product that puts{" "}
-        <Link to="/interview/capability">zero-shot physical intelligence</Link>{" "}
-        in front of the people who will get the most out of it first.
-      </p>
 
       <h2>The problem</h2>
       <p>
-        Running a physical space is mostly noticing: stock running low, a saw
-        left on, dust building up, a leak under the sink. AI has become fluent
-        in everything that’s written down, but it can’t see any of this. The
-        tools owners have today don’t help much:
+        Physical-world intelligence has so far been specialized to individual
+        use cases. Autonomous driving, robotics and industrial vision systems
+        understand the physical world well, but each one needs its own models,
+        datasets and engineering team. That investment only pays off for
+        problems worth thousands or tens of thousands of dollars.
       </p>
-      <ul>
-        <li>
-          <strong>Cameras record but don’t understand.</strong> Motion alerts
-          fire on shadows and miss what matters. Working out what happened means
-          scrubbing through footage by hand.
-        </li>
-        <li>
-          <strong>Smart devices are siloed.</strong> Every OEM ships its own app
-          and its own narrow automations (“run at 9am”), and none of them shares
-          a picture of the space.
-        </li>
-        <li>
-          <strong>Bespoke vision systems only work at scale.</strong> They work,
-          but only for operators who can pay for a dataset, a model and an
-          integration team for each task.
-        </li>
-      </ul>
       <p>
-        Meanwhile, the digital work around a space (ordering, logging,
-        scheduling, customer email, insurance) lives in tools Klaus already
-        uses, cut off from what’s happening on the floor.
+        Digital intelligence used to work the same way. Before LLMs, many
+        problems were tractable with traditional machine learning, but each
+        needed a specialized model, dataset and team. LLMs made zero-shot
+        intelligence widely available, and applications that hadn’t been worth
+        building became practical.
+      </p>
+      <p>
+        We want to do the same for the physical world: bring{" "}
+        <Link to="/interview/capability">zero-shot physical intelligence</Link>{" "}
+        to everyone, including the small tasks that were never worth a bespoke
+        system.
       </p>
 
       <h2>Who it’s for</h2>

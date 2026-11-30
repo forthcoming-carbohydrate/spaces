@@ -4,7 +4,13 @@
 
 We're happy to announce **Klaus Spaces**, bringing frontier intelligence to the physical world. Klaus Spaces give Klaus the ability to understand and act proactively with what's happening in the real world.
 
-Owners connect their existing setup to a persistent workspace: cameras or other sensors, plus their typical tools and MCPs (documents, APIs, etc.).
+## The problem
+
+Physical-world intelligence has so far been specialized to individual use cases. Autonomous driving, robotics and industrial vision systems understand the physical world well, but each one needs its own models, datasets and engineering team. That investment only pays off for problems worth thousands or tens of thousands of dollars.
+
+Digital intelligence used to work the same way. Before LLMs, many problems were tractable with traditional machine learning, but each needed a specialized model, dataset and team. LLMs made zero-shot intelligence widely available, and applications that hadn't been worth building became practical.
+
+We want to do the same for the physical world: bring zero-shot physical intelligence to everyone, including the small tasks that were never worth a bespoke system.
 
 ## Who it's for
 
