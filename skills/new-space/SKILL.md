@@ -62,9 +62,11 @@ already answer.
 
 4. **Propose.** Call `propose_space` with the name, the device refs, and the
    instructions: one per line, in the order of importance, combining the
-   chosen options and anything the user wrote. In `summary`, say in one or
-   two sentences what Klaus will do there. The user can edit everything
-   before creating the space.
+   chosen options and anything the user wrote. Set `operableDeviceRefs` to
+   the devices that the agreed `act` instructions rely on; Klaus can't run
+   actions on any other device, and only watches them. In `summary`, say in
+   one or two sentences what Klaus will do there. The user can edit
+   everything before creating the space.
 
 ## Rules
 

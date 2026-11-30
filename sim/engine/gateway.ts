@@ -4,7 +4,11 @@ import {
   gatewayCommandSchema,
   parseMessage,
 } from "@/lib/device-protocol";
-import type { GatewayCommand, GatewayMessage } from "@/lib/device-protocol";
+import type {
+  ActionResult,
+  GatewayCommand,
+  GatewayMessage,
+} from "@/lib/device-protocol";
 import type { SimSpace } from "./space";
 
 export type GatewaySource = Pick<SimSpace, "id" | "devices">;
@@ -108,14 +112,17 @@ export class Gateway {
     const device = this.space.devices.find(
       (d) => d.descriptor.id === command.deviceId,
     );
-    const result = device?.act
-      ? await device
-          .act(command.action, command.args)
-          .catch((error: unknown) => ({
-            ok: false as const,
-            error: error instanceof Error ? error.message : String(error),
-          }))
-      : { ok: false as const, error: "Device has no actions" };
+    let result: ActionResult;
+    try {
+      result = device?.act
+        ? await device.act(command.action, command.args)
+        : { ok: false, error: "Device has no actions" };
+    } catch (error) {
+      result = {
+        ok: false,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
     this.send({ type: "result", requestId: command.requestId, ...result });
     this.pushState();
   }

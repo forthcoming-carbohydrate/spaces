@@ -48,6 +48,7 @@ export function demoSeed(now = Date.now()): Seed {
         instructions:
           "Watch for anything dangerous, like a machine that has tipped over, smoke or fire, or someone hurt. If you see one, cut power to the machines with the circuit breaker.",
         deviceIds: ["arm", "bench-cam", "shop-cam", "air", "breaker"],
+        operableDeviceIds: ["breaker"],
         createdAt: now - 72 * HOUR,
         updatedAt: now - 2 * HOUR,
       },
@@ -56,6 +57,7 @@ export function demoSeed(now = Date.now()): Seed {
         name: "Apartment",
         instructions: "Keep the house clean.",
         deviceIds: ["vacuum", "living-cam", "kitchen-cam", "thermostat"],
+        operableDeviceIds: ["vacuum"],
         createdAt: now - 240 * HOUR,
         updatedAt: now - 26 * HOUR,
       },

@@ -154,6 +154,9 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
       name: input.name,
       instructions: input.instructions,
       deviceIds: input.deviceIds ?? [],
+      operableDeviceIds: (input.operableDeviceIds ?? []).filter((id) =>
+        input.deviceIds?.includes(id),
+      ),
       guidelinesAcceptedAt: input.guidelinesAcceptedAt,
       createdAt: now,
       updatedAt: now,
@@ -163,7 +166,12 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
   }
 
   async updateSpace(id: string, patch: SpaceUpdate) {
-    return this.mutateSpace(id, (s) => Object.assign(s, patch));
+    return this.mutateSpace(id, (s) => {
+      Object.assign(s, patch);
+      s.operableDeviceIds = s.operableDeviceIds.filter((deviceId) =>
+        s.deviceIds.includes(deviceId),
+      );
+    });
   }
 
   async deleteSpace(id: string) {
@@ -196,6 +204,9 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
     }
     return this.mutateSpace(spaceId, (s) => {
       s.deviceIds = s.deviceIds.filter((id) => id !== deviceId);
+      s.operableDeviceIds = s.operableDeviceIds.filter(
+        (id) => id !== deviceId,
+      );
     });
   }
 

@@ -13,6 +13,7 @@ export const formatAccessCode = (chars: string) =>
 export const loginSchema = z.object({
   accessCode: z
     .string()
+    .max(64)
     .transform(accessCodeChars)
     .pipe(z.string().length(ACCESS_CODE_LENGTH, "Enter all six characters"))
     .transform(formatAccessCode),

@@ -212,8 +212,9 @@ function ProposalPage() {
         </li>
         <li>
           <strong>Guardrails by default.</strong> Klaus acts on a device only
-          when the owner’s standing instructions call for it, and only
-          through the actions the device offers. Anything else that moves
+          when the owner has let it operate that device and the owner’s
+          standing instructions call for it, and only through the actions the
+          device offers. Anything else that moves
           things or spends money needs the owner’s approval, and every
           action is recorded with the finding that triggered it.
         </li>

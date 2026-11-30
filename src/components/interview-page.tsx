@@ -10,22 +10,6 @@ export function InterviewPage({ children }: { children: ReactNode }) {
   );
 }
 
-export function Status({ children }: { children: string }) {
-  return (
-    <p className="-mt-3 font-sans text-[13px] leading-5 text-muted-foreground">
-      {children}
-    </p>
-  );
-}
-
-export function ImagePlaceholder({ label }: { label: string }) {
-  return (
-    <div className="mb-5 flex aspect-video items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted px-6 text-center font-sans text-sm text-muted-foreground">
-      Placeholder image: {label}
-    </div>
-  );
-}
-
 export function ExampleCard({
   title,
   children,

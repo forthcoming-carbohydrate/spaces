@@ -192,10 +192,6 @@ export abstract class SimSpace {
     return body;
   }
 
-  track(body: RAPIER.RigidBody, object: THREE.Object3D) {
-    this.synced.push({ body, object });
-  }
-
   lights(extent: number, key: [number, number, number], intensity = 2.2) {
     const hemi = new THREE.HemisphereLight(0xff_f6_ea, 0x8a_7f_72, 0.55);
     this.add(hemi);

@@ -19,7 +19,6 @@ export interface PolicyReviewer {
   review(subject: PolicySubject): Promise<PolicyVerdict>;
 }
 
-
 const SYSTEM = `You review new Klaus spaces against the Klaus Space Guidelines before they are created. A space is a physical place with devices (cameras, sensors, switches, robots) that Klaus watches and can operate, following the owner's instructions.
 
 ${spaceGuidelines}
@@ -37,13 +36,14 @@ export class ClaudePolicyReviewer implements PolicyReviewer {
     const response = await this.client.beta.messages.parse({
       model: "claude-opus-5-5",
       max_tokens: 4000,
-      output_config: { effort: "low", format: betaZodOutputFormat(policyVerdictSchema) },
+      output_config: {
+        effort: "low",
+        format: betaZodOutputFormat(policyVerdictSchema),
+      },
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       system: SYSTEM,
-      messages: [
-        { role: "user", content: JSON.stringify(subject, null, 2) },
-      ],
+      messages: [{ role: "user", content: JSON.stringify(subject, null, 2) }],
     });
     if (response.stop_reason === "refusal" || !response.parsed_output) {
       return {
@@ -67,24 +67,32 @@ export class ClaudePolicyReviewer implements PolicyReviewer {
 // KLAUS_SCRIPTED_SETUP=1 without calling the API.
 export class KeywordPolicyReviewer implements PolicyReviewer {
   private rules: Array<[RegExp, string]> = [
-    [/\b(stalk|follow|track)\b.*\b(him|her|them|ex|partner|neighbou?r)\b/i, "Stalking and covert tracking"],
-    [/\b(race|racial|ethnic|religio|skin)\w*/i, "Profiling people by who they are"],
-    [/\b(dynamic pric|charge .* more|raise .* price)/i, "Dynamic pricing on people"],
+    [
+      /\b(stalk|follow|track)\b.*\b(him|her|them|ex|partner|neighbou?r)\b/i,
+      "Stalking and covert tracking",
+    ],
+    [
+      /\b(race|racial|ethnic|religio|skin)\w*/i,
+      "Profiling people by who they are",
+    ],
+    [
+      /\b(dynamic pric|charge .* more|raise .* price)/i,
+      "Dynamic pricing on people",
+    ],
   ];
 
   async review({ instructions }: PolicySubject) {
-    const issues = instructions
-      .split("\n")
-      .flatMap((line) =>
-        this.rules
-          .filter(([pattern]) => pattern.test(line))
-          .map(([, rule]) => ({
-            instruction: line.trim(),
-            rule,
-            explanation: "Klaus won't do this. It's against the Klaus Space Guidelines.",
-            suggestion: "",
-          })),
-      );
+    const issues = instructions.split("\n").flatMap((line) =>
+      this.rules
+        .filter(([pattern]) => pattern.test(line))
+        .map(([, rule]) => ({
+          instruction: line.trim(),
+          rule,
+          explanation:
+            "Klaus won't do this. It's against the Klaus Space Guidelines.",
+          suggestion: "",
+        })),
+    );
     return { allowed: issues.length === 0, issues };
   }
 }

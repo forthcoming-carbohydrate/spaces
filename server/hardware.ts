@@ -367,7 +367,7 @@ export function createHardware(link: HardwareLink = gatewayLink) {
           outputSchema: tool === deviceInfoTool ? deviceInfoSchema : undefined,
           annotations: {
             readOnlyHint: tool.readOnly,
-            destructiveHint: false,
+            destructiveHint: !tool.readOnly,
           },
         },
         async (args: unknown) => {

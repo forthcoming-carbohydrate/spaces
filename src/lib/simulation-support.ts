@@ -39,7 +39,6 @@ export function missingSimulationFeatures(): Array<string> {
 
 export const SIMULATION_LOCK = "klaus-device-simulation";
 
-// The app embeds the simulator in an iframe and they talk over postMessage.
 export const toSimulatorSchema = z.object({
   type: z.literal("klaus-sim:mode"),
   // "world" is the 3D view alone, for phones, where the app shows the device

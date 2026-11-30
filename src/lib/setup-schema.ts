@@ -101,6 +101,11 @@ export const setupProposalSchema = z.object({
       "The owner's standing instructions for the space, as plain sentences.",
     ),
   deviceRefs: refs.default([]),
+  operableDeviceRefs: refs
+    .default([])
+    .describe(
+      "Devices Klaus may operate on its own: the devices that the agreed act instructions rely on. Leave out devices that are only watched.",
+    ),
   summary: z
     .string()
     .max(600)
@@ -132,6 +137,7 @@ export const setupCreateSchema = z.object({
     .array(z.string())
     .max(100)
     .transform((refs) => [...new Set(refs)]),
+  operableDeviceRefs: z.array(z.string()).max(100).default([]),
   acceptGuidelines: z.literal(true, {
     error: "Agree to the Klaus Space Guidelines to create a space",
   }),

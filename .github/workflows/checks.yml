@@ -40,6 +40,6 @@ jobs:
       # @typescript/typescript-<platform> package that isn't installed.
       - run: bunx --bun tsc --noEmit
 
-      - run: bun test --pass-with-no-tests
+      - run: bun test
 
       - run: bun run build

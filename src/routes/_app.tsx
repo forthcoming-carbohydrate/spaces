@@ -12,12 +12,17 @@ import { api } from "@/lib/api";
 export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ location }) => {
     const res = await api.auth.session.$get();
-    if (!res.ok) {
+    // Typed as the route's own 200; requireSession answers 401 before it runs.
+    const status: number = res.status;
+    if (status === 401) {
       redirect({
         to: "/login",
         search: { redirect: location.href },
         throw: true,
       });
+    }
+    if (!res.ok) {
+      throw new Error(`Couldn't reach Klaus (${status}).`);
     }
   },
   component: AppLayout,

@@ -14,8 +14,6 @@ import type {
   LiveDevice,
 } from "../src/lib/device-protocol";
 
-// In-memory state: fine for a single-process prototype.
-
 const ACTION_TIMEOUT_MS = 90_000;
 const WS_OPEN = 1;
 const CAPTURE_TIMEOUT_MS = 5000;
@@ -38,7 +36,8 @@ type Waiter =
 
 type Pending = Waiter & { timer: Timer; gatewayId: string };
 
-// Kept on globalThis so `bun --hot` reloads don't orphan open sockets.
+// In-memory state, fine for a single-process prototype. Kept on globalThis so
+// `bun --hot` reloads don't orphan open sockets.
 const store = globalThis as typeof globalThis & {
   __gateways?: Map<string, Gateway>;
   __gatewayPending?: Map<string, Pending>;
@@ -74,6 +73,12 @@ function take(requestId: string) {
     pending.delete(requestId);
   }
   return p;
+}
+
+function takeFrom(gatewayId: string | null, requestId: string) {
+  return pending.get(requestId)?.gatewayId === gatewayId
+    ? take(requestId)
+    : undefined;
 }
 
 function settleAll(gatewayId: string, error: string) {
@@ -144,7 +149,7 @@ export const gatewayRoutes = new Hono().get(
             const { requestId, jpeg } = decodeCapture(
               new Uint8Array(event.data),
             );
-            const p = take(requestId);
+            const p = takeFrom(gatewayId, requestId);
             if (p?.kind === "capture") {
               p.resolve({ ok: true, jpeg: jpeg.slice() });
             } else {
@@ -195,7 +200,7 @@ export const gatewayRoutes = new Hono().get(
           }
           return;
         }
-        const p = take(msg.requestId);
+        const p = takeFrom(gatewayId, msg.requestId);
         if (!p) {
           return;
         }

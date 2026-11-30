@@ -263,12 +263,11 @@ export class Woodshop extends SimSpace {
   }
 
   private offcuts() {
-    const crate = this.place(
+    this.place(
       "plastic_crate_01",
       { x: -0.25, z: -2.12, y: BENCH_TOP, rot: Math.PI / 2 },
       { collide: false },
     );
-    crate.visible = true;
     this.hollowCrate(-0.25, -2.12, modelSize("plastic_crate_01"));
 
     const block = (
