@@ -66,7 +66,7 @@ function ProposalPage() {
           <strong>Actions:</strong> what Klaus can tell the devices to do.
         </li>
       </ul>
-      <ExampleCard title="Woodshop">
+      <ExampleCard title="Home woodshop">
         <ul>
           <li>
             <strong>Devices:</strong> a shop camera, a bench camera, an air
