@@ -32,12 +32,12 @@ We want to pair Klaus with an invested and empowered human, someone who owns the
 
 These users already own cameras, sensors and other devices, make their own purchasing decisions, and have no option for general physical intelligence.
 
-## Anthropic Strategy
+## Why this fits Anthropic
 
 Guiding principals
 
 - Not a point solution to a specific, deep problem. Anthropic makes their money selling API intelligence
-- Not a physical product or one that requires OEMs to behave differently
+- Standards, not hardware partnerships: Anthropic shouldn't be in the business of working with lots of hardware manufacturers. It builds the standards and the general intelligence that can connect to any device, so it isn't the bottleneck for each one.
 - Pairs with an invested, empowered human with substantial role flexibility (see Claude Code x Software Engineer). Not a single job function or task. (Also see #1, Anthropic sells intelligence not solutions, modulo Ode)
 - Not a profit center in itself (i.e. get people to upgrade to the Ultra plan directly for the harness), but drives individual and especially enterprise API use.
 

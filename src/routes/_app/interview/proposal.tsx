@@ -92,6 +92,46 @@ function ProposalPage() {
         agent.
       </p>
 
+      <h2>Why this fits Anthropic</h2>
+      <p>Guiding principles:</p>
+      <ul>
+        <li>
+          <strong>Sell intelligence, not point solutions.</strong> Spaces is a
+          general harness, not a vertical computer-vision product. Each new job
+          it takes on means more model usage, not more product to build.
+        </li>
+        <li>
+          <strong>Standards, not hardware partnerships.</strong> Anthropic
+          shouldn’t be in the business of working with lots of hardware
+          manufacturers. It builds the standards and the general intelligence
+          that can connect to any device, so it isn’t the bottleneck for each
+          one.
+        </li>
+        <li>
+          <strong>Pair with an empowered human.</strong> Like Claude Code with
+          software engineers, Spaces serves a person with a flexible role, not a
+          single job function or task.
+        </li>
+        <li>
+          <strong>Not a profit center on its own.</strong> The goal isn’t plan
+          upgrades for the harness. Success is measured in API demand from
+          individuals and especially businesses.
+        </li>
+      </ul>
+      <p>
+        There’s an enormous product overhang even with today’s text and image
+        intelligence. Spaces exists to create demand for physical intelligence
+        as the capability arrives, and to pull OEMs, other labs and developers
+        toward a common way of exposing devices to models, the way MCP did for
+        software tools. (“Standard” is used loosely here. Part of the point of
+        general intelligence is that it can work without one.)
+      </p>
+      <p>
+        Trust matters too. A model watching your home or business is a far more
+        intimate product than a chatbot, and Anthropic’s safety posture is a
+        real advantage when someone is deciding which lab to let in.
+      </p>
+
       <h2>What it does</h2>
       <p>
         Examples from the prototype’s two spaces, a woodshop and an apartment:
@@ -198,44 +238,6 @@ function ProposalPage() {
           leaves the space just to be stored.
         </li>
       </ul>
-
-      <h2>Why Anthropic</h2>
-      <p>Guiding principles:</p>
-      <ul>
-        <li>
-          <strong>Sell intelligence, not point solutions.</strong> Spaces is a
-          general harness, not a vertical computer-vision product. Each new job
-          it takes on means more model usage, not more product to build.
-        </li>
-        <li>
-          <strong>No hardware, and no waiting on OEMs.</strong> It works with
-          devices people already own. The device protocol makes it cheap for
-          OEMs to opt in, but nothing depends on them doing so.
-        </li>
-        <li>
-          <strong>Pair with an empowered human.</strong> Like Claude Code with
-          software engineers, Spaces serves a person with a flexible role, not a
-          single job function or task.
-        </li>
-        <li>
-          <strong>Not a profit center on its own.</strong> The goal isn’t plan
-          upgrades for the harness. Success is measured in API demand from
-          individuals and especially businesses.
-        </li>
-      </ul>
-      <p>
-        There’s an enormous product overhang even with today’s text and image
-        intelligence. Spaces exists to create demand for physical intelligence
-        as the capability arrives, and to pull OEMs, other labs and developers
-        toward a common way of exposing devices to models, the way MCP did for
-        software tools. (“Standard” is used loosely here. Part of the point of
-        general intelligence is that it can work without one.)
-      </p>
-      <p>
-        Trust matters too. A model watching your home or business is a far more
-        intimate product than a chatbot, and Anthropic’s safety posture is a
-        real advantage when someone is deciding which lab to let in.
-      </p>
 
       <h2>Taken to its full potential</h2>
       <ul>
