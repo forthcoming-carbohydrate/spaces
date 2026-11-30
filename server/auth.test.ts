@@ -16,6 +16,7 @@ const app = new Hono()
       minCheckMs: MIN_CHECK_MS,
     }),
   )
+  .get("/api/health", (c) => c.json({ ok: true }))
   .get("/api/secret", (c) => c.text("secret"));
 
 const login = (accessCode: string) =>
@@ -34,6 +35,10 @@ describe("access code auth", () => {
   test("rejects requests without a session", async () => {
     expect((await app.request("/api/secret")).status).toBe(401);
     expect((await app.request("/api/auth/session")).status).toBe(401);
+  });
+
+  test("serves the healthcheck without a session", async () => {
+    expect((await app.request("/api/health")).status).toBe(200);
   });
 
   test("rejects a wrong access code without setting a cookie", async () => {

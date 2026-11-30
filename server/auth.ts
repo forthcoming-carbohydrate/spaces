@@ -13,6 +13,8 @@ const ACCESS_CODE_HASH =
 
 export const SESSION_COOKIE = "klaus_session";
 export const LOGIN_PATH = "/api/auth/login";
+// Railway's healthcheck calls this without a session before routing traffic.
+const HEALTH_PATH = "/api/health";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 // Without SESSION_SECRET, sessions are signed with a per-process key, so a
@@ -42,7 +44,7 @@ async function isValidSession(token: string | undefined) {
 }
 
 export const requireSession = createMiddleware(async (c, next) => {
-  if (c.req.path === LOGIN_PATH) {
+  if (c.req.path === LOGIN_PATH || c.req.path === HEALTH_PATH) {
     return next();
   }
   if (!(await isValidSession(getCookie(c, SESSION_COOKIE)))) {
