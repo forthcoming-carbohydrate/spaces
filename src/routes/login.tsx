@@ -1,44 +1,48 @@
 import { useMutation } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
 import { KlausMark } from "@/components/klaus-mark";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { loginSchema } from "@/lib/auth-schema";
 import type { LoginInput } from "@/lib/auth-schema";
 
+// Only same-site paths, so a crafted link can't send someone elsewhere after
+// they sign in ("//host" is protocol-relative, hence the second check).
+const searchSchema = z.object({
+  redirect: z
+    .string()
+    .refine((path) => path.startsWith("/") && !path.startsWith("//")),
+});
+
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: unknown): { redirect?: string } => {
+    const parsed = searchSchema.safeParse(search);
+    return parsed.success ? parsed.data : {};
+  },
   component: LoginPage,
 });
 
-type FieldErrors = Partial<Record<keyof LoginInput, Array<string>>>;
-
 function LoginPage() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [showCode, setShowCode] = useState(false);
+  const [fieldError, setFieldError] = useState<string>();
+  const { redirect } = Route.useSearch();
+  const router = useRouter();
 
-  const navigate = useNavigate();
   const login = useMutation({
     mutationFn: async (input: LoginInput) => {
       const res = await api.auth.login.$post({ json: input });
-      if (!res.ok) {
-        throw new Error("Sign in failed. Check your details and try again.");
+      if (res.status === 401) {
+        throw new Error("That access code isn't right.");
       }
-      return res.json();
+      if (!res.ok) {
+        throw new Error("Couldn't sign in. Try again.");
+      }
     },
-    onSuccess: () => navigate({ to: "/" }),
+    onSuccess: () => router.history.push(redirect ?? "/"),
   });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -46,120 +50,85 @@ function LoginPage() {
     const form = new FormData(event.currentTarget);
     const parsed = loginSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) {
-      setErrors(z.flattenError(parsed.error).fieldErrors);
+      setFieldError(z.flattenError(parsed.error).fieldErrors.accessCode?.[0]);
       return;
     }
-    setErrors({});
+    setFieldError(undefined);
     login.mutate(parsed.data);
   }
 
-  const clearError = (field: keyof LoginInput) => () =>
-    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  const error = fieldError ?? (login.isError ? login.error.message : undefined);
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-muted/40 px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="flex items-center justify-center gap-2 font-heading text-2xl">
-          <KlausMark />
+    <main className="flex min-h-svh flex-col items-center justify-center px-4 pb-[12vh]">
+      <div className="w-full max-w-sm">
+        <h1 className="mb-8 flex items-center justify-center gap-3 font-heading text-4xl font-normal tracking-tight">
+          <KlausMark className="size-9" />
           Klaus
-        </div>
+        </h1>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Sign in</CardTitle>
-            <CardDescription>
-              Enter your email and password to continue.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {login.isSuccess ? (
-              <output className="flex items-center gap-2 text-sm">
-                <CheckCircle2 className="size-4 text-green-600" aria-hidden />
-                Signed in as {login.data.user.email}
-              </output>
-            ) : (
-              <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby="email-error"
-                    onInput={clearError("email")}
-                  />
-                  <FieldError id="email-error" messages={errors.email} />
-                </div>
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="rounded-2xl border bg-card px-4 pt-4 pb-3 shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_oklch(0_0_0/4%)] transition-colors focus-within:border-ring/60"
+        >
+          <label
+            htmlFor="accessCode"
+            className="block text-sm text-muted-foreground"
+          >
+            Access code
+          </label>
+          <div className="mt-1 flex items-center gap-2">
+            <input
+              id="accessCode"
+              name="accessCode"
+              type={showCode ? "text" : "password"}
+              autoComplete="current-password"
+              autoFocus
+              spellCheck={false}
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-base outline-none placeholder:text-muted-foreground/70"
+              placeholder="Enter your access code"
+              aria-invalid={Boolean(error)}
+              aria-describedby="access-code-error"
+              onInput={() => {
+                setFieldError(undefined);
+                login.reset();
+              }}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="rounded-full text-muted-foreground"
+              onClick={() => setShowCode((v) => !v)}
+              aria-label={showCode ? "Hide access code" : "Show access code"}
+            >
+              {showCode ? <EyeOff /> : <Eye />}
+            </Button>
+            <Button
+              type="submit"
+              size="icon"
+              className="rounded-full"
+              disabled={login.isPending || login.isSuccess}
+              aria-label="Sign in"
+            >
+              {login.isPending ? (
+                <Loader2 className="animate-spin" aria-hidden />
+              ) : (
+                <ArrowRight />
+              )}
+            </Button>
+          </div>
+        </form>
 
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="current-password"
-                      className="pr-10"
-                      aria-invalid={Boolean(errors.password)}
-                      aria-describedby="password-error"
-                      onInput={clearError("password")}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
-                      aria-label={
-                        showPassword ? "Hide password" : "Show password"
-                      }
-                    >
-                      {showPassword ? (
-                        <EyeOff className="size-4" />
-                      ) : (
-                        <Eye className="size-4" />
-                      )}
-                    </button>
-                  </div>
-                  <FieldError id="password-error" messages={errors.password} />
-                </div>
-
-                {login.isError && (
-                  <p className="text-sm text-destructive" role="alert">
-                    {login.error.message}
-                  </p>
-                )}
-
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={login.isPending}
-                >
-                  {login.isPending && (
-                    <Loader2 className="size-4 animate-spin" aria-hidden />
-                  )}
-                  Sign in
-                </Button>
-              </form>
-            )}
-          </CardContent>
-        </Card>
+        <p
+          id="access-code-error"
+          role="alert"
+          className="mt-3 text-center text-sm text-destructive empty:hidden"
+        >
+          {error}
+        </p>
       </div>
     </main>
-  );
-}
-
-function FieldError({
-  id,
-  messages,
-}: {
-  id: string;
-  messages: Array<string> | undefined;
-}) {
-  return (
-    <p id={id} className="text-sm text-destructive empty:hidden">
-      {messages?.[0]}
-    </p>
   );
 }
