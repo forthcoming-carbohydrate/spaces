@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SimulationHost } from "@/components/simulation";
 import {
@@ -6,8 +6,19 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { api } from "@/lib/api";
 
 export const Route = createFileRoute("/_app")({
+  beforeLoad: async ({ location }) => {
+    const res = await api.auth.session.$get();
+    if (!res.ok) {
+      redirect({
+        to: "/login",
+        search: { redirect: location.href },
+        throw: true,
+      });
+    }
+  },
   component: AppLayout,
 });
 

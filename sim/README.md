@@ -56,10 +56,15 @@ POST /api/devices/:deviceId/tools/:tool       {args}
 ALL  /api/devices/:deviceId/mcp               MCP (streamable HTTP)
 ```
 
+Every API route except `/api/auth/login` needs the session cookie that login
+sets, so sign in first with the access code:
+
 ```sh
-curl -X POST localhost:3000/api/devices/vacuum/tools/clean \
+curl -c cookies.txt -X POST localhost:3000/api/auth/login \
+  -H 'content-type: application/json' -d '{"accessCode":"<access code>"}'
+curl -b cookies.txt -X POST localhost:3000/api/devices/vacuum/tools/clean \
   -H 'content-type: application/json' -d '{"args":{"room":"Kitchen"}}'
-curl -X POST localhost:3000/api/devices/arm/tools/pick \
+curl -b cookies.txt -X POST localhost:3000/api/devices/arm/tools/pick \
   -H 'content-type: application/json' -d '{"args":{"object":"walnut"}}'
 ```
 

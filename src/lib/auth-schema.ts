@@ -1,9 +1,21 @@
 import { z } from "zod";
 
-// Shared by the Hono server (request validation) and the React client (form validation).
+export const ACCESS_CODE_GROUP = 3;
+export const ACCESS_CODE_LENGTH = ACCESS_CODE_GROUP * 2;
+
+export const accessCodeChars = (text: string) =>
+  text.toLowerCase().replaceAll(/[^a-z0-9]/g, "");
+
+export const formatAccessCode = (chars: string) =>
+  `${chars.slice(0, ACCESS_CODE_GROUP)}-${chars.slice(ACCESS_CODE_GROUP)}`;
+
+// Shared by the Hono server (request validation) and the React client.
 export const loginSchema = z.object({
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  accessCode: z
+    .string()
+    .transform(accessCodeChars)
+    .pipe(z.string().length(ACCESS_CODE_LENGTH, "Enter all six characters"))
+    .transform(formatAccessCode),
 });
 
-export type LoginInput = z.infer<typeof loginSchema>;
+export type LoginInput = z.input<typeof loginSchema>;
