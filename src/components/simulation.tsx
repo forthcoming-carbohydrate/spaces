@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { ChevronUp, PanelRightOpen } from "lucide-react";
 import {
   useCallback,
@@ -190,7 +191,11 @@ export function SimulationHost() {
       title="Device simulator"
       aria-hidden={mode === "hidden"}
       tabIndex={mode === "hidden" ? -1 : 0}
-      className={mobile && open ? "z-40 border-0" : "z-10 border-0"}
+      className={cn(
+        "border-0",
+        mobile && open ? "z-40" : "z-10",
+        !mobile && mode === "panel" && "border-l border-black",
+      )}
       style={style}
     />
   );
@@ -221,7 +226,7 @@ export function SimulationHost() {
       <aside
         ref={setAside}
         aria-label="Device simulator"
-        className="sticky top-0 h-svh shrink-0 border-l bg-[#f4f1ec]"
+        className="sticky top-0 h-svh shrink-0 border-l border-black bg-[#f4f1ec]"
         style={{ width: showPanel ? PANEL_WIDTH : RAIL_WIDTH }}
       >
         {!showPanel && (
