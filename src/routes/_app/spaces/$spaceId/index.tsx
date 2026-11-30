@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Ellipsis,
+  Hand,
   Pencil,
   Plus,
   Trash2,
@@ -428,7 +429,6 @@ function SpaceDeviceRow({
 }) {
   const { data: status } = useDeviceStatus(device.id);
   const remove = useRemoveDeviceFromSpace(space.id);
-  const update = useUpdateSpace(space.id);
   const info = status?.info;
   const actions = status?.actions ?? [];
   const operable = space.operableDeviceIds.includes(device.id);
@@ -450,25 +450,15 @@ function SpaceDeviceRow({
             {info.manufacturer} {info.model} · SN {info.serialNumber}
           </span>
         )}
-        {(actions.length > 0 || operable) && (
-          <label className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={operable}
-              disabled={update.isPending}
-              onChange={() =>
-                update.mutate({
-                  operableDeviceIds: operable
-                    ? space.operableDeviceIds.filter((id) => id !== device.id)
-                    : [...space.operableDeviceIds, device.id],
-                })
-              }
-              className="size-3.5 accent-foreground"
-            />
-            Klaus can operate it
-            {actions.length > 0 &&
-              ` (${actions.map((a) => a.description).join(", ")})`}
-          </label>
+        {operable && (
+          <span className="mt-0.5 flex items-start gap-1.5 text-xs text-muted-foreground">
+            <Hand className="mt-px size-3.5 shrink-0" aria-hidden />
+            <span>
+              Klaus can operate it
+              {actions.length > 0 &&
+                ` (${actions.map((a) => a.description.replace(/\.$/, "")).join(", ")})`}
+            </span>
+          </span>
         )}
       </span>
       <span className="relative flex min-w-7 shrink-0 justify-center">
