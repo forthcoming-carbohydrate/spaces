@@ -16,7 +16,7 @@ We want to bring zero-shot physical intelligence to everyone, not only to those 
 
 ![Devices and owner instructions feed into a Klaus Space, which produces findings and actions](../public/proposal/klaus-space-diagram.png)
 
-A Klaus Space is a physical place, such as a workshop, a home or a studio, connected to Klaus. It's made up of:
+A Klaus Space is a digital companion to a physical space, such as a workshop, a home or a studio. It's made up of:
 
 - **Devices:** the cameras, sensors and connected machines in the place. Each device describes its readings and the actions it supports.
 - **Instructions:** the owner's standing guidance in plain language: how the place runs, its rules, and what to watch for.

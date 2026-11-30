@@ -45,8 +45,8 @@ function ProposalPage() {
         className="mb-5 w-full rounded-lg"
       />
       <p>
-        A Klaus Space is a physical place, such as a workshop, a home or a
-        studio, connected to Klaus. It’s made up of:
+        A Klaus Space is a digital companion to a physical space, such as a
+        workshop, a home or a studio. It’s made up of:
       </p>
       <ul>
         <li>
