@@ -66,11 +66,10 @@ function ProposalPage() {
           <strong>Actions:</strong> what Klaus can tell the devices to do.
         </li>
       </ul>
+
+      <h2>Safety</h2>
       <p>
-        Every Space is governed by the Klaus Space Guidelines, which rule out
-        uses such as watching people without consent. Each new Space is checked
-        against them before it’s created, and the owner agrees to them. Spaces
-        are available publicly to everyone who uses Klaus.
+        <em>Placeholder: safety section to come.</em>
       </p>
 
       <h2>Who it’s for</h2>

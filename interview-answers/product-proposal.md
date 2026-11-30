@@ -23,7 +23,9 @@ A Klaus Space is a digital companion to a physical space, such as a workshop, a 
 - **Findings:** what Klaus has noticed, each tied to the device that saw it and the time it happened.
 - **Actions:** what Klaus can tell the devices to do.
 
-Every Space is governed by the Klaus Space Guidelines, which rule out uses such as watching people without consent. Each new Space is checked against them before it's created, and the owner agrees to them. Spaces are available publicly to everyone who uses Klaus.
+## Safety
+
+_Placeholder: safety section to come._
 
 ## Who it's for
 
