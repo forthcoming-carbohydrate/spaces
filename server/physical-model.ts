@@ -277,7 +277,7 @@ export class ClaudeFrameReasoner implements FrameReasoner {
   async judge(reading: FrameReading) {
     const response = await this.client.beta.messages.parse(
       {
-        model: "claude-opus-5-5",
+        model: "claude-sonnet-5-5",
         max_tokens: 4000,
         output_config: {
           effort: "low",
