@@ -6,12 +6,10 @@ investigate problems, direct automation, and complete digital work grounded in
 what's happening in the room.
 
 This repo holds the capability prediction, the product proposal, and a working
-prototype (code name Klaus). The same two documents are pages in the app, at
-`/interview/capability` and `/interview/proposal`.
+prototype (code name Klaus).
 
 - [Model capability](#model-capability)
 - [Product proposal](#product-proposal)
-- [Running the prototype](#running-the-prototype)
 
 ---
 
@@ -308,75 +306,3 @@ An OEM partnership would tie Spaces to one vendor's hardware and roadmap, which
 is exactly the siloing owners suffer from today. Owners have mixed fleets.
 Spaces is valuable because it sees across all of them, and OEMs can still opt
 in through the protocol.
-
----
-
-# Running the prototype
-
-## Stack
-
-- **Runtime / package manager:** Bun
-- **Language:** TypeScript (strict)
-- **Client:** React + Vite, TanStack Router (file-based) + TanStack Query
-- **UI:** Tailwind CSS + shadcn/ui, Lucide icons
-- **Server:** Hono, typed client via Hono RPC
-- **Validation:** Zod (schemas shared by client and server)
-- **Agent:** Claude Managed Agents (`agents/`, `environments/`, `skills/`)
-- **Simulator:** three.js + Rapier (see [sim/README.md](sim/README.md))
-
-## Getting started
-
-```sh
-bun install
-bun run dev        # Hono API on :3000 + Vite on :5173 (proxies /api)
-```
-
-Open http://localhost:5173 and sign in with the access code. The hardware
-simulator runs inside the app (`/simulation`) and on its own at
-http://localhost:5173/sim/.
-
-Environment variables (`.env`):
-
-| Variable               | What it does                                                           |
-| ---------------------- | ---------------------------------------------------------------------- |
-| `ANTHROPIC_API_KEY`    | Used by the assistant, the new-space wizard and the guidelines check   |
-| `SESSION_SECRET`       | Signs session cookies; without it a server restart signs everyone out  |
-| `KLAUS_SCRIPTED_SETUP` | `1` runs the new-space wizard and guidelines check on scripted answers |
-| `PORT`, `VITE_PORT`    | API and client ports, to run a second copy side by side                |
-
-## Scripts
-
-| Command         | What it does                                             |
-| --------------- | -------------------------------------------------------- |
-| `bun run dev`   | Runs API and client dev servers together                 |
-| `bun run build` | Builds the client into `dist/`                           |
-| `bun run start` | Serves the API and the built client from one Bun process |
-| `bun run lint`  | Oxlint with `@cloudflare/oxlint-config`                  |
-| `bun run test`  | Unit tests (a fake assistant; no API calls)              |
-| `bun check`     | Type check (built into Bun)                              |
-| `bun fmt`       | Format (built into Bun)                                  |
-
-## Layout
-
-```
-server/app.ts               Hono routes; exports AppType for the RPC client
-server/index.ts             Bun entry; serves dist/ in production
-server/auth.ts              Access-code login and session cookie
-server/agent.ts             The space assistant, a Managed Agents session per chat
-server/spaces.ts            Spaces, conversations and findings API
-server/watcher.ts           Runs the physical model per camera and stores its outputs as findings
-server/physical-model.ts    Stands in for the predicted capability by sampling frames for Claude
-server/space-mcp.ts         Read-only MCP server for a space
-server/gateway.ts           Device hub: gateway socket to hardware
-server/devices.ts           Device API and per-device MCP endpoints
-server/hardware.ts          Device library: hardware types and their MCP tools
-server/setup.ts             New-space wizard API, driven by the agent's new-space skill
-src/routes/                 TanStack Router file routes
-src/lib/api.ts              Typed Hono RPC client
-src/lib/device-protocol.ts  Contract between hardware gateways and Klaus
-src/components/ui/          shadcn/ui components
-agents/, environments/      Managed Agents resources, applied by CI on merge to main
-skills/new-space/           The skill the agent follows in the wizard
-policy/                     Klaus Space Guidelines, checked before a space is created
-sim/                        Hardware simulator (stands in for real spaces)
-```
