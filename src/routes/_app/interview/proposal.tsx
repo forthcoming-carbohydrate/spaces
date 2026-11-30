@@ -91,9 +91,10 @@ function ProposalPage() {
         </Example>
         <Example number={2} title="Humidity">
           <p>
-            Klaus checks the shop’s humidity against what the plan says the
-            walnut needs. When it drifts out of range, Klaus turns on the
-            dehumidifier.
+            Klaus tracks the shop’s air humidity against the range the plan
+            gives for the walnut. When the air is consistently out of range,
+            Klaus warns the woodworker to check the moisture content of the
+            boards before cutting.
           </p>
         </Example>
         <Example number={3} title="Following the plan">
@@ -114,9 +115,13 @@ function ProposalPage() {
 
       <h2>Who it’s for</h2>
       <p>
-        We want to pair Klaus with an invested and empowered human, someone who
-        owns the outcome of a physical space and is free to change how it’s run.
-        That’s why we start with:
+        The product aim is to bring the physical intelligence API into Klaus
+        and get millions of people using physical intelligence.
+      </p>
+      <p>
+        Our ICP is empowered humans: a solo person who owns a physical space and
+        is free to change it. We start with consumers in their homes and with
+        small businesses:
       </p>
       <ul>
         <li>
@@ -129,13 +134,6 @@ function ProposalPage() {
           space is the business.
         </li>
       </ul>
-      <p>
-        These users already own cameras, sensors and other devices, make their
-        own purchasing decisions, and have no option for general physical
-        intelligence. They’re the Spaces equivalent of the software engineer who
-        adopted Claude Code: one person who can reshape their own work around an
-        agent.
-      </p>
 
       <h2>Why this fits Anthropic</h2>
       <p>Guiding principles:</p>
