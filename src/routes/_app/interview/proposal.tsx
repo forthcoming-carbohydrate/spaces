@@ -11,9 +11,9 @@ function ProposalPage() {
       <h1>Product proposal</h1>
       <p>
         We’re happy to announce Klaus Spaces, bringing frontier intelligence to
-        the entire physical world. Klaus Spaces give Klaus the ability to
-        investigate problems, direct automation, and act proactively on what’s
-        happening in the room.
+        the physical world. Klaus Spaces give Klaus the ability to investigate
+        problems, direct automation, and act proactively on what’s happening in
+        the room.
       </p>
       <p>
         Owners connect their existing setup to a persistent workspace: cameras
