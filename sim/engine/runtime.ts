@@ -47,7 +47,6 @@ export class Runtime {
   gateways = new Map<string, Gateway>();
   active!: SimSpace;
   viewing: string | null = null;
-  timeScale = 1;
   // "panel" shows only the device list, and "hidden" draws nothing but
   // requested camera stills.
   mode: SimMode = "full";
@@ -260,7 +259,7 @@ export class Runtime {
     const dt = Math.min(Math.max(now - this.last, 0) / 1000, 0.1);
     this.last = now;
     for (const space of this.spaces) {
-      space.step(dt * this.timeScale);
+      space.step(dt);
     }
     this.takeStills();
     if (this.mode !== "hidden" && !document.hidden) {

@@ -339,20 +339,6 @@ function WorldBar({ rt }: { rt: Runtime }) {
           </button>
         ))}
       </div>
-      <div className="speed" role="group" aria-label="Simulation speed">
-        {[1, 4].map((s) => (
-          <button
-            type="button"
-            key={s}
-            className={rt.timeScale === s ? "chip active" : "chip"}
-            onClick={() => {
-              rt.timeScale = s;
-            }}
-          >
-            {s}×
-          </button>
-        ))}
-      </div>
       {space.worldActions().map((action) => {
         const Icon = worldActionIcon.get(action.id);
         return (
