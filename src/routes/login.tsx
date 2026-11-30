@@ -65,6 +65,11 @@ function LoginPage() {
         >
           Access code
         </p>
+        {!window.isSecureContext && (
+          <p role="alert" className="mb-4 text-center text-sm text-destructive">
+            Open this page over HTTPS to sign in.
+          </p>
+        )}
         <AccessCodeInput
           key={attempt}
           value={code}
@@ -75,7 +80,9 @@ function LoginPage() {
             }
           }}
           onComplete={(next) => login.mutate(next)}
-          disabled={login.isPending || login.isSuccess}
+          disabled={
+            !window.isSecureContext || login.isPending || login.isSuccess
+          }
           invalid={login.isError}
           labelledBy="access-code-label"
           describedBy="access-code-status"
