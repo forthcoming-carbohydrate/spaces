@@ -1,14 +1,14 @@
 > **WORK IN PROGRESS**
 
-# Claude Spaces
+# Product proposal
 
-Claude Spaces is an AI workspace for people who have ownership over physical spaces. It gives Claude direct, persistent access to a physical environment, so it investigate problems, direct automation, and complete digital work grounded in what's happening in the physical world.
+We're happy to announce Klaus Spaces, bringing frontier intelligence to the entire physical world. Klaus Spaces give Klaus the ability to investigate problems, direct automation, and act proactively on what's happening in the room.
 
 Owners connect their existing setup to a persistent workspace: cameras or other sensors, plus their typical tools and MCPs (documents, APIs, etc.).
 
 ## Who it's for
 
-**Ideal customer profile:** we want to pair with an invested and empowered human. That's why we start with small businesses and homes (homeowners, or people with private home spaces).
+**Ideal customer profile:** we want to pair Klaus with an invested and empowered human. That's why we start with small businesses and homes (homeowners, or people with private home spaces).
 
 ## Anthropic Strategy
 

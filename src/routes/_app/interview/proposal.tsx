@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { InterviewPage, Status } from "@/components/interview-page";
+import { InterviewPage } from "@/components/interview-page";
 
 export const Route = createFileRoute("/_app/interview/proposal")({
   component: ProposalPage,
@@ -8,13 +8,12 @@ export const Route = createFileRoute("/_app/interview/proposal")({
 function ProposalPage() {
   return (
     <InterviewPage>
-      <h1>Claude Spaces</h1>
-      <Status>Product proposal · Draft</Status>
+      <h1>Product proposal</h1>
       <p>
-        Claude Spaces is an AI workspace for people who own physical spaces. It
-        gives Claude direct, persistent access to a physical environment, so it
-        can investigate problems, direct automation, and complete digital work
-        grounded in what’s happening in the room.
+        We’re happy to announce Klaus Spaces, bringing frontier intelligence to
+        the entire physical world. Klaus Spaces give Klaus the ability to
+        investigate problems, direct automation, and act proactively on what’s
+        happening in the room.
       </p>
       <p>
         Owners connect their existing setup to a persistent workspace: cameras
@@ -51,13 +50,13 @@ function ProposalPage() {
       </ul>
       <p>
         Meanwhile, the digital work around a space (ordering, logging,
-        scheduling, customer email, insurance) lives in tools Claude already
+        scheduling, customer email, insurance) lives in tools Klaus already
         uses, cut off from what’s happening on the floor.
       </p>
 
       <h2>Who it’s for</h2>
       <p>
-        <strong>Ideal customer profile:</strong> we want to pair Claude with an
+        <strong>Ideal customer profile:</strong> we want to pair Klaus with an
         invested and empowered human, someone who owns the outcome for a space
         and is free to change how it’s run. That’s why we start with:
       </p>
@@ -88,22 +87,22 @@ function ProposalPage() {
       <ul>
         <li>
           <strong>Investigate.</strong> “Why did air quality spike this
-          afternoon?” Claude checks the shop camera’s history, sees the table
-          saw ran with the dust collector off, and answers with the frames to
-          prove it.
+          afternoon?” Klaus checks the shop camera’s history, sees the table saw
+          ran with the dust collector off, and answers with the frames to prove
+          it.
         </li>
         <li>
-          <strong>Anticipate.</strong> Claude notices a walnut offcut left on
-          the saw table before the next cut, or crumbs building up around the
+          <strong>Anticipate.</strong> Klaus notices a walnut offcut left on the
+          saw table before the next cut, or crumbs building up around the
           kitchen counter, and raises it before it becomes a problem.
         </li>
         <li>
-          <strong>Act.</strong> Claude sends the robot vacuum to the kitchen, or
+          <strong>Act.</strong> Klaus sends the robot vacuum to the kitchen, or
           has the bench arm clear the offcut, using actions the devices describe
           themselves.
         </li>
         <li>
-          <strong>Do the digital work.</strong> Claude reorders sandpaper when
+          <strong>Do the digital work.</strong> Klaus reorders sandpaper when
           the bin looks empty, logs hours against a commission, or drafts an
           insurance claim with photos of the leak.
         </li>
@@ -121,7 +120,7 @@ function ProposalPage() {
           app on a hub, a mini PC or a spare phone) finds cameras and devices on
           the local network and connects them to a Space over a single protocol.
           Each device announces itself along with its actions and their
-          parameters, so Claude can call them as tools without any
+          parameters, so Klaus can call them as tools without any
           device-specific integration. The prototype’s device protocol is that
           contract.
         </li>
@@ -134,12 +133,12 @@ function ProposalPage() {
         </li>
         <li>
           <strong>Ask, and be told.</strong> A chat for questions and
-          delegation, plus proactive messages when Claude decides something
-          needs attention, scoped by the owner’s standing instructions.
+          delegation, plus proactive messages when Klaus decides something needs
+          attention, scoped by the owner’s standing instructions.
         </li>
         <li>
           <strong>Tools beyond the room.</strong> Standard MCP connectors, so
-          things Claude observes turn into digital work.
+          things Klaus observes turn into digital work.
         </li>
         <li>
           <strong>Guardrails by default.</strong> Spaces is read-only until the
@@ -155,7 +154,7 @@ function ProposalPage() {
       </p>
       <p>
         <strong>How we’ll know it’s working:</strong> weekly active spaces, the
-        share of Claude-initiated messages that owners act on rather than
+        share of Klaus-initiated messages that owners act on rather than
         dismiss, and the number of distinct jobs per space. Breadth of jobs is
         the thesis, so it’s the metric that matters most.
       </p>
@@ -174,7 +173,7 @@ function ProposalPage() {
           <strong>Latency and uptime.</strong> About 500 ms and roughly two
           nines are fine for noticing and assisting, but not for closing a
           control loop. Devices keep their own low-level control: the vacuum
-          navigates itself, so Claude says “clean the kitchen,” not “turn left.”
+          navigates itself, so Klaus says “clean the kitchen,” not “turn left.”
         </li>
         <li>
           <strong>Memory.</strong> Raw footage won’t fit in context. Space state
@@ -230,7 +229,7 @@ function ProposalPage() {
       <ul>
         <li>
           <strong>An open device protocol.</strong> Any OEM or hobbyist can make
-          a device Claude-ready, just as any developer can write an MCP server
+          a device Klaus-ready, just as any developer can write an MCP server
           today.
         </li>
         <li>
@@ -256,7 +255,7 @@ function ProposalPage() {
           <strong>Surveillance of others.</strong> Employees, guests and
           neighbors are affected but didn’t opt in. In v1, owners attest that
           they control the space, recording is visibly indicated, there is no
-          face recognition or tracking of individuals, and Claude declines to
+          face recognition or tracking of individuals, and Klaus declines to
           operate in spaces the owner doesn’t control.
         </li>
         <li>
@@ -265,10 +264,10 @@ function ProposalPage() {
           devices keep their own safety interlocks.
         </li>
         <li>
-          <strong>Unexpected events.</strong> Claude will see things nobody
-          asked about, such as someone collapsing or a crime in progress. We
-          need a clear policy before launch on what Claude surfaces, to whom,
-          and how it avoids implying it’s a monitoring service.
+          <strong>Unexpected events.</strong> Klaus will see things nobody asked
+          about, such as someone collapsing or a crime in progress. We need a
+          clear policy before launch on what Klaus surfaces, to whom, and how it
+          avoids implying it’s a monitoring service.
         </li>
         <li>
           <strong>Contested uses.</strong> Some uses are legal but sensitive,
