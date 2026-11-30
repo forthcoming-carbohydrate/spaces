@@ -69,28 +69,28 @@ function ProposalPage() {
 
       <h2>Who it’s for</h2>
       <p>
-        <strong>Ideal customer profile:</strong> we want to pair Klaus with an
-        invested and empowered human, someone who owns the outcome for a space
-        and is free to change how it’s run. That’s why we start with:
+        We want to pair Klaus with an invested and empowered human, someone who
+        owns the outcome of a physical space and is free to change how it’s run.
+        That’s why we start with:
       </p>
       <ul>
+        <li>
+          <strong>Homes:</strong> homeowners and people with private spaces they
+          control, where ownership and consent are clear.
+        </li>
         <li>
           <strong>Small businesses:</strong> owner-operated workshops, cafés,
           studios, small retail and clinics. One person wears every hat, and the
           space is the business.
         </li>
-        <li>
-          <strong>Homes:</strong> homeowners and people with private spaces they
-          control, where ownership and consent are clear.
-        </li>
       </ul>
       <p>
-        These users already own cameras and connected devices, make their own
-        purchasing decisions, and will put up with a v1. They’re the Spaces
-        equivalent of the software engineer who adopted Claude Code: one person
-        who can reshape their own work around an agent. We avoid starting in
-        enterprise facilities, where the buyer isn’t the user and every
-        deployment becomes an integration project.
+        These users already own cameras, sensors and other devices, make their
+        own purchasing decisions, and have no option for general physical
+        intelligence. They’re the Spaces equivalent of the software engineer who
+        adopted Claude Code: one person who can reshape their own work around an
+        agent. We avoid starting in enterprise facilities, where the buyer isn’t
+        the user and every deployment becomes an integration project.
       </p>
 
       <h2>What it does</h2>

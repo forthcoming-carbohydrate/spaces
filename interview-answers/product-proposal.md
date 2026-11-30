@@ -25,7 +25,12 @@ A Klaus Space is a digital companion to a physical space, such as a workshop, a 
 
 ## Who it's for
 
-**Ideal customer profile:** we want to pair Klaus with an invested and empowered human. That's why we start with small businesses and homes (homeowners, or people with private home spaces).
+We want to pair Klaus with an invested and empowered human, someone who owns the outcome of a physical space and is free to change how it's run. That's why we start with:
+
+- **Homes:** homeowners and people with private spaces they control, where ownership and consent are clear.
+- **Small businesses:** owner-operated workshops, cafés, studios, small retail and clinics. One person wears every hat, and the space is the business.
+
+These users already own cameras, sensors and other devices, make their own purchasing decisions, and have no option for general physical intelligence.
 
 ## Anthropic Strategy
 
