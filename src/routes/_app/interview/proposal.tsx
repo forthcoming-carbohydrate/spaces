@@ -21,8 +21,7 @@ function ProposalPage() {
         Physical-world intelligence has so far been specialized to individual
         use cases. Autonomous driving, robotics and industrial vision systems
         understand the physical world well, but each one needs its own models,
-        datasets and engineering team. That investment only pays off for
-        problems worth thousands or tens of thousands of dollars.
+        datasets and engineering team.
       </p>
       <p>
         Digital intelligence used to work the same way. Before LLMs, many
@@ -32,10 +31,11 @@ function ProposalPage() {
         building became practical.
       </p>
       <p>
-        We want to do the same for the physical world: bring{" "}
+        We want to bring{" "}
         <Link to="/interview/capability">zero-shot physical intelligence</Link>{" "}
-        to everyone, including the small tasks that were never worth a bespoke
-        system.
+        to everyone, not only to those with their own datasets and engineering
+        teams, starting with individuals and small practitioners at home and in
+        small businesses.
       </p>
 
       <h2>Who it’s for</h2>
