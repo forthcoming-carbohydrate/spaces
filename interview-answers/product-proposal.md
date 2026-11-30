@@ -12,6 +12,25 @@ Digital intelligence used to work the same way. Before LLMs, many problems were 
 
 We want to bring zero-shot physical intelligence to everyone, not only to those with their own datasets and engineering teams, starting with individuals and small practitioners at home and in small businesses.
 
+## The product
+
+> [Placeholder image: diagram of a Klaus Space]
+
+A Klaus Space is a physical place, such as a workshop, a home or a studio, connected to Klaus. It's made up of:
+
+- **Devices:** the cameras, sensors and connected machines in the place. Each device describes its readings and the actions it supports.
+- **Instructions:** the owner's standing guidance in plain language: how the place runs, its rules, and what to watch for.
+- **Findings:** what Klaus has noticed, each tied to the device that saw it and the time it happened.
+- **Actions:** what Klaus can do in the place by calling its devices, such as sending the robot vacuum to the kitchen.
+
+A Space gives Klaus three things it doesn't have in a chat:
+
+- **Proactivity:** Klaus monitors the place continuously and raises findings without being asked.
+- **Reasoning about the place:** Klaus combines what the devices report with the owner's instructions to work out what matters.
+- **The ability to act:** Klaus calls the devices in the place to change it.
+
+Every Space is governed by the Klaus Space Guidelines, which rule out uses such as watching people without consent. Each new Space is checked against them before it's created, and the owner agrees to them. Spaces are available publicly to everyone who uses Klaus.
+
 ## Who it's for
 
 **Ideal customer profile:** we want to pair Klaus with an invested and empowered human. That's why we start with small businesses and homes (homeowners, or people with private home spaces).

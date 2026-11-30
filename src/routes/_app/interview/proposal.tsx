@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { InterviewPage } from "@/components/interview-page";
+import { ImagePlaceholder, InterviewPage } from "@/components/interview-page";
 
 export const Route = createFileRoute("/_app/interview/proposal")({
   component: ProposalPage,
@@ -36,6 +36,53 @@ function ProposalPage() {
         to everyone, not only to those with their own datasets and engineering
         teams, starting with individuals and small practitioners at home and in
         small businesses.
+      </p>
+
+      <h2>The product</h2>
+      <ImagePlaceholder label="diagram of a Klaus Space" />
+      <p>
+        A Klaus Space is a physical place, such as a workshop, a home or a
+        studio, connected to Klaus. It’s made up of:
+      </p>
+      <ul>
+        <li>
+          <strong>Devices:</strong> the cameras, sensors and connected machines
+          in the place. Each device describes its readings and the actions it
+          supports.
+        </li>
+        <li>
+          <strong>Instructions:</strong> the owner’s standing guidance in plain
+          language: how the place runs, its rules, and what to watch for.
+        </li>
+        <li>
+          <strong>Findings:</strong> what Klaus has noticed, each tied to the
+          device that saw it and the time it happened.
+        </li>
+        <li>
+          <strong>Actions:</strong> what Klaus can do in the place by calling
+          its devices, such as sending the robot vacuum to the kitchen.
+        </li>
+      </ul>
+      <p>A Space gives Klaus three things it doesn’t have in a chat:</p>
+      <ul>
+        <li>
+          <strong>Proactivity:</strong> Klaus monitors the place continuously
+          and raises findings without being asked.
+        </li>
+        <li>
+          <strong>Reasoning about the place:</strong> Klaus combines what the
+          devices report with the owner’s instructions to work out what matters.
+        </li>
+        <li>
+          <strong>The ability to act:</strong> Klaus calls the devices in the
+          place to change it.
+        </li>
+      </ul>
+      <p>
+        Every Space is governed by the Klaus Space Guidelines, which rule out
+        uses such as watching people without consent. Each new Space is checked
+        against them before it’s created, and the owner agrees to them. Spaces
+        are available publicly to everyone who uses Klaus.
       </p>
 
       <h2>Who it’s for</h2>

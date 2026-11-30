@@ -17,3 +17,11 @@ export function Status({ children }: { children: string }) {
     </p>
   );
 }
+
+export function ImagePlaceholder({ label }: { label: string }) {
+  return (
+    <div className="mb-5 flex aspect-video items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted px-6 text-center font-sans text-sm text-muted-foreground">
+      Placeholder image: {label}
+    </div>
+  );
+}
