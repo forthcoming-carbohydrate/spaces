@@ -253,13 +253,15 @@ export function useStartConversation() {
   const client = useQueryClient();
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ spaceId, text }: { spaceId: string; text: string }) =>
-      data(
-        api.spaces[":spaceId"].conversations.$post({
-          param: { spaceId },
-          json: { text },
-        }),
-      ),
+    mutationFn: ({ spaceId, text }: { spaceId?: string; text: string }) =>
+      spaceId
+        ? data(
+            api.spaces[":spaceId"].conversations.$post({
+              param: { spaceId },
+              json: { text },
+            }),
+          )
+        : data(api.conversations.$post({ json: { text } })),
     onSuccess: (conversation) => {
       client.setQueryData(keys.conversation(conversation.id), conversation);
       return invalidate(keys.conversations, keys.spaces);

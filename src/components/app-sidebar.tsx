@@ -103,11 +103,8 @@ export function AppSidebar() {
                 <SidebarMenuButton
                   render={
                     <Link
-                      to="/spaces/$spaceId/chat/$chatId"
-                      params={{
-                        spaceId: conversation.spaceId,
-                        chatId: conversation.id,
-                      }}
+                      to="/chat/$chatId"
+                      params={{ chatId: conversation.id }}
                       activeProps={{ "data-active": "" }}
                     />
                   }
@@ -119,7 +116,7 @@ export function AppSidebar() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 className="text-muted-foreground"
-                render={<Link to="/spaces" />}
+                render={<Link to="/chats" />}
               >
                 <span>View all</span>
               </SidebarMenuButton>

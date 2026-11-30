@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { ChatView } from "@/components/chat-view";
 import { Composer } from "@/components/composer";
 import { KlausMark } from "@/components/klaus-mark";
-import { useSpaces } from "@/lib/spaces";
 import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/")({
@@ -22,16 +20,11 @@ function greeting() {
 }
 
 function HomePage() {
-  const { data: spaces } = useSpaces();
-  const [picked, setPicked] = useState<string>();
-  const spaceId = picked ?? spaces?.[0]?.id;
-  const chat = useStartChat(spaceId);
+  const chat = useStartChat();
 
-  if (spaceId && chat.pendingText !== undefined) {
+  if (chat.pendingText !== undefined) {
     return (
       <ChatView
-        spaceId={spaceId}
-        spaceName={spaces?.find((s) => s.id === spaceId)?.name}
         title={chat.pendingText}
         messages={[]}
         pendingText={chat.pendingText}
@@ -51,9 +44,8 @@ function HomePage() {
         <Composer
           autoFocus
           initialText={chat.failedText}
-          placeholder="What's happening in your space?"
+          placeholder="What's happening in your spaces?"
           onSubmit={chat.submit}
-          space={{ value: spaceId, onChange: setPicked }}
         />
         {chat.error && (
           <p className="mt-3 text-sm text-destructive">{chat.error}</p>

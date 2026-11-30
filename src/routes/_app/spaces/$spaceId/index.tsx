@@ -98,8 +98,7 @@ function SpaceView({ space }: { space: Space }) {
   if (chat.pendingText !== undefined) {
     return (
       <ChatView
-        spaceId={space.id}
-        spaceName={space.name}
+        space={space}
         title={chat.pendingText}
         messages={[]}
         pendingText={chat.pendingText}
@@ -342,8 +341,8 @@ function ChatsSection({ spaceId }: { spaceId: string }) {
           {chats.map((c) => (
             <li key={c.id}>
               <Link
-                to="/spaces/$spaceId/chat/$chatId"
-                params={{ spaceId, chatId: c.id }}
+                to="/chat/$chatId"
+                params={{ chatId: c.id }}
                 className="flex items-baseline gap-4 px-1 py-3 hover:bg-accent/40"
               >
                 <span className="min-w-0 flex-1 truncate">{c.title}</span>

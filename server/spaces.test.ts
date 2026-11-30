@@ -595,6 +595,29 @@ describe("conversations", () => {
     ).toHaveLength(1);
   });
 
+  test("a general chat belongs to no space and the agent gets no space", async () => {
+    const res = await call<Conversation>("POST", "/conversations", {
+      text: "What's going on?",
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.spaceId).toBeNull();
+    expect(assistant.turns[0]).toMatchObject({ space: null, devices: [] });
+
+    const replied = await call<Conversation>(
+      "POST",
+      `/conversations/${res.body.id}/messages`,
+      { text: "And now?" },
+    );
+    expect(replied.status).toBe(200);
+    expect(assistant.turns[1]).toMatchObject({
+      space: null,
+      sessionId: "sesn-1",
+    });
+    expect(
+      (await call<Array<ConversationSummary>>("GET", "/conversations")).body,
+    ).toMatchObject([{ id: res.body.id, spaceId: null }]);
+  });
+
   test("without an agent, chats explain how to set one up", async () => {
     const bare = new Hono()
       .basePath("/api")

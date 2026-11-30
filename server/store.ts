@@ -59,7 +59,7 @@ export interface ConversationStore {
   }): Promise<Array<ConversationSummary>>;
   getConversation(id: string): Promise<Conversation | undefined>;
   createConversation(
-    spaceId: string,
+    spaceId: string | null,
     messages: Array<Message>,
     sessionId?: string,
   ): Promise<Conversation>;
@@ -322,7 +322,7 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
   }
 
   async createConversation(
-    spaceId: string,
+    spaceId: string | null,
     messages: Array<Message>,
     sessionId?: string,
   ) {
@@ -368,8 +368,8 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
     return structuredClone(space);
   }
 
-  private touch(spaceId: string, at: number) {
-    const space = this.spaces.get(spaceId);
+  private touch(spaceId: string | null, at: number) {
+    const space = spaceId === null ? undefined : this.spaces.get(spaceId);
     if (space) {
       space.updatedAt = at;
     }

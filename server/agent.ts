@@ -9,7 +9,7 @@ import type { SpaceFile } from "./space-files";
 import type { ToolOutput, Toolbox } from "./space-tools";
 
 export type AgentTurn = {
-  space: Space;
+  space: Space | null;
   devices: Array<DeviceSnapshot>;
   history: Array<Message>;
   sessionId?: string;
@@ -76,6 +76,23 @@ function devicesSection(devices: Array<DeviceSnapshot>, capturedAt: Date) {
   ].join("\n");
 }
 
+function generalContext(history: Array<Message>) {
+  const lines = [
+    "This chat isn't about one space, so no device files are mounted. Call list_spaces to see the user's spaces, then use the live tools to look at the ones the user asks about.",
+  ];
+  if (history.length > 0) {
+    lines.push(transcript(history));
+  }
+  return lines.join("\n\n");
+}
+
+function transcript(history: Array<Message>) {
+  const lines = history
+    .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.text}`)
+    .join("\n");
+  return `Conversation so far:\n${lines}`;
+}
+
 export function spaceContext(
   space: Space,
   devices: Array<DeviceSnapshot>,
@@ -88,10 +105,7 @@ export function spaceContext(
     devicesSection(devices, capturedAt),
   ];
   if (history.length > 0) {
-    const transcript = history
-      .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.text}`)
-      .join("\n");
-    lines.push(`Conversation so far:\n${transcript}`);
+    lines.push(transcript(history));
   }
   return lines.join("\n\n");
 }
@@ -127,7 +141,7 @@ export class ManagedAgentAssistant implements Assistant {
   }
 
   private async createSession(
-    space: Space,
+    space: Space | null,
     files: Array<SpaceFile>,
     title: string,
   ) {
@@ -149,7 +163,7 @@ export class ManagedAgentAssistant implements Assistant {
         },
         environment_id: this.environmentId,
         title,
-        metadata: { spaceId: space.id },
+        metadata: space ? { spaceId: space.id } : {},
         budget: {
           type: "limit",
           max_list_cost: { amount: SESSION_BUDGET_CENTS, currency: "USD" },
@@ -213,7 +227,7 @@ export class ManagedAgentAssistant implements Assistant {
       const session = await this.createSession(
         space,
         spaceFiles(devices, capturedAt),
-        `${space.name}: ${text.slice(0, 60)}`,
+        `${space?.name ?? "Chat"}: ${text.slice(0, 60)}`,
       );
       sessionId = session.id;
       // The API only accepts a system.message as the last event in a request.
@@ -222,7 +236,9 @@ export class ManagedAgentAssistant implements Assistant {
         content: [
           {
             type: "text",
-            text: spaceContext(space, devices, history, capturedAt),
+            text: space
+              ? spaceContext(space, devices, history, capturedAt)
+              : generalContext(history),
           },
         ],
       });
