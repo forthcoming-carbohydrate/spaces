@@ -1,3 +1,4 @@
+import { useNavigate } from "@tanstack/react-router";
 import { ChevronUp, PanelRightOpen } from "lucide-react";
 import {
   useCallback,
@@ -116,6 +117,7 @@ const HIDDEN: CSSProperties = {
 export function SimulationHost() {
   const unsupported = useMissingSimulationFeatures().length > 0;
   const frame = useRef<HTMLIFrameElement>(null);
+  const navigate = useNavigate();
   const [aside, setAside] = useState<HTMLElement | null>(null);
   const mobile = useIsMobile();
   const [desktopOpen, setDesktopOpen] = usePanelOpen();
@@ -171,13 +173,19 @@ export function SimulationHost() {
       }
       if (message.data.type === "klaus-sim:ready") {
         announce();
+      } else if (message.data.type === "klaus-sim:open") {
+        // On phones the sheet covers the simulation page, so it closes.
+        if (mobile) {
+          setOpen(false);
+        }
+        void navigate({ to: "/simulation" });
       } else {
         setOpen(false);
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [mode, setOpen]);
+  }, [mode, mobile, navigate, setOpen]);
 
   if (unsupported) {
     return <UnsupportedNotice />;
