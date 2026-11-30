@@ -2,7 +2,7 @@
 
 # Product proposal
 
-We're happy to announce **Klaus Spaces**, bringing frontier intelligence to the physical world. Klaus Spaces give Klaus the ability to investigate problems, direct automation, and act proactively on what's happening in the room.
+We're happy to announce **Klaus Spaces**, bringing frontier intelligence to the physical world. Klaus Spaces give Klaus the ability to understand and act proactively with what's happening in the real world.
 
 Owners connect their existing setup to a persistent workspace: cameras or other sensors, plus their typical tools and MCPs (documents, APIs, etc.).
 
