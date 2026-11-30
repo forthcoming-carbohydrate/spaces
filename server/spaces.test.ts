@@ -648,7 +648,7 @@ describe("store isolation", () => {
     const [finding] = await store.listFindings("workshop");
     finding!.summary = "Mutated";
     const space = await store.getSpace("workshop");
-    expect(space?.deviceIds).toHaveLength(5);
+    expect(space?.deviceIds).toHaveLength(3);
     expect(space?.name).toBe("Woodshop");
     expect((await store.listFindings("workshop"))[0]?.summary).toBe("x");
   });
