@@ -23,7 +23,6 @@ export type {
   NewSpaceInput,
   Space,
   Step,
-  StreamStatus,
   WatchStatus,
 } from "@/lib/space-schema";
 export { newSpaceSchema } from "@/lib/space-schema";

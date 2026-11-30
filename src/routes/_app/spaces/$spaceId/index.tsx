@@ -12,6 +12,7 @@ import type { FormEvent } from "react";
 import { ChatView } from "@/components/chat-view";
 import { Composer } from "@/components/composer";
 import { NotFound } from "@/components/not-found";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -55,9 +56,8 @@ import {
   useSpace,
   useSpaceConversations,
   useUpdateSpace,
-  useWatch,
 } from "@/lib/spaces";
-import type { Finding, Space, StreamStatus } from "@/lib/spaces";
+import type { Finding, Space } from "@/lib/spaces";
 import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
@@ -138,7 +138,6 @@ function SpaceView({ space }: { space: Space }) {
       </div>
 
       <aside className="space-y-4">
-        <PhysicalModelCard space={space} />
         <InstructionsCard space={space} />
         <DevicesCard space={space} />
       </aside>
@@ -356,57 +355,6 @@ function ChatsSection({ spaceId }: { spaceId: string }) {
   );
 }
 
-function PhysicalModelCard({ space }: { space: Space }) {
-  const { data: watch, error } = useWatch(space.id);
-
-  return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle>Physical model</CardTitle>
-        <CardDescription>
-          Watches the cameras for what the instructions ask about
-        </CardDescription>
-      </CardHeader>
-      {(watch?.running || error) && (
-        <CardContent className="space-y-3">
-          {error && (
-            <p className="text-sm text-destructive">{error.message}</p>
-          )}
-          {watch?.running && watch.streams.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Waiting for a camera in this space to come online.
-            </p>
-          )}
-          {watch?.streams.map((s) => (
-            <StreamRow key={s.deviceId} stream={s} />
-          ))}
-        </CardContent>
-      )}
-    </Card>
-  );
-}
-
-function StreamRow({ stream }: { stream: StreamStatus }) {
-  return (
-    <div className="space-y-1">
-      <p className="truncate font-medium">{stream.deviceName}</p>
-      <p className="text-xs text-muted-foreground">
-        {stream.framesSampled} frames · {stream.modelCalls} looked at ·{" "}
-        {stream.findings} {stream.findings === 1 ? "finding" : "findings"}
-      </p>
-      {stream.lastError ? (
-        <p className="text-xs text-destructive">{stream.lastError}</p>
-      ) : (
-        stream.lastNotes && (
-          <p className="line-clamp-4 text-xs text-muted-foreground">
-            {stream.lastNotes}
-          </p>
-        )
-      )}
-    </div>
-  );
-}
-
 function InstructionsCard({ space }: { space: Space }) {
   const update = useUpdateSpace(space.id);
   const [open, setOpen] = useState(false);
@@ -481,6 +429,7 @@ function DevicesCard({ space }: { space: Space }) {
   const [open, setOpen] = useState(false);
   const { data: devices = [] } = useDevices(space.id);
   const online = useOnlineCount(space.deviceIds);
+  const { data: findings = [] } = useFindings(space.id);
 
   return (
     <Card size="sm">
@@ -506,7 +455,12 @@ function DevicesCard({ space }: { space: Space }) {
         <CardContent>
           <ul className="-mx-1 space-y-0.5">
             {devices.map((d) => (
-              <SpaceDeviceRow key={d.id} space={space} device={d} />
+              <SpaceDeviceRow
+                key={d.id}
+                space={space}
+                device={d}
+                findings={findings.filter((f) => f.deviceId === d.id).length}
+              />
             ))}
           </ul>
         </CardContent>
@@ -516,7 +470,15 @@ function DevicesCard({ space }: { space: Space }) {
   );
 }
 
-function SpaceDeviceRow({ space, device }: { space: Space; device: Device }) {
+function SpaceDeviceRow({
+  space,
+  device,
+  findings,
+}: {
+  space: Space;
+  device: Device;
+  findings: number;
+}) {
   const { data: status } = useDeviceStatus(device.id);
   const remove = useRemoveDeviceFromSpace(space.id);
   const info = status?.info;
@@ -539,6 +501,15 @@ function SpaceDeviceRow({ space, device }: { space: Space; device: Device }) {
           </span>
         )}
       </span>
+      {findings > 0 && (
+        <Badge
+          variant="secondary"
+          className="tabular-nums"
+          title={`${findings} ${findings === 1 ? "finding" : "findings"}`}
+        >
+          {findings}
+        </Badge>
+      )}
       <Button
         variant="ghost"
         size="icon-xs"
