@@ -14,7 +14,7 @@ We want to bring zero-shot physical intelligence to everyone, not only to those 
 
 ## The product
 
-![Devices and owner instructions feed into a Klaus Space, which produces findings and actions](../public/proposal/klaus-space-diagram.png)
+![Devices and owner instructions feed into a Klaus Space, which produces findings and actions; findings go to Klaus, which talks back to the Space](../public/proposal/klaus-space-diagram.png)
 
 A Klaus Space is a digital companion to a physical space, such as a workshop, a home or a studio. It's made up of:
 
@@ -43,7 +43,7 @@ Guiding principals
 
 There is enormous product overhand even with text-based intelligence. The goal of this product is to induce demand for the new model capabilities, and also induce the introduction of standards across OEMs, AI labs, etc. (Idk we we actually need “standards” since the whole point of AI is we dont really need that, but I use teh term loosely).
 
-Safety here is an obligation, not just an advantage. A model watching a home or business is far more intimate than a chatbot, and the first products in this space will set what people expect. Anthropic needs to set the bar for the safety built into them from the start, because whoever moves first otherwise may not.
+A model watching a home or business is far more intimate than a chatbot, and the first products in this space will set what people expect. Anthropic should set the safety bar from the start, because the companies that move first may not.
 
 Its a fit for Anthropic if its general purpose, drives businesses to consume more API
 

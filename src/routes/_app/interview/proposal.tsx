@@ -41,7 +41,7 @@ function ProposalPage() {
       <h2>The product</h2>
       <img
         src="/proposal/klaus-space-diagram.png"
-        alt="Devices and owner instructions feed into a Klaus Space, which understands the place and remembers what matters, and produces findings and actions."
+        alt="Devices and owner instructions feed into a Klaus Space, which holds an understanding of the place and persistent memory. It produces findings and actions, and findings go to Klaus, which talks back to the Space."
         className="mb-5 w-full rounded-lg"
       />
       <p>
@@ -131,11 +131,10 @@ function ProposalPage() {
         general intelligence is that it can work without one.)
       </p>
       <p>
-        Safety here is an obligation, not just an advantage. A model watching a
-        home or business is far more intimate than a chatbot, and the first
-        products in this space will set what people expect. Anthropic needs to
-        set the bar for the safety built into them from the start, because
-        whoever moves first otherwise may not.
+        A model watching a home or business is far more intimate than a chatbot,
+        and the first products in this space will set what people expect.
+        Anthropic should set the safety bar from the start, because the
+        companies that move first may not.
       </p>
 
       <h2>What it does</h2>
