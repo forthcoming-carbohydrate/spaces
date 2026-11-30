@@ -107,7 +107,6 @@ export type Message = z.infer<typeof messageSchema>;
 
 export type Conversation = {
   id: string;
-  spaceId: string | null;
   title: string;
   sessionId?: string;
   createdAt: number;

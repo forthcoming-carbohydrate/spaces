@@ -9,8 +9,6 @@ import {
 } from "../src/lib/space-schema";
 import type { Message } from "../src/lib/space-schema";
 import type { AgentTurn, Assistant } from "./agent";
-import { createHardware } from "./hardware";
-import type { Hardware } from "./hardware";
 import type { ConversationStore, DeviceStore, SpaceStore } from "./store";
 import { notFound, validate } from "./validate";
 
@@ -21,12 +19,7 @@ type AgentReply =
 export function spaceRoutes(
   store: SpaceStore & DeviceStore & ConversationStore,
   assistant?: Assistant,
-  hardware: Hardware = createHardware(),
 ) {
-  async function spaceDevices(spaceId: string) {
-    return (await store.listDevices({ spaceId })).map(hardware.snapshot);
-  }
-
   async function ask(turn: AgentTurn): Promise<AgentReply> {
     if (!assistant) {
       return {
@@ -140,7 +133,6 @@ export function spaceRoutes(
       validate(
         "query",
         z.object({
-          spaceId: z.string().optional(),
           limit: z.coerce.number().int().positive().max(100).optional(),
         }),
       ),
@@ -148,47 +140,15 @@ export function spaceRoutes(
         c.json(await store.listConversations(c.req.valid("query")), 200),
     )
     .post("/conversations", validate("json", promptSchema), async (c) => {
-      const reply = await ask({
-        space: null,
-        devices: [],
-        history: [],
-        text: c.req.valid("json").text,
-      });
+      const reply = await ask({ history: [], text: c.req.valid("json").text });
       if (!reply.ok) {
         return c.json({ error: reply.error }, 502);
       }
       return c.json(
-        await store.createConversation(null, reply.messages, reply.sessionId),
+        await store.createConversation(reply.messages, reply.sessionId),
         201,
       );
     })
-    .post(
-      "/spaces/:spaceId/conversations",
-      validate("json", promptSchema),
-      async (c) => {
-        const space = await store.getSpace(c.req.param("spaceId"));
-        if (!space) {
-          return c.json(notFound("Space"), 404);
-        }
-        const reply = await ask({
-          space,
-          devices: await spaceDevices(space.id),
-          history: [],
-          text: c.req.valid("json").text,
-        });
-        if (!reply.ok) {
-          return c.json({ error: reply.error }, 502);
-        }
-        return c.json(
-          await store.createConversation(
-            space.id,
-            reply.messages,
-            reply.sessionId,
-          ),
-          201,
-        );
-      },
-    )
     .get("/conversations/:conversationId", async (c) => {
       const conversation = await store.getConversation(
         c.req.param("conversationId"),
@@ -207,20 +167,7 @@ export function spaceRoutes(
         if (!conversation) {
           return c.json(notFound("Conversation"), 404);
         }
-        const space =
-          conversation.spaceId === null
-            ? null
-            : await store.getSpace(conversation.spaceId);
-        if (space === undefined) {
-          return c.json(notFound("Conversation"), 404);
-        }
         const reply = await ask({
-          space,
-          // Device files are only mounted when a session is created.
-          devices:
-            space && !conversation.sessionId
-              ? await spaceDevices(space.id)
-              : [],
           history: conversation.messages,
           sessionId: conversation.sessionId,
           text: c.req.valid("json").text,

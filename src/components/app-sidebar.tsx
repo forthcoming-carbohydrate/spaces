@@ -68,7 +68,7 @@ export function AppSidebar() {
                   <span>{item.label}</span>
                 </SidebarMenuButton>
                 {item.to === "/spaces" && spacesWithFindings > 0 && (
-                  <SidebarMenuBadge className="rounded-full bg-brand text-white peer-hover/menu-button:text-white peer-data-active/menu-button:text-white">
+                  <SidebarMenuBadge className="top-1/2 -translate-y-1/2 rounded-full bg-brand text-white peer-hover/menu-button:text-white peer-data-active/menu-button:text-white peer-data-[size=default]/menu-button:top-1/2">
                     {spacesWithFindings}
                   </SidebarMenuBadge>
                 )}

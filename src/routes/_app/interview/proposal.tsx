@@ -211,14 +211,17 @@ function ProposalPage() {
           things Klaus observes turn into digital work.
         </li>
         <li>
-          <strong>Guardrails by default.</strong> Actions that move things or
-          spend money need approval until the owner grants more autonomy, and
-          every action goes into an audit log with frames attached.
+          <strong>Guardrails by default.</strong> Klaus acts on a device only
+          when the owner’s standing instructions call for it, and only
+          through the actions the device offers. Anything else that moves
+          things or spends money needs the owner’s approval, and every
+          action is recorded with the finding that triggered it.
         </li>
       </ol>
       <p>
-        <strong>Not in v1:</strong> our own hardware, multi-site enterprise
-        deployments, and on-device inference.
+        <strong>Not in v1:</strong> our own hardware, replacing certified
+        safety systems (smoke alarms, machine interlocks, alarm monitoring),
+        multi-site enterprise deployments, and on-device inference.
       </p>
       <p>
         <strong>How we’ll know it’s working:</strong> weekly active spaces, the
@@ -309,8 +312,9 @@ function ProposalPage() {
         </li>
         <li>
           <strong>Automating harm.</strong> Physical actions can hurt people.
-          Owners approve actions device by device, and devices keep their own
-          safety interlocks.
+          Klaus takes only the actions the owner’s instructions call for,
+          from those each device offers, everything else needs approval, and
+          devices keep their own safety interlocks.
         </li>
         <li>
           <strong>Unexpected events.</strong> Klaus will see things nobody asked

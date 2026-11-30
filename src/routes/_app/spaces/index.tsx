@@ -15,7 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOnlineCount } from "@/lib/devices";
 import { useNewFindings } from "@/lib/seen-findings";
-import { timeAgo, useSpaces } from "@/lib/spaces";
+import { useSpaces } from "@/lib/spaces";
+import { timeAgo } from "@/lib/time";
 import type { Space } from "@/lib/spaces";
 
 export const Route = createFileRoute("/_app/spaces/")({

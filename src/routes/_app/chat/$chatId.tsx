@@ -6,7 +6,7 @@ import {
 import { useEffect, useState } from "react";
 import { ChatView } from "@/components/chat-view";
 import { NotFound } from "@/components/not-found";
-import { isNotFound, useConversation, useReply, useSpaces } from "@/lib/spaces";
+import { isNotFound, useConversation, useReply } from "@/lib/spaces";
 
 export const Route = createFileRoute("/_app/chat/$chatId")({
   component: ChatPage,
@@ -25,11 +25,6 @@ function Chat({ chatId }: { chatId: string }) {
     draft: location.draft,
   }));
   const chat = useConversation(chatId);
-  const spaces = useSpaces();
-  const spaceId = chat.data?.spaceId;
-  const space = spaceId
-    ? { id: spaceId, name: spaces.data?.find((s) => s.id === spaceId)?.name }
-    : undefined;
   const reply = useReply(chatId);
 
   // Arrival state lives in browser history, so clear it once read; otherwise
@@ -59,7 +54,6 @@ function Chat({ chatId }: { chatId: string }) {
 
   return (
     <ChatView
-      space={space}
       title={chat.data?.title}
       messages={chat.data?.messages}
       pendingText={reply.isPending ? reply.variables : undefined}

@@ -238,15 +238,8 @@ export function useStartConversation() {
   const client = useQueryClient();
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ spaceId, text }: { spaceId?: string; text: string }) =>
-      spaceId
-        ? data(
-            api.spaces[":spaceId"].conversations.$post({
-              param: { spaceId },
-              json: { text },
-            }),
-          )
-        : data(api.conversations.$post({ json: { text } })),
+    mutationFn: (text: string) =>
+      data(api.conversations.$post({ json: { text } })),
     onSuccess: (conversation) => {
       client.setQueryData(keys.conversation(conversation.id), conversation);
       return invalidate(keys.conversations, keys.spaces);
@@ -272,19 +265,4 @@ export function useReply(conversationId: string) {
       ]);
     },
   });
-}
-
-export function timeAgo(timestamp: number) {
-  const minutes = Math.round((Date.now() - timestamp) / 60_000);
-  if (minutes < 1) {
-    return "just now";
-  }
-  if (minutes < 60) {
-    return `${minutes}m ago`;
-  }
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) {
-    return `${hours}h ago`;
-  }
-  return `${Math.round(hours / 24)}d ago`;
 }

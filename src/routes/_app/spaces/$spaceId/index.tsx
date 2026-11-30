@@ -48,7 +48,6 @@ import type { Device } from "@/lib/devices";
 import { useMarkFindingsSeen } from "@/lib/seen-findings";
 import {
   isNotFound,
-  timeAgo,
   useDeleteSpace,
   useFindings,
   useSpace,
@@ -56,6 +55,7 @@ import {
   useWatch,
 } from "@/lib/spaces";
 import type { Finding, Space } from "@/lib/spaces";
+import { fullTime, timeAgo } from "@/lib/time";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
   component: SpacePage,
@@ -290,7 +290,13 @@ function FindingRow({ space, finding }: { space: Space; finding: Finding }) {
     <li className="px-1 py-3">
       <p>{finding.summary}</p>
       <p className="mt-0.5 text-xs text-muted-foreground">
-        {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
+        {device?.name ?? "Removed device"} ·{" "}
+        <time
+          dateTime={new Date(finding.at).toISOString()}
+          title={fullTime(finding.at)}
+        >
+          {timeAgo(finding.at)}
+        </time>
       </p>
     </li>
   );
@@ -442,25 +448,27 @@ function SpaceDeviceRow({
           </span>
         )}
       </span>
-      {findings > 0 && (
-        <Badge
-          variant="secondary"
-          className="tabular-nums"
-          title={`${findings} ${findings === 1 ? "finding" : "findings"}`}
+      <span className="relative flex min-w-7 shrink-0 justify-center">
+        {findings > 0 && (
+          <Badge
+            variant="secondary"
+            className="tabular-nums transition-none group-focus-within/device:invisible group-hover/device:invisible"
+            title={`${findings} ${findings === 1 ? "finding" : "findings"}`}
+          >
+            {findings}
+          </Badge>
+        )}
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={`Remove ${device.name} from ${space.name}`}
+          className="absolute top-1/2 left-1/2 -translate-1/2 opacity-0 group-hover/device:opacity-100 focus-visible:opacity-100"
+          disabled={remove.isPending}
+          onClick={() => remove.mutate(device.id)}
         >
-          {findings}
-        </Badge>
-      )}
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        aria-label={`Remove ${device.name} from ${space.name}`}
-        className="opacity-0 group-hover/device:opacity-100 focus-visible:opacity-100"
-        disabled={remove.isPending}
-        onClick={() => remove.mutate(device.id)}
-      >
-        <X />
-      </Button>
+          <X />
+        </Button>
+      </span>
     </li>
   );
 }
