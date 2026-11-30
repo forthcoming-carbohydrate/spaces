@@ -9,23 +9,17 @@ import type { ClientResponse } from "hono/client";
 import { z } from "zod";
 import { api } from "@/lib/api";
 import type { SetupAnswer, SetupCreateInput } from "@/lib/setup-schema";
-import type {
-  FindingQuery,
-  NewSpaceInput,
-  SpaceUpdate,
-} from "@/lib/space-schema";
+import type { FindingQuery, SpaceUpdate } from "@/lib/space-schema";
 
 export type {
   Conversation,
   ConversationSummary,
   Finding,
   Message,
-  NewSpaceInput,
   Space,
   Step,
   WatchStatus,
 } from "@/lib/space-schema";
-export { newSpaceSchema } from "@/lib/space-schema";
 
 export class ApiError extends Error {
   constructor(
@@ -184,15 +178,6 @@ export function useInvalidate() {
     Promise.all(
       queryKeys.map((queryKey) => client.invalidateQueries({ queryKey })),
     );
-}
-
-export function useCreateSpace() {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: (input: NewSpaceInput) =>
-      data(api.spaces.$post({ json: input })),
-    onSuccess: () => invalidate(keys.spaces),
-  });
 }
 
 export function useStartSetup() {

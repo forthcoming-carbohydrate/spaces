@@ -65,10 +65,6 @@ function normalize(scene: THREE.Object3D, height: number | undefined) {
   return root;
 }
 
-export function modelIds() {
-  return [...models.keys()];
-}
-
 export function model(id: string): THREE.Object3D {
   const m = models.get(id);
   if (!m) {
