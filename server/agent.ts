@@ -6,6 +6,7 @@ import type { Message, Space, Step } from "../src/lib/space-schema";
 import { TurnRecorder } from "./agent-steps";
 import { deviceFilePath, SPACE_FILES_DIR, spaceFiles } from "./space-files";
 import type { SpaceFile } from "./space-files";
+import type { ToolOutput, Toolbox } from "./space-tools";
 
 export type AgentTurn = {
   space: Space;
@@ -31,6 +32,29 @@ export const SESSION_BUDGET_CENTS = "100";
 // up any that a failed delete leaves behind.
 const UPLOAD_EXPIRY_SECONDS = 3600;
 
+// Each round is one batch of tool calls answered by this server.
+const MAX_TOOL_ROUNDS = 12;
+
+// Sessions take the prompt and tools from this file rather than from the
+// deployed agent, so the live tools work before `ant apply` runs on main.
+const AGENT_FILE = new URL("../agents/klaus-assistant.md", import.meta.url);
+
+export function agentSystemPrompt(markdown = readFileSync(AGENT_FILE, "utf8")) {
+  const frontmatter = /^---\r?\n[\s\S]*?\r?\n---\r?\n/.exec(markdown);
+  return markdown.slice(frontmatter?.[0].length ?? 0).trim();
+}
+
+const fileTools: Anthropic.Beta.Agents.BetaManagedAgentsAgentToolset20260401Params =
+  {
+    type: "agent_toolset_20260401",
+    default_config: { enabled: false },
+    configs: (["read", "glob", "grep"] as const).map((name) => ({
+      name,
+      enabled: true,
+      permission_policy: { type: "always_allow" as const },
+    })),
+  };
+
 function deviceLine(device: DeviceSnapshot) {
   const hardware = [device.manufacturer, device.model]
     .filter(Boolean)
@@ -48,7 +72,7 @@ function devicesSection(devices: Array<DeviceSnapshot>, capturedAt: Date) {
   return [
     `This space's devices, each with a JSON file of its details in ${SPACE_FILES_DIR}/devices/:`,
     devices.map(deviceLine).join("\n"),
-    `The files were written at ${capturedAt.toISOString()}, when this chat started, and don't change during it. Before you answer anything about a device (what it is, where it is, its serial number or firmware, what it can do, or its readings), read its file at the path above. Its state field holds the readings at that time, so say how old they are when you use them. An offline device's file has no readings, area, serial number or firmware.`,
+    `The files were written at ${capturedAt.toISOString()}, when this chat started, and don't change during it. They are a starting point: for anything about the space now, use the live tools.`,
   ].join("\n");
 }
 
@@ -59,7 +83,7 @@ export function spaceContext(
   capturedAt: Date,
 ) {
   const lines = [
-    `This conversation is about the user's space "${space.name}".`,
+    `This conversation is about the user's space "${space.name}" (id "${space.id}").`,
     `Owner's instructions for this space:\n${space.instructions || "(none)"}`,
     devicesSection(devices, capturedAt),
   ];
@@ -72,11 +96,24 @@ export function spaceContext(
   return lines.join("\n\n");
 }
 
+const refused = (message: string): ToolOutput => ({
+  content: [{ type: "text", text: message }],
+  isError: true,
+});
+
+function describeOutput(output: ToolOutput) {
+  return output.content
+    .map((block) => (block.type === "text" ? block.text : `[${block.type}]`))
+    .join("\n");
+}
+
 export class ManagedAgentAssistant implements Assistant {
   constructor(
     private client: Anthropic,
     private agentId: string,
     private environmentId: string,
+    private toolbox: Toolbox,
+    private system = agentSystemPrompt(),
   ) {}
 
   private async upload(file: SpaceFile) {
@@ -104,7 +141,12 @@ export class ManagedAgentAssistant implements Assistant {
         throw failed.reason;
       }
       return await this.client.beta.sessions.create({
-        agent: this.agentId,
+        agent: {
+          type: "agent_with_overrides",
+          id: this.agentId,
+          system: this.system,
+          tools: [fileTools, ...this.toolbox.definitions],
+        },
         environment_id: this.environmentId,
         title,
         metadata: { spaceId: space.id },
@@ -123,6 +165,43 @@ export class ManagedAgentAssistant implements Assistant {
         uploaded.map((u) => this.client.files.delete(u.id)),
       );
     }
+  }
+
+  private async answer(
+    sessionId: string,
+    calls: Array<{ id: string; name: string; input: unknown }>,
+    leftover: Array<string>,
+    turn: TurnRecorder,
+    tooMany: boolean,
+  ) {
+    const outputs = await Promise.all(
+      calls.map((call) =>
+        tooMany
+          ? refused("Too many tool calls this turn. Answer with what you have.")
+          : this.toolbox.run(call.name, call.input),
+      ),
+    );
+    const results = calls.map((call, i) => {
+      const output = outputs[i] ?? refused("No result");
+      turn.toolResult(call.id, describeOutput(output), output.isError);
+      return { id: call.id, output };
+    });
+    for (const id of leftover) {
+      results.push({
+        id,
+        output: refused(
+          "This call was from an earlier message. Call again if you still need it.",
+        ),
+      });
+    }
+    await this.client.beta.sessions.events.send(sessionId, {
+      events: results.map(({ id, output }) => ({
+        type: "user.custom_tool_result" as const,
+        custom_tool_use_id: id,
+        content: output.content,
+        is_error: output.isError,
+      })),
+    });
   }
 
   async reply({ space, devices, history, sessionId, text }: AgentTurn) {
@@ -155,8 +234,13 @@ export class ManagedAgentAssistant implements Assistant {
 
     const turn = new TurnRecorder();
     let lastError: string | undefined;
+    let calls: Array<{ id: string; name: string; input: unknown }> = [];
+    let rounds = 0;
     for await (const event of stream) {
-      if (event.type === "agent.tool_use") {
+      if (event.type === "agent.custom_tool_use") {
+        calls.push({ id: event.id, name: event.name, input: event.input });
+        turn.toolUse(event.id, event.name, event.input);
+      } else if (event.type === "agent.tool_use") {
         turn.toolUse(event.id, event.name, event.input);
       } else if (event.type === "agent.tool_result") {
         const output = (event.content ?? [])
@@ -178,8 +262,22 @@ export class ManagedAgentAssistant implements Assistant {
         if (reason === "end_turn") {
           break;
         }
-        // The agent's only tools run without confirmation, so nothing should
-        // be waiting on us.
+        if (reason === "requires_action") {
+          // Every call the session waits on must get a result, or the
+          // session stays stuck for the rest of the chat. Calls left over
+          // from a turn that failed have no tool_use event in this stream.
+          const known = new Set(calls.map((c) => c.id));
+          const leftover = event.stop_reason.event_ids.filter(
+            (id) => !known.has(id),
+          );
+          const tooMany = ++rounds > MAX_TOOL_ROUNDS;
+          await this.answer(sessionId, calls, leftover, turn, tooMany);
+          calls = [];
+          if (rounds > MAX_TOOL_ROUNDS + 2) {
+            throw new AgentError("The agent made too many tool calls.");
+          }
+          continue;
+        }
         throw new AgentError(
           reason === "budget_reached"
             ? "This chat reached its spending limit."
@@ -218,11 +316,17 @@ export function lockedIds(path: string) {
 }
 
 export function assistantFromLockFile(
+  toolbox: Toolbox,
   path = "claude-lock.json",
 ): Assistant | undefined {
   const ids = lockedIds(path);
   return (
     ids &&
-    new ManagedAgentAssistant(new Anthropic(), ids.agentId, ids.environmentId)
+    new ManagedAgentAssistant(
+      new Anthropic(),
+      ids.agentId,
+      ids.environmentId,
+      toolbox,
+    )
   );
 }

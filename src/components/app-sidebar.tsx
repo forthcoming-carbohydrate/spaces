@@ -3,7 +3,7 @@ import {
   Box,
   Cpu,
   FileText,
-  Plus,
+  MessageSquare,
   Warehouse,
 } from "lucide-react";
 import {
@@ -46,9 +46,9 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="New" render={<Link to="/" />}>
-                <Plus />
-                <span>New</span>
+              <SidebarMenuButton tooltip="Chat" render={<Link to="/" />}>
+                <MessageSquare />
+                <span>Chat</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             {nav.map((item) => (

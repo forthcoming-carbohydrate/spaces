@@ -77,7 +77,7 @@ describe("space context", () => {
       "- Spare probe (Rootwise S2, offline): /mnt/session/uploads/space/devices/spare.json",
     );
     expect(text).toContain("2026-11-29T18:00:00.000Z");
-    expect(text).toContain("read its file");
+    expect(text).toContain("use the live tools");
     expect(text).toContain("Water when the soil is dry.");
   });
 

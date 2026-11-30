@@ -12,6 +12,7 @@ import { policyReviewer } from "./policy";
 import { setupAgentFromLockFile } from "./setup-agent";
 import { setupRoutes } from "./setup";
 import { spaceMcpRoutes } from "./space-mcp";
+import { spaceToolbox } from "./space-tools";
 import { spaceRoutes } from "./spaces";
 import { MemoryStore } from "./store";
 import { watchRoutes } from "./watch";
@@ -38,11 +39,13 @@ const running = globalThis as typeof globalThis & { __watchers?: Watchers };
 running.__watchers?.stopAll();
 running.__watchers = watchers;
 
+const toolbox = spaceToolbox(store, (request) => app.fetch(request));
+
 export const app = new Hono()
   .basePath("/api")
   .get("/health", (c) => c.json({ ok: true }))
   .route("/auth", auth)
-  .route("/", spaceRoutes(store, assistantFromLockFile(), hardware))
+  .route("/", spaceRoutes(store, assistantFromLockFile(toolbox), hardware))
   .route("/", setupRoutes(store, setupAgentFromLockFile(), policyReviewer()))
   .route("/", deviceRoutes(store, hardware))
   .route("/", watchRoutes(store, watchers))
