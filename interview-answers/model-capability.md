@@ -36,5 +36,6 @@ Making intelligence ambiently available in the physical world will fundamentally
 - **Quality of service:** Roughly 500 ms end-to-end, since inference is cloud-hosted, and about two nines of reliability. Not suited to latency-sensitive or mission-critical applications.
 - **Short spatial window:** Full spatial context will only fit in a sliding window of minutes, almost certainly under an hour. Anything older will depend on compression into text, losing spatial detail.
 - **Short-horizon physical prediction:** Models will understand the immediate consequences of actions, but won't reliably simulate physical dynamics far ahead. Foresight comes from patterns over time, not physical simulation.
-- **Single perspective:** Input will initially be one video stream at a time. The camera can move, and any lens works, from wide-angle to fisheye, but models won't reliably fuse several simultaneous viewpoints into one understanding of a space.
+- **Limited perspective:** Input will initially be one or a few video streams at a time. The camera can move, and any lens works, from wide-angle to fisheye, but models won't reliably fuse many simultaneous viewpoints into one understanding of a space.
+- **Vision-based:** Models will take camera video, plus audio and text. Data from other sensors, such as lidar, thermal, radar, or vibration, will need converting to images or text first.
 - **Safety:** Safety concerns will slow initial rollout. Continuous observation of physical spaces will need very strong guardrails before broad adoption.

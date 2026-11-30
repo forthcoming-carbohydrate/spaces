@@ -137,10 +137,15 @@ function CapabilityPage() {
           patterns over time, not physical simulation.
         </li>
         <li>
-          <strong>Single perspective:</strong> Input will initially be one
-          video stream at a time. The camera can move, and any lens works, from
-          wide-angle to fisheye, but models won&apos;t reliably fuse several
-          simultaneous viewpoints into one understanding of a space.
+          <strong>Limited perspective:</strong> Input will initially be one or
+          a few video streams at a time. The camera can move, and any lens
+          works, from wide-angle to fisheye, but models won&apos;t reliably
+          fuse many simultaneous viewpoints into one understanding of a space.
+        </li>
+        <li>
+          <strong>Vision-based:</strong> Models will take camera video, plus
+          audio and text. Data from other sensors, such as lidar, thermal,
+          radar, or vibration, will need converting to images or text first.
         </li>
         <li>
           <strong>Safety:</strong> Safety concerns will slow initial rollout.
