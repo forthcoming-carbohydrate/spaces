@@ -2,10 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Ellipsis,
-  Eye,
   Pencil,
   Plus,
-  Square,
   Trash2,
   X,
 } from "lucide-react";
@@ -56,8 +54,6 @@ import {
   useFindings,
   useSpace,
   useSpaceConversations,
-  useStartWatch,
-  useStopWatch,
   useUpdateSpace,
   useWatch,
 } from "@/lib/spaces";
@@ -360,62 +356,23 @@ function ChatsSection({ spaceId }: { spaceId: string }) {
   );
 }
 
-function minutesLeft(stopsAt: number) {
-  return Math.max(1, Math.ceil((stopsAt - Date.now()) / 60_000));
-}
-
 function PhysicalModelCard({ space }: { space: Space }) {
-  const { data: watch, error: statusError } = useWatch(space.id);
-  const start = useStartWatch(space.id);
-  const stop = useStopWatch(space.id);
-  const running = watch?.running ?? false;
-  const error = start.error ?? stop.error ?? statusError;
+  const { data: watch, error } = useWatch(space.id);
 
   return (
     <Card size="sm">
       <CardHeader>
         <CardTitle>Physical model</CardTitle>
         <CardDescription>
-          {running && watch?.stopsAt
-            ? `Watching · stops in ${minutesLeft(watch.stopsAt)} min`
-            : "Watches the cameras for what the instructions ask about"}
+          Watches the cameras for what the instructions ask about
         </CardDescription>
-        <CardAction>
-          {running ? (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={stop.isPending}
-              onClick={() => {
-                start.reset();
-                stop.mutate();
-              }}
-            >
-              <Square />
-              Stop
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={start.isPending}
-              onClick={() => {
-                stop.reset();
-                start.mutate();
-              }}
-            >
-              <Eye />
-              Watch
-            </Button>
-          )}
-        </CardAction>
       </CardHeader>
-      {(running || error) && (
+      {(watch?.running || error) && (
         <CardContent className="space-y-3">
           {error && (
             <p className="text-sm text-destructive">{error.message}</p>
           )}
-          {running && watch?.streams.length === 0 && (
+          {watch?.running && watch.streams.length === 0 && (
             <p className="text-sm text-muted-foreground">
               Waiting for a camera in this space to come online.
             </p>

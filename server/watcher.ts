@@ -1,4 +1,5 @@
 import type { Device } from "../src/lib/device-schema";
+import { WATCH_DURATION_MS } from "../src/lib/space-schema";
 import type { Space, WatchStatus } from "../src/lib/space-schema";
 import type { Hardware, HardwareLink } from "./hardware";
 import type {
@@ -19,11 +20,9 @@ export type WatchOptions = {
   now: () => number;
 };
 
-// Every model call is billed, so a watch samples every few seconds and stops
-// on its own after ten minutes unless the owner starts it again.
 export const defaultWatchOptions: WatchOptions = {
   intervalMs: 5000,
-  durationMs: 10 * 60_000,
+  durationMs: WATCH_DURATION_MS,
   now: Date.now,
 };
 

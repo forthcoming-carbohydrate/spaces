@@ -110,21 +110,19 @@ export function useWatch(spaceId: string) {
   });
 }
 
-export function useStartWatch(spaceId: string) {
+// Starting a running watch pushes back when it stops.
+export function useStartWatches() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: () =>
-      data(api.spaces[":spaceId"].watch.$put({ param: { spaceId } })),
-    onSuccess: (status) => client.setQueryData(keys.watch(spaceId), status),
-  });
-}
-
-export function useStopWatch(spaceId: string) {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: () =>
-      data(api.spaces[":spaceId"].watch.$delete({ param: { spaceId } })),
-    onSuccess: (status) => client.setQueryData(keys.watch(spaceId), status),
+    mutationFn: (spaceIds: Array<string>) =>
+      Promise.all(
+        spaceIds.map(async (spaceId) => {
+          const status = await data(
+            api.spaces[":spaceId"].watch.$put({ param: { spaceId } }),
+          );
+          client.setQueryData(keys.watch(spaceId), status);
+        }),
+      ),
   });
 }
 
