@@ -229,6 +229,15 @@ button {
   overflow-y: auto;
 }
 
+.scenarios {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
 .group-title {
   display: flex;
   flex-direction: column;

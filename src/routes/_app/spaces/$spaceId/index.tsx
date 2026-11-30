@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  Check,
   Ellipsis,
+  Eye,
   Pencil,
   Plus,
+  Square,
   Trash2,
   X,
 } from "lucide-react";
@@ -52,12 +53,14 @@ import {
   timeAgo,
   useDeleteSpace,
   useFindings,
-  useSetFindingSeen,
   useSpace,
   useSpaceConversations,
+  useStartWatch,
+  useStopWatch,
   useUpdateSpace,
+  useWatch,
 } from "@/lib/spaces";
-import type { Finding, Space } from "@/lib/spaces";
+import type { Finding, Space, StreamStatus } from "@/lib/spaces";
 import { useStartChat } from "@/lib/use-start-chat";
 
 export const Route = createFileRoute("/_app/spaces/$spaceId/")({
@@ -95,8 +98,7 @@ function SpaceView({ space }: { space: Space }) {
   if (chat.pendingText !== undefined) {
     return (
       <ChatView
-        spaceId={space.id}
-        spaceName={space.name}
+        space={space}
         title={chat.pendingText}
         messages={[]}
         pendingText={chat.pendingText}
@@ -139,6 +141,7 @@ function SpaceView({ space }: { space: Space }) {
       </div>
 
       <aside className="space-y-4">
+        <PhysicalModelCard space={space} />
         <InstructionsCard space={space} />
         <DevicesCard space={space} />
       </aside>
@@ -279,17 +282,11 @@ function DeleteDialog({
 
 function FindingsSection({ space }: { space: Space }) {
   const { data: findings, error } = useFindings(space.id);
-  const unseen = findings?.filter((f) => !f.seen).length ?? 0;
 
   return (
     <section>
-      <h2 className="mt-10 mb-2 flex items-baseline gap-2 text-sm font-medium text-muted-foreground">
+      <h2 className="mt-10 mb-2 text-sm font-medium text-muted-foreground">
         Findings
-        {unseen > 0 && (
-          <span className="text-xs font-normal text-foreground">
-            {unseen} new
-          </span>
-        )}
       </h2>
       {error ? (
         <p className="py-6 text-sm text-destructive">{error.message}</p>
@@ -312,41 +309,15 @@ function FindingsSection({ space }: { space: Space }) {
 }
 
 function FindingRow({ space, finding }: { space: Space; finding: Finding }) {
-  const setSeen = useSetFindingSeen(space.id);
   const { data: devices } = useDevices(space.id);
   const device = devices?.find((d) => d.id === finding.deviceId);
 
   return (
-    <li className="group/finding flex items-start gap-3 px-1 py-3">
-      <span
-        className={
-          finding.seen
-            ? "mt-2 size-2 shrink-0 rounded-full"
-            : "mt-2 size-2 shrink-0 rounded-full bg-brand"
-        }
-        aria-label={finding.seen ? undefined : "New"}
-      />
-      <div className="min-w-0 flex-1">
-        <p className={finding.seen ? "text-muted-foreground" : undefined}>
-          {finding.summary}
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
-        </p>
-      </div>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={finding.seen ? "Mark as new" : "Mark as seen"}
-        title={finding.seen ? "Mark as new" : "Mark as seen"}
-        className="opacity-0 group-hover/finding:opacity-100 focus-visible:opacity-100"
-        disabled={setSeen.isPending}
-        onClick={() =>
-          setSeen.mutate({ findingId: finding.id, seen: !finding.seen })
-        }
-      >
-        {finding.seen ? <X /> : <Check />}
-      </Button>
+    <li className="px-1 py-3">
+      <p>{finding.summary}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
+      </p>
     </li>
   );
 }
@@ -370,8 +341,8 @@ function ChatsSection({ spaceId }: { spaceId: string }) {
           {chats.map((c) => (
             <li key={c.id}>
               <Link
-                to="/spaces/$spaceId/chat/$chatId"
-                params={{ spaceId, chatId: c.id }}
+                to="/chat/$chatId"
+                params={{ chatId: c.id }}
                 className="flex items-baseline gap-4 px-1 py-3 hover:bg-accent/40"
               >
                 <span className="min-w-0 flex-1 truncate">{c.title}</span>
@@ -384,6 +355,96 @@ function ChatsSection({ spaceId }: { spaceId: string }) {
         </ul>
       )}
     </section>
+  );
+}
+
+function minutesLeft(stopsAt: number) {
+  return Math.max(1, Math.ceil((stopsAt - Date.now()) / 60_000));
+}
+
+function PhysicalModelCard({ space }: { space: Space }) {
+  const { data: watch, error: statusError } = useWatch(space.id);
+  const start = useStartWatch(space.id);
+  const stop = useStopWatch(space.id);
+  const running = watch?.running ?? false;
+  const error = start.error ?? stop.error ?? statusError;
+
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle>Physical model</CardTitle>
+        <CardDescription>
+          {running && watch?.stopsAt
+            ? `Watching · stops in ${minutesLeft(watch.stopsAt)} min`
+            : "Watches the cameras for what the instructions ask about"}
+        </CardDescription>
+        <CardAction>
+          {running ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={stop.isPending}
+              onClick={() => {
+                start.reset();
+                stop.mutate();
+              }}
+            >
+              <Square />
+              Stop
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={start.isPending}
+              onClick={() => {
+                stop.reset();
+                start.mutate();
+              }}
+            >
+              <Eye />
+              Watch
+            </Button>
+          )}
+        </CardAction>
+      </CardHeader>
+      {(running || error) && (
+        <CardContent className="space-y-3">
+          {error && (
+            <p className="text-sm text-destructive">{error.message}</p>
+          )}
+          {running && watch?.streams.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Waiting for a camera in this space to come online.
+            </p>
+          )}
+          {watch?.streams.map((s) => (
+            <StreamRow key={s.deviceId} stream={s} />
+          ))}
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
+function StreamRow({ stream }: { stream: StreamStatus }) {
+  return (
+    <div className="space-y-1">
+      <p className="truncate font-medium">{stream.deviceName}</p>
+      <p className="text-xs text-muted-foreground">
+        {stream.framesSampled} frames · {stream.modelCalls} looked at ·{" "}
+        {stream.findings} {stream.findings === 1 ? "finding" : "findings"}
+      </p>
+      {stream.lastError ? (
+        <p className="text-xs text-destructive">{stream.lastError}</p>
+      ) : (
+        stream.lastNotes && (
+          <p className="line-clamp-4 text-xs text-muted-foreground">
+            {stream.lastNotes}
+          </p>
+        )
+      )}
+    </div>
   );
 }
 

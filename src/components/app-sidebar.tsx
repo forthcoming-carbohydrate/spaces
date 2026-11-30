@@ -3,7 +3,7 @@ import {
   Box,
   Cpu,
   FileText,
-  Plus,
+  MessageSquare,
   Warehouse,
 } from "lucide-react";
 import {
@@ -46,9 +46,9 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="New" render={<Link to="/" />}>
-                <Plus />
-                <span>New</span>
+              <SidebarMenuButton tooltip="Chat" render={<Link to="/" />}>
+                <MessageSquare />
+                <span>Chat</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             {nav.map((item) => (
@@ -105,11 +105,8 @@ export function AppSidebar() {
                 <SidebarMenuButton
                   render={
                     <Link
-                      to="/spaces/$spaceId/chat/$chatId"
-                      params={{
-                        spaceId: conversation.spaceId,
-                        chatId: conversation.id,
-                      }}
+                      to="/chat/$chatId"
+                      params={{ chatId: conversation.id }}
                       activeProps={{ "data-active": "" }}
                     />
                   }
@@ -121,7 +118,7 @@ export function AppSidebar() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 className="text-muted-foreground"
-                render={<Link to="/spaces" />}
+                render={<Link to="/chats" />}
               >
                 <span>View all</span>
               </SidebarMenuButton>

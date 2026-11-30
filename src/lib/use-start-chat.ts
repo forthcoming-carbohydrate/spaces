@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useStartConversation } from "@/lib/spaces";
 
-export function useStartChat(spaceId: string | undefined) {
+export function useStartChat(spaceId?: string) {
   const navigate = useNavigate();
   const start = useStartConversation();
   const [pendingText, setPendingText] = useState<string>();
@@ -16,10 +16,6 @@ export function useStartChat(spaceId: string | undefined) {
   }, []);
 
   async function submit(text: string) {
-    if (!spaceId) {
-      await navigate({ to: "/spaces/new" });
-      return;
-    }
     // Pending stays set through navigation, not just the request, so the
     // page doesn't flash back to its empty state before the chat renders.
     setPendingText(text);
@@ -30,8 +26,8 @@ export function useStartChat(spaceId: string | undefined) {
         return;
       }
       await navigate({
-        to: "/spaces/$spaceId/chat/$chatId",
-        params: { spaceId, chatId: chat.id },
+        to: "/chat/$chatId",
+        params: { chatId: chat.id },
         state: { justAnswered: true, draft: draft.current },
       });
     } catch (error) {

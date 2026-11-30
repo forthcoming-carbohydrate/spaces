@@ -36,7 +36,6 @@ export const findingSchema = z.object({
   deviceId: z.string(),
   at: z.number(),
   summary: z.string().trim().min(1).max(2000),
-  seen: z.boolean(),
 });
 export type Finding = z.infer<typeof findingSchema>;
 
@@ -49,14 +48,38 @@ export const findingQuerySchema = z.object({
   deviceId: z.string().optional(),
   from: z.coerce.number().optional(),
   to: z.coerce.number().optional(),
-  unseen: z
-    .enum(["true", "false"])
-    .transform((v) => v === "true")
-    .optional(),
 });
 export type FindingQuery = z.infer<typeof findingQuerySchema>;
 
-export const findingUpdateSchema = z.object({ seen: z.boolean() });
+export type FindingPageQuery = FindingQuery & {
+  limit: number;
+  cursor?: string;
+};
+
+export type FindingPage = {
+  findings: Array<Finding>;
+  nextCursor: string | null;
+};
+
+export type StreamStatus = {
+  deviceId: string;
+  deviceName: string;
+  framesSampled: number;
+  framesSkipped: number;
+  modelCalls: number;
+  findings: number;
+  lastDelta: number | null;
+  lastNotes: string | null;
+  lastError: string | null;
+  lastObservedAt: number | null;
+};
+
+export type WatchStatus = {
+  running: boolean;
+  startedAt: number | null;
+  stopsAt: number | null;
+  streams: Array<StreamStatus>;
+};
 
 export const stepSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("text"), text: z.string() }),
@@ -80,7 +103,7 @@ export type Message = z.infer<typeof messageSchema>;
 
 export type Conversation = {
   id: string;
-  spaceId: string;
+  spaceId: string | null;
   title: string;
   sessionId?: string;
   createdAt: number;

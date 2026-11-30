@@ -191,7 +191,6 @@ describe("spaces", () => {
       ["GET", `/devices?spaceId=${missing}`],
       ["GET", `/spaces/${missing}/findings`],
       ["POST", `/spaces/${missing}/findings`, { deviceId: "d", summary: "x" }],
-      ["PATCH", `/spaces/${missing}/findings/f`, { seen: true }],
       ["POST", `/spaces/${missing}/conversations`, { text: "hi" }],
     ];
     for (const [method, path, body] of cases) {
@@ -344,7 +343,7 @@ describe("findings", () => {
     (await call<Array<Finding>>("GET", `/spaces/${space.id}/findings${query}`))
       .body;
 
-  test("server stamps the time and starts unseen", async () => {
+  test("server stamps the time", async () => {
     clock = T0 + 42;
     const res = await raise({ deviceId: cam.id, summary: "No goggles" });
     expect(res).toEqual({
@@ -355,7 +354,6 @@ describe("findings", () => {
         deviceId: cam.id,
         summary: "No goggles",
         at: T0 + 42,
-        seen: false,
       },
     });
   });
@@ -393,14 +391,10 @@ describe("findings", () => {
     );
   });
 
-  test("lists newest first and filters by device, time and seen", async () => {
-    const a = (await raise({ deviceId: cam.id, summary: "a", at: T0 + 1000 }))
-      .body;
-    const b = (await raise({ deviceId: air.id, summary: "b", at: T0 + 3000 }))
-      .body;
-    const c = (await raise({ deviceId: cam.id, summary: "c", at: T0 + 2000 }))
-      .body;
-    await call("PATCH", `/spaces/${space.id}/findings/${b.id}`, { seen: true });
+  test("lists newest first and filters by device and time", async () => {
+    await raise({ deviceId: cam.id, summary: "a", at: T0 + 1000 });
+    await raise({ deviceId: air.id, summary: "b", at: T0 + 3000 });
+    await raise({ deviceId: cam.id, summary: "c", at: T0 + 2000 });
 
     expect(summaries(await list())).toEqual(["b", "c", "a"]);
     expect(summaries(await list(`?deviceId=${cam.id}`))).toEqual(["c", "a"]);
@@ -409,48 +403,17 @@ describe("findings", () => {
     expect(summaries(await list(`?from=${T0 + 1500}&to=${T0 + 2500}`))).toEqual(
       ["c"],
     );
-    expect(summaries(await list("?unseen=true"))).toEqual(["c", "a"]);
-    expect(summaries(await list("?unseen=false"))).toEqual(["b", "c", "a"]);
     expect(
-      summaries(
-        await list(`?deviceId=${cam.id}&unseen=true&from=${T0 + 1500}`),
-      ),
+      summaries(await list(`?deviceId=${cam.id}&from=${T0 + 1500}`)),
     ).toEqual(["c"]);
-    expect([a.id, c.id]).not.toContain(b.id);
   });
 
   test("bad query params are 400", async () => {
-    for (const q of ["?from=abc", "?unseen=yes"]) {
+    for (const q of ["?from=abc", "?to=abc"]) {
       expect(
         (await call("GET", `/spaces/${space.id}/findings${q}`)).status,
       ).toBe(400);
     }
-  });
-
-  test("mark seen and back", async () => {
-    const f = (await raise({ deviceId: cam.id, summary: "x" })).body;
-    const path = `/spaces/${space.id}/findings/${f.id}`;
-    expect((await call<Finding>("PATCH", path, { seen: true })).body.seen).toBe(
-      true,
-    );
-    expect(
-      (await call<Finding>("PATCH", path, { seen: false })).body.seen,
-    ).toBe(false);
-    expect((await call("PATCH", path, { seen: "yes" })).status).toBe(400);
-    expect((await call("PATCH", path, {})).status).toBe(400);
-  });
-
-  test("a finding can't be updated through another space", async () => {
-    const other = await createSpace("Other");
-    const f = (await raise({ deviceId: cam.id, summary: "x" })).body;
-    expect(
-      (
-        await call("PATCH", `/spaces/${other.id}/findings/${f.id}`, {
-          seen: true,
-        })
-      ).status,
-    ).toBe(404);
-    expect((await list())[0]?.seen).toBe(false);
   });
 
   test("findings stay when their device leaves the space", async () => {
@@ -632,6 +595,29 @@ describe("conversations", () => {
     ).toHaveLength(1);
   });
 
+  test("a general chat belongs to no space and the agent gets no space", async () => {
+    const res = await call<Conversation>("POST", "/conversations", {
+      text: "What's going on?",
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.spaceId).toBeNull();
+    expect(assistant.turns[0]).toMatchObject({ space: null, devices: [] });
+
+    const replied = await call<Conversation>(
+      "POST",
+      `/conversations/${res.body.id}/messages`,
+      { text: "And now?" },
+    );
+    expect(replied.status).toBe(200);
+    expect(assistant.turns[1]).toMatchObject({
+      space: null,
+      sessionId: "sesn-1",
+    });
+    expect(
+      (await call<Array<ConversationSummary>>("GET", "/conversations")).body,
+    ).toMatchObject([{ id: res.body.id, spaceId: null }]);
+  });
+
   test("without an agent, chats explain how to set one up", async () => {
     const bare = new Hono()
       .basePath("/api")
@@ -724,16 +710,17 @@ describe("store isolation", () => {
 
   test("mutating a fetched space or finding doesn't change the store", async () => {
     const store = new MemoryStore(demoSeed(T0));
+    await store.addFinding("workshop", { deviceId: "shop-cam", summary: "x" });
     const fetched = await store.getSpace("workshop");
     fetched!.deviceIds.length = 0;
     const [listed] = await store.listSpaces();
     listed!.name = "Mutated";
     const [finding] = await store.listFindings("workshop");
-    finding!.seen = true;
+    finding!.summary = "Mutated";
     const space = await store.getSpace("workshop");
-    expect(space?.deviceIds).toHaveLength(4);
+    expect(space?.deviceIds).toHaveLength(5);
     expect(space?.name).toBe("Woodshop");
-    expect((await store.listFindings("workshop"))[0]?.seen).toBe(false);
+    expect((await store.listFindings("workshop"))[0]?.summary).toBe("x");
   });
 
   test("seed data is copied, not shared", async () => {
@@ -745,17 +732,6 @@ describe("store isolation", () => {
 });
 
 describe("demo seed", () => {
-  test("every seeded finding and chat points at a real space and device", () => {
-    const seed = demoSeed(T0);
-    const spaces = new Map(seed.spaces.map((s) => [s.id, s]));
-    for (const f of seed.findings) {
-      expect(spaces.get(f.spaceId)?.deviceIds).toContain(f.deviceId);
-    }
-    for (const c of seed.conversations) {
-      expect(spaces.has(c.spaceId)).toBe(true);
-    }
-  });
-
   test("every space device is a seeded device", () => {
     const seed = demoSeed(T0);
     const devices = new Set(seed.devices.map((d) => d.id));

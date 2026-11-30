@@ -23,6 +23,8 @@ export type {
   NewSpaceInput,
   Space,
   Step,
+  StreamStatus,
+  WatchStatus,
 } from "@/lib/space-schema";
 export { newSpaceSchema } from "@/lib/space-schema";
 
@@ -69,6 +71,7 @@ export const keys = {
   space: (id: string) => ["spaces", id] as const,
   findings: (spaceId: string, query: FindingQuery = {}) =>
     ["spaces", spaceId, "findings", query] as const,
+  watch: (spaceId: string) => ["spaces", spaceId, "watch"] as const,
   conversations: ["conversations"] as const,
   conversation: (id: string) => ["conversations", id] as const,
 };
@@ -93,9 +96,47 @@ export function useSpace(spaceId: string) {
   return useQuery(spaceQuery(spaceId));
 }
 
+const WATCH_POLL_MS = 3000;
+// Slower while idle, to notice a watch started from another tab.
+const IDLE_WATCH_POLL_MS = 15_000;
+
+export function useWatch(spaceId: string) {
+  return useQuery({
+    queryKey: keys.watch(spaceId),
+    queryFn: () =>
+      data(api.spaces[":spaceId"].watch.$get({ param: { spaceId } })),
+    refetchInterval: (query) =>
+      query.state.data?.running ? WATCH_POLL_MS : IDLE_WATCH_POLL_MS,
+  });
+}
+
+export function useStartWatch(spaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      data(api.spaces[":spaceId"].watch.$put({ param: { spaceId } })),
+    onSuccess: (status) => client.setQueryData(keys.watch(spaceId), status),
+  });
+}
+
+export function useStopWatch(spaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      data(api.spaces[":spaceId"].watch.$delete({ param: { spaceId } })),
+    onSuccess: (status) => client.setQueryData(keys.watch(spaceId), status),
+  });
+}
+
+// Findings can come from a watch started anywhere, or the API, so the list
+// always polls, faster while this page knows a watch is running.
+const FINDINGS_POLL_MS = 10_000;
+
 export function useFindings(spaceId: string) {
+  const { data: watch } = useWatch(spaceId);
   return useQuery({
     queryKey: keys.findings(spaceId),
+    refetchInterval: watch?.running ? WATCH_POLL_MS : FINDINGS_POLL_MS,
     queryFn: () =>
       data(
         api.spaces[":spaceId"].findings.$get({ param: { spaceId }, query: {} }),
@@ -208,31 +249,19 @@ export function useDeleteSpace() {
   });
 }
 
-export function useSetFindingSeen(spaceId: string) {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: ({ findingId, seen }: { findingId: string; seen: boolean }) =>
-      data(
-        api.spaces[":spaceId"].findings[":findingId"].$patch({
-          param: { spaceId, findingId },
-          json: { seen },
-        }),
-      ),
-    onSuccess: () => invalidate(["spaces", spaceId, "findings"]),
-  });
-}
-
 export function useStartConversation() {
   const client = useQueryClient();
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ spaceId, text }: { spaceId: string; text: string }) =>
-      data(
-        api.spaces[":spaceId"].conversations.$post({
-          param: { spaceId },
-          json: { text },
-        }),
-      ),
+    mutationFn: ({ spaceId, text }: { spaceId?: string; text: string }) =>
+      spaceId
+        ? data(
+            api.spaces[":spaceId"].conversations.$post({
+              param: { spaceId },
+              json: { text },
+            }),
+          )
+        : data(api.conversations.$post({ json: { text } })),
     onSuccess: (conversation) => {
       client.setQueryData(keys.conversation(conversation.id), conversation);
       return invalidate(keys.conversations, keys.spaces);

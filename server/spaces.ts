@@ -2,7 +2,6 @@ import { Hono } from "hono";
 import { z } from "zod";
 import {
   findingQuerySchema,
-  findingUpdateSchema,
   newFindingSchema,
   newSpaceSchema,
   promptSchema,
@@ -135,21 +134,6 @@ export function spaceRoutes(
         return c.json(await store.addFinding(spaceId, input), 201);
       },
     )
-    .patch(
-      "/spaces/:spaceId/findings/:findingId",
-      validate("json", findingUpdateSchema),
-      async (c) => {
-        const { spaceId, findingId } = c.req.param();
-        const finding = await store.updateFinding(
-          spaceId,
-          findingId,
-          c.req.valid("json"),
-        );
-        return finding
-          ? c.json(finding, 200)
-          : c.json(notFound("Finding"), 404);
-      },
-    )
 
     .get(
       "/conversations",
@@ -163,6 +147,21 @@ export function spaceRoutes(
       async (c) =>
         c.json(await store.listConversations(c.req.valid("query")), 200),
     )
+    .post("/conversations", validate("json", promptSchema), async (c) => {
+      const reply = await ask({
+        space: null,
+        devices: [],
+        history: [],
+        text: c.req.valid("json").text,
+      });
+      if (!reply.ok) {
+        return c.json({ error: reply.error }, 502);
+      }
+      return c.json(
+        await store.createConversation(null, reply.messages, reply.sessionId),
+        201,
+      );
+    })
     .post(
       "/spaces/:spaceId/conversations",
       validate("json", promptSchema),
@@ -205,15 +204,23 @@ export function spaceRoutes(
         const conversation = await store.getConversation(
           c.req.param("conversationId"),
         );
+        if (!conversation) {
+          return c.json(notFound("Conversation"), 404);
+        }
         const space =
-          conversation && (await store.getSpace(conversation.spaceId));
-        if (!conversation || !space) {
+          conversation.spaceId === null
+            ? null
+            : await store.getSpace(conversation.spaceId);
+        if (space === undefined) {
           return c.json(notFound("Conversation"), 404);
         }
         const reply = await ask({
           space,
           // Device files are only mounted when a session is created.
-          devices: conversation.sessionId ? [] : await spaceDevices(space.id),
+          devices:
+            space && !conversation.sessionId
+              ? await spaceDevices(space.id)
+              : [],
           history: conversation.messages,
           sessionId: conversation.sessionId,
           text: c.req.valid("json").text,
