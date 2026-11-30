@@ -70,7 +70,10 @@ We should lean into that further by making Claude and Claude Code more powerful,
 trend will continue continue, as general intellgience is broadly applicable. Claude already is that broad, general intelligence so *of course* it should be within the existing Claude ecosystem.
 
 
-**Safety**:
-Illegal:
-~Objective harm: Spying on others, automating harm, unexpected events (e.g. someone collapses / commits a crime and Claude detects it), used in non-owned spaces,
-Subjective harm (how to navigate politically): automating dynamic pricing in stores, 
+**What about safety?**
+
+- **Surveillance of others.** Employees, guests and neighbors didn't opt in. Owners attest that they control the space, recording is visibly indicated, and there's no face recognition or tracking of individuals.
+- **Automating harm.** Physical actions can hurt people. Owners approve actions device by device, and devices keep their own safety interlocks.
+- **Unexpected events.** Klaus will see things nobody asked about, such as someone collapsing or a crime in progress. We need a policy before launch on what it reports and to whom.
+- **Contested uses.** Some uses are legal but sensitive, such as dynamic pricing from foot traffic or scoring employee productivity. The usage policy should rule on these up front.
+- **Over-reliance.** With two nines of uptime, Klaus must never be anyone's only smoke detector.

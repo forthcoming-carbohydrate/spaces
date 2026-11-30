@@ -313,38 +313,6 @@ function ProposalPage() {
         </li>
       </ul>
 
-      <h2>Risks and safety</h2>
-      <ul>
-        <li>
-          <strong>Surveillance of others.</strong> Employees, guests and
-          neighbors are affected but didn’t opt in. In v1, owners attest that
-          they control the space, recording is visibly indicated, there is no
-          face recognition or tracking of individuals, and Klaus declines to
-          operate in spaces the owner doesn’t control.
-        </li>
-        <li>
-          <strong>Automating harm.</strong> Physical actions can hurt people.
-          Approval gates and per-device action allowlists come first, and
-          devices keep their own safety interlocks.
-        </li>
-        <li>
-          <strong>Unexpected events.</strong> Klaus will see things nobody asked
-          about, such as someone collapsing or a crime in progress. We need a
-          clear policy before launch on what Klaus surfaces, to whom, and how it
-          avoids implying it’s a monitoring service.
-        </li>
-        <li>
-          <strong>Contested uses.</strong> Some uses are legal but sensitive,
-          such as dynamic pricing from foot traffic or scoring employee
-          productivity. We should draw these lines in the usage policy up front,
-          not after the press cycle.
-        </li>
-        <li>
-          <strong>Over-reliance.</strong> With two nines of uptime, Spaces must
-          never be anyone’s only smoke detector.
-        </li>
-      </ul>
-
       <h2>F.A.Q.</h2>
       <h3>Why build this within Claude?</h3>
       <p>
@@ -365,6 +333,34 @@ function ProposalPage() {
         already that general intelligence, so physical spaces belong inside the
         existing Claude ecosystem, not in a separate product.
       </p>
+      <h3>What about safety?</h3>
+      <ul>
+        <li>
+          <strong>Surveillance of others.</strong> Employees, guests and
+          neighbors didn’t opt in. Owners attest that they control the space,
+          recording is visibly indicated, and there’s no face recognition or
+          tracking of individuals.
+        </li>
+        <li>
+          <strong>Automating harm.</strong> Physical actions can hurt people.
+          Owners approve actions device by device, and devices keep their own
+          safety interlocks.
+        </li>
+        <li>
+          <strong>Unexpected events.</strong> Klaus will see things nobody asked
+          about, such as someone collapsing or a crime in progress. We need a
+          policy before launch on what it reports and to whom.
+        </li>
+        <li>
+          <strong>Contested uses.</strong> Some uses are legal but sensitive,
+          such as dynamic pricing from foot traffic or scoring employee
+          productivity. The usage policy should rule on these up front.
+        </li>
+        <li>
+          <strong>Over-reliance.</strong> With two nines of uptime, Klaus must
+          never be anyone’s only smoke detector.
+        </li>
+      </ul>
     </InterviewPage>
   );
 }
