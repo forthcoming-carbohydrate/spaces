@@ -191,7 +191,6 @@ describe("spaces", () => {
       ["GET", `/devices?spaceId=${missing}`],
       ["GET", `/spaces/${missing}/findings`],
       ["POST", `/spaces/${missing}/findings`, { deviceId: "d", summary: "x" }],
-      ["PATCH", `/spaces/${missing}/findings/f`, { seen: true }],
       ["POST", `/spaces/${missing}/conversations`, { text: "hi" }],
     ];
     for (const [method, path, body] of cases) {
@@ -344,7 +343,7 @@ describe("findings", () => {
     (await call<Array<Finding>>("GET", `/spaces/${space.id}/findings${query}`))
       .body;
 
-  test("server stamps the time and starts unseen", async () => {
+  test("server stamps the time", async () => {
     clock = T0 + 42;
     const res = await raise({ deviceId: cam.id, summary: "No goggles" });
     expect(res).toEqual({
@@ -355,7 +354,6 @@ describe("findings", () => {
         deviceId: cam.id,
         summary: "No goggles",
         at: T0 + 42,
-        seen: false,
       },
     });
   });
@@ -393,14 +391,10 @@ describe("findings", () => {
     );
   });
 
-  test("lists newest first and filters by device, time and seen", async () => {
-    const a = (await raise({ deviceId: cam.id, summary: "a", at: T0 + 1000 }))
-      .body;
-    const b = (await raise({ deviceId: air.id, summary: "b", at: T0 + 3000 }))
-      .body;
-    const c = (await raise({ deviceId: cam.id, summary: "c", at: T0 + 2000 }))
-      .body;
-    await call("PATCH", `/spaces/${space.id}/findings/${b.id}`, { seen: true });
+  test("lists newest first and filters by device and time", async () => {
+    await raise({ deviceId: cam.id, summary: "a", at: T0 + 1000 });
+    await raise({ deviceId: air.id, summary: "b", at: T0 + 3000 });
+    await raise({ deviceId: cam.id, summary: "c", at: T0 + 2000 });
 
     expect(summaries(await list())).toEqual(["b", "c", "a"]);
     expect(summaries(await list(`?deviceId=${cam.id}`))).toEqual(["c", "a"]);
@@ -409,48 +403,17 @@ describe("findings", () => {
     expect(summaries(await list(`?from=${T0 + 1500}&to=${T0 + 2500}`))).toEqual(
       ["c"],
     );
-    expect(summaries(await list("?unseen=true"))).toEqual(["c", "a"]);
-    expect(summaries(await list("?unseen=false"))).toEqual(["b", "c", "a"]);
     expect(
-      summaries(
-        await list(`?deviceId=${cam.id}&unseen=true&from=${T0 + 1500}`),
-      ),
+      summaries(await list(`?deviceId=${cam.id}&from=${T0 + 1500}`)),
     ).toEqual(["c"]);
-    expect([a.id, c.id]).not.toContain(b.id);
   });
 
   test("bad query params are 400", async () => {
-    for (const q of ["?from=abc", "?unseen=yes"]) {
+    for (const q of ["?from=abc", "?to=abc"]) {
       expect(
         (await call("GET", `/spaces/${space.id}/findings${q}`)).status,
       ).toBe(400);
     }
-  });
-
-  test("mark seen and back", async () => {
-    const f = (await raise({ deviceId: cam.id, summary: "x" })).body;
-    const path = `/spaces/${space.id}/findings/${f.id}`;
-    expect((await call<Finding>("PATCH", path, { seen: true })).body.seen).toBe(
-      true,
-    );
-    expect(
-      (await call<Finding>("PATCH", path, { seen: false })).body.seen,
-    ).toBe(false);
-    expect((await call("PATCH", path, { seen: "yes" })).status).toBe(400);
-    expect((await call("PATCH", path, {})).status).toBe(400);
-  });
-
-  test("a finding can't be updated through another space", async () => {
-    const other = await createSpace("Other");
-    const f = (await raise({ deviceId: cam.id, summary: "x" })).body;
-    expect(
-      (
-        await call("PATCH", `/spaces/${other.id}/findings/${f.id}`, {
-          seen: true,
-        })
-      ).status,
-    ).toBe(404);
-    expect((await list())[0]?.seen).toBe(false);
   });
 
   test("findings stay when their device leaves the space", async () => {
@@ -730,11 +693,11 @@ describe("store isolation", () => {
     const [listed] = await store.listSpaces();
     listed!.name = "Mutated";
     const [finding] = await store.listFindings("workshop");
-    finding!.seen = true;
+    finding!.summary = "Mutated";
     const space = await store.getSpace("workshop");
     expect(space?.deviceIds).toHaveLength(4);
     expect(space?.name).toBe("Woodshop");
-    expect((await store.listFindings("workshop"))[0]?.seen).toBe(false);
+    expect((await store.listFindings("workshop"))[0]?.summary).toBe("x");
   });
 
   test("seed data is copied, not shared", async () => {

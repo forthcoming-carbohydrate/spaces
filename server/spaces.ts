@@ -2,7 +2,6 @@ import { Hono } from "hono";
 import { z } from "zod";
 import {
   findingQuerySchema,
-  findingUpdateSchema,
   newFindingSchema,
   newSpaceSchema,
   promptSchema,
@@ -133,21 +132,6 @@ export function spaceRoutes(
           );
         }
         return c.json(await store.addFinding(spaceId, input), 201);
-      },
-    )
-    .patch(
-      "/spaces/:spaceId/findings/:findingId",
-      validate("json", findingUpdateSchema),
-      async (c) => {
-        const { spaceId, findingId } = c.req.param();
-        const finding = await store.updateFinding(
-          spaceId,
-          findingId,
-          c.req.valid("json"),
-        );
-        return finding
-          ? c.json(finding, 200)
-          : c.json(notFound("Finding"), 404);
       },
     )
 

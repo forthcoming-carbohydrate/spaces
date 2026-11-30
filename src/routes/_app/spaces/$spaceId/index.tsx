@@ -283,17 +283,11 @@ function DeleteDialog({
 
 function FindingsSection({ space }: { space: Space }) {
   const { data: findings, error } = useFindings(space.id);
-  const unseen = findings?.filter((f) => !f.seen).length ?? 0;
 
   return (
     <section>
-      <h2 className="mt-10 mb-2 flex items-baseline gap-2 text-sm font-medium text-muted-foreground">
+      <h2 className="mt-10 mb-2 text-sm font-medium text-muted-foreground">
         Findings
-        {unseen > 0 && (
-          <span className="text-xs font-normal text-foreground">
-            {unseen} new
-          </span>
-        )}
       </h2>
       {error ? (
         <p className="py-6 text-sm text-destructive">{error.message}</p>
@@ -320,23 +314,11 @@ function FindingRow({ space, finding }: { space: Space; finding: Finding }) {
   const device = devices?.find((d) => d.id === finding.deviceId);
 
   return (
-    <li className="flex items-start gap-3 px-1 py-3">
-      <span
-        className={
-          finding.seen
-            ? "mt-2 size-2 shrink-0 rounded-full"
-            : "mt-2 size-2 shrink-0 rounded-full bg-brand"
-        }
-        aria-label={finding.seen ? undefined : "New"}
-      />
-      <div className="min-w-0 flex-1">
-        <p className={finding.seen ? "text-muted-foreground" : undefined}>
-          {finding.summary}
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
-        </p>
-      </div>
+    <li className="px-1 py-3">
+      <p>{finding.summary}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        {device?.name ?? "Removed device"} · {timeAgo(finding.at)}
+      </p>
     </li>
   );
 }

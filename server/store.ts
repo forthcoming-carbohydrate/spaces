@@ -42,11 +42,6 @@ export interface SpaceStore {
     query: FindingPageQuery,
   ): Promise<FindingPage | undefined>;
   addFinding(spaceId: string, input: NewFindingInput): Promise<Finding>;
-  updateFinding(
-    spaceId: string,
-    findingId: string,
-    patch: { seen: boolean },
-  ): Promise<Finding | undefined>;
 }
 
 export interface DeviceStore {
@@ -270,15 +265,14 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
   }
 
   async listFindings(spaceId: string, query: FindingQuery = {}) {
-    const { deviceId, from, to, unseen } = query;
+    const { deviceId, from, to } = query;
     return [...this.findings.values()]
       .filter(
         (f) =>
           f.spaceId === spaceId &&
           (deviceId === undefined || f.deviceId === deviceId) &&
           (from === undefined || f.at >= from) &&
-          (to === undefined || f.at <= to) &&
-          (!unseen || !f.seen),
+          (to === undefined || f.at <= to),
       )
       .sort(newestFirst)
       .map((f) => structuredClone(f));
@@ -309,22 +303,8 @@ export class MemoryStore implements SpaceStore, DeviceStore, ConversationStore {
       deviceId: input.deviceId,
       summary: input.summary,
       at: input.at ?? this.now(),
-      seen: false,
     };
     this.findings.set(finding.id, finding);
-    return structuredClone(finding);
-  }
-
-  async updateFinding(
-    spaceId: string,
-    findingId: string,
-    patch: { seen: boolean },
-  ) {
-    const finding = this.findings.get(findingId);
-    if (finding?.spaceId !== spaceId) {
-      return undefined;
-    }
-    finding.seen = patch.seen;
     return structuredClone(finding);
   }
 

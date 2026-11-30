@@ -21,10 +21,6 @@ const readOnly = { readOnlyHint: true, destructiveHint: false };
 
 const findingsInput = z.object({
   deviceId: z.string().optional().describe("Only findings from this device"),
-  unseen: z
-    .boolean()
-    .optional()
-    .describe("Only findings the owner hasn't marked as seen"),
   from: z
     .number()
     .optional()
@@ -66,7 +62,7 @@ export function spaceMcpRoutes(
       "get_status",
       {
         description:
-          "The space's name and instructions, how many of its devices are online, whether its physical model is watching, and its unseen findings.",
+          "The space's name and instructions, how many of its devices are online, whether its physical model is watching, and how many findings it has.",
         inputSchema: z.object({}),
         annotations: readOnly,
       },
@@ -76,8 +72,7 @@ export function spaceMcpRoutes(
           return failure("This space was deleted");
         }
         const devices = await snapshots(spaceId);
-        const unseen = await store.listFindings(spaceId, { unseen: true });
-        const [latest] = await store.listFindings(spaceId);
+        const findings = await store.listFindings(spaceId);
         const watch = watchers.status(spaceId);
         return json({
           name: space.name,
@@ -92,8 +87,8 @@ export function spaceMcpRoutes(
             cameras: watch.streams.map((s) => s.deviceName),
           },
           findings: {
-            unseen: unseen.length,
-            latestAt: latest?.at ?? null,
+            total: findings.length,
+            latestAt: findings[0]?.at ?? null,
           },
         });
       },

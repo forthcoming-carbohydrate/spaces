@@ -36,7 +36,6 @@ export const findingSchema = z.object({
   deviceId: z.string(),
   at: z.number(),
   summary: z.string().trim().min(1).max(2000),
-  seen: z.boolean(),
 });
 export type Finding = z.infer<typeof findingSchema>;
 
@@ -49,10 +48,6 @@ export const findingQuerySchema = z.object({
   deviceId: z.string().optional(),
   from: z.coerce.number().optional(),
   to: z.coerce.number().optional(),
-  unseen: z
-    .enum(["true", "false"])
-    .transform((v) => v === "true")
-    .optional(),
 });
 export type FindingQuery = z.infer<typeof findingQuerySchema>;
 
@@ -65,8 +60,6 @@ export type FindingPage = {
   findings: Array<Finding>;
   nextCursor: string | null;
 };
-
-export const findingUpdateSchema = z.object({ seen: z.boolean() });
 
 export type StreamStatus = {
   deviceId: string;

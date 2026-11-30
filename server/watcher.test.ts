@@ -185,7 +185,6 @@ describe("watching a space", () => {
         deviceId: "shop-cam",
         summary: "Someone is at the table saw without glasses.",
         at: T0,
-        seen: false,
       },
     ]);
   });
@@ -309,17 +308,13 @@ describe("space MCP server", () => {
   });
 
   test("get_status summarises the space", async () => {
-    const { findings } = await store
-      .findingsPage("shop", { limit: 1 })
-      .then((p) => p ?? { findings: [] });
-    await store.updateFinding("shop", findings[0]?.id ?? "", { seen: true });
     const result = await tool("get_status");
     expect(result.structuredContent).toEqual({
       name: "Woodshop",
       instructions: "Flag anyone at the saw without eye protection.",
       devices: { total: 3, online: 2 },
       watching: { running: false, stopsAt: null, cameras: [] },
-      findings: { unseen: 4, latestAt: T0 + 4000 },
+      findings: { total: 5, latestAt: T0 + 4000 },
     });
   });
 
