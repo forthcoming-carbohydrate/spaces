@@ -375,11 +375,6 @@ button.device-head {
   padding: 8px 10px 8px 14px;
 }
 
-.speed {
-  display: flex;
-  gap: 2px;
-}
-
 .chip {
   display: inline-flex;
   align-items: center;
@@ -393,12 +388,6 @@ button.device-head {
 
 .chip:hover {
   border-color: oklch(0.2 0.01 60 / 0.2);
-}
-
-.chip.active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: white;
 }
 
 .loading {
