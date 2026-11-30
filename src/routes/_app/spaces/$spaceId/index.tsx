@@ -428,7 +428,10 @@ function SpaceDeviceRow({
 }) {
   const { data: status } = useDeviceStatus(device.id);
   const remove = useRemoveDeviceFromSpace(space.id);
+  const update = useUpdateSpace(space.id);
   const info = status?.info;
+  const actions = status?.actions ?? [];
+  const operable = space.operableDeviceIds.includes(device.id);
 
   return (
     <li className="group/device flex items-center gap-2 rounded-md px-1 py-1 hover:bg-accent/50">
@@ -446,6 +449,26 @@ function SpaceDeviceRow({
           <span className="block truncate text-xs text-muted-foreground">
             {info.manufacturer} {info.model} · SN {info.serialNumber}
           </span>
+        )}
+        {(actions.length > 0 || operable) && (
+          <label className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={operable}
+              disabled={update.isPending}
+              onChange={() =>
+                update.mutate({
+                  operableDeviceIds: operable
+                    ? space.operableDeviceIds.filter((id) => id !== device.id)
+                    : [...space.operableDeviceIds, device.id],
+                })
+              }
+              className="size-3.5 accent-foreground"
+            />
+            Klaus can operate it
+            {actions.length > 0 &&
+              ` (${actions.map((a) => a.description).join(", ")})`}
+          </label>
         )}
       </span>
       <span className="relative flex min-w-7 shrink-0 justify-center">

@@ -25,8 +25,8 @@ export function securityCamera(
   const target = new THREE.Vector3(...opts.target);
 
   const housing = model("security_camera_02");
-  // The model's lens faces -Y in its own frame after normalisation; tip it so it
-  // looks along +Z, then aim the whole mount.
+  // The model's lens faces -Z; turn it to face +Z, the axis Object3D.lookAt
+  // points at the target, then aim the whole mount.
   const mount = new THREE.Group();
   housing.rotation.y = Math.PI;
   housing.position.y = -0.1;

@@ -127,7 +127,12 @@ export function AccessCodeInput({
       default: {
         // Retyping the character already in a box changes nothing, so no
         // change event fires to move focus on.
-        if (event.key.toLowerCase() === value[index]) {
+        if (
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey &&
+          event.key.toLowerCase() === value[index]
+        ) {
           event.preventDefault();
           update(value, index + 1);
         }

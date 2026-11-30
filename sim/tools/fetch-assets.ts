@@ -33,8 +33,6 @@ const models = {
   potted_plant_04: 512,
   dining_chair_02: 1024,
   painted_wooden_table: 1024,
-  throw_pillows_01: 512,
-  desk_lamp_arm_01: 512,
   modern_ceiling_lamp_01: 512,
   ceramic_vase_01: 512,
 } as const satisfies Record<string, number>;
@@ -107,9 +105,13 @@ async function fetchModel(id: string, size: number) {
     const src = path.join(dir, `${id}.gltf`);
     await download(entry.url, src);
     await Promise.all(
-      Object.entries(entry.include).map(([rel, f]) =>
-        download(f.url, path.join(dir, rel)),
-      ),
+      Object.entries(entry.include).map(([rel, f]) => {
+        const to = path.join(dir, rel);
+        if (path.relative(dir, to).startsWith("..")) {
+          throw new Error(`${id}: include path escapes ${dir}: ${rel}`);
+        }
+        return download(f.url, to);
+      }),
     );
     const proc = Bun.spawn(
       [
@@ -154,6 +156,9 @@ async function fetchTexture(id: string) {
         return;
       }
       const res = await fetch(ref.url);
+      if (!res.ok) {
+        throw new Error(`${ref.url}: ${res.status}`);
+      }
       const jpg = Buffer.from(await res.arrayBuffer());
       await mkdir(path.dirname(out), { recursive: true });
       await sharp(jpg).webp({ quality: 80 }).toFile(out);
@@ -165,6 +170,9 @@ async function fetchTexture(id: string) {
 // published height (metres) and let the loader scale each model to it.
 async function height(id: string) {
   const res = await fetch(`https://api.polyhaven.com/info/${id}`);
+  if (!res.ok) {
+    throw new Error(`${id} info: ${res.status}`);
+  }
   const info = infoSchema.parse(await res.json());
   return info.dimensions[2] / 1000;
 }

@@ -73,6 +73,8 @@ export type DeviceStatus = {
   online: boolean;
   info: DeviceInfo | null;
   tools: Array<ToolInfo>;
+  // The actions Klaus can run on its own while watching, if allowed to.
+  actions: Array<{ name: string; description: string }>;
 };
 
 export const toolCallSchema = z.object({

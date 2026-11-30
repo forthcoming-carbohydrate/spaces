@@ -104,6 +104,7 @@ describe("spaces", () => {
       name: "Woodshop",
       instructions: "Wear goggles.",
       deviceIds: [],
+      operableDeviceIds: [],
       createdAt: T0,
       updatedAt: T0,
     });
@@ -171,6 +172,30 @@ describe("spaces", () => {
       deviceIds: [],
       name: "Renamed",
     });
+  });
+
+  test("patch lets Klaus operate only devices in the space", async () => {
+    const space = await createSpace();
+    const inSpace = await createDevice("Breaker");
+    const elsewhere = await createDevice("Door");
+    await call("PUT", `/spaces/${space.id}/devices/${inSpace.id}`);
+    const res = await call<Space>("PATCH", `/spaces/${space.id}`, {
+      operableDeviceIds: [inSpace.id, elsewhere.id],
+    });
+    expect(res.body.operableDeviceIds).toEqual([inSpace.id]);
+  });
+
+  test("removing a device stops Klaus operating it", async () => {
+    const space = await createSpace();
+    const device = await createDevice("Breaker");
+    await call("PUT", `/spaces/${space.id}/devices/${device.id}`);
+    await call("PATCH", `/spaces/${space.id}`, {
+      operableDeviceIds: [device.id],
+    });
+    await call("DELETE", `/spaces/${space.id}/devices/${device.id}`);
+    await call("PUT", `/spaces/${space.id}/devices/${device.id}`);
+    const res = await call<Space>("GET", `/spaces/${space.id}`);
+    expect(res.body.operableDeviceIds).toEqual([]);
   });
 
   test("patch rejects an empty name", async () => {

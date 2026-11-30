@@ -18,5 +18,5 @@ async function fetchWithSession(
   return res;
 }
 
-// Fully typed Hono RPC client. In dev, Vite proxies /api to the Hono server.
+// In dev, Vite proxies /api to the Hono server.
 export const api = hc<AppType>("/", { fetch: fetchWithSession }).api;

@@ -5,9 +5,9 @@ import { createMiddleware } from "hono/factory";
 import { sign, verify } from "hono/jwt";
 import { loginSchema } from "../src/lib/auth-schema";
 
-// I realise this is not bulletproof secure. The actual security lies in the
-// fact the keys have low spend limits and will be terminated in a few days!
-// Only the argon2id hash of the shared access code is kept in the source.
+// The hash is in the source on purpose. Anyone with the repo could crack this
+// short code offline; that's accepted for a prototype whose API keys have low
+// spend limits and are revoked within days.
 const ACCESS_CODE_HASH =
   "$argon2id$v=19$m=65536,t=2,p=1$Ksa0ZH5de+i5K1qVgX/lDcg9uk7aIrufG9xgn8x4gYA$K3OOwAOVgNqlDI14GdO9L5nq2kMpjc4o+YiPFe8P8X0";
 

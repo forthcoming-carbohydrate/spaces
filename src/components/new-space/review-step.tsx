@@ -36,10 +36,18 @@ export function ReviewStep({
   const toggleDevice = (ref: string) =>
     onChange({
       ...value,
-      deviceRefs: value.deviceRefs.includes(ref)
-        ? value.deviceRefs.filter((r) => r !== ref)
-        : [...value.deviceRefs, ref],
+      deviceRefs: toggled(value.deviceRefs, ref),
+      operableDeviceRefs: value.operableDeviceRefs.filter((r) => r !== ref),
     });
+  const toggleOperable = (ref: string) =>
+    onChange({
+      ...value,
+      operableDeviceRefs: toggled(value.operableDeviceRefs, ref),
+    });
+  const operableCandidates = devices.filter(
+    (device) =>
+      device.actions.length > 0 && value.deviceRefs.includes(device.ref),
+  );
 
   return (
     <form
@@ -113,6 +121,38 @@ export function ReviewStep({
             </div>
           </fieldset>
         )}
+
+        {operableCandidates.length > 0 && (
+          <fieldset className="space-y-2">
+            <legend className="mb-1 text-sm font-medium">
+              What Klaus can operate
+            </legend>
+            <p className="text-xs text-muted-foreground">
+              Klaus runs these devices&apos; actions on its own when your
+              instructions call for it. It only watches the others.
+            </p>
+            <ul className="space-y-1.5">
+              {operableCandidates.map((device) => (
+                <li key={device.ref}>
+                  <label className="flex items-start gap-2.5 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={value.operableDeviceRefs.includes(device.ref)}
+                      onChange={() => toggleOperable(device.ref)}
+                      className="mt-0.5 size-4 shrink-0 accent-foreground"
+                    />
+                    <span>
+                      {device.name}
+                      <span className="block text-xs text-muted-foreground">
+                        {device.actions.map((a) => a.description).join(" · ")}
+                      </span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+        )}
       </div>
 
       {verdict && !verdict.allowed && (
@@ -123,7 +163,7 @@ export function ReviewStep({
               ...value,
               instructions: value.instructions.replace(
                 issue.instruction,
-                issue.suggestion,
+                () => issue.suggestion,
               ),
             })
           }
@@ -181,6 +221,9 @@ export function ReviewStep({
     </form>
   );
 }
+
+const toggled = (refs: Array<string>, ref: string) =>
+  refs.includes(ref) ? refs.filter((r) => r !== ref) : [...refs, ref];
 
 type Issue = PolicyVerdict["issues"][number];
 

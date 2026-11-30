@@ -41,10 +41,6 @@ export class Dirt {
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 
-  get remaining() {
-    return this.points.filter(Boolean).length;
-  }
-
   spill(
     center: THREE.Vector2,
     radius: number,
@@ -205,7 +201,6 @@ export class Vacuum implements SimDevice {
       { x: this.dockPose.position.x, y: 0.001, z: this.dockPose.position.y },
       dock.heading,
     );
-    this.body.lockRotations(true, true);
     this.body.setEnabledRotations(false, true, false, true);
     this.body.setLinearDamping(0.5);
   }

@@ -66,6 +66,7 @@ export function deviceRoutes(
         online: info !== null,
         info,
         tools: hardware.listTools(device),
+        actions: hardware.simpleActions(device),
       };
       return c.json(status, 200);
     })

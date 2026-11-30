@@ -112,7 +112,10 @@ export function createWatchers(
       }
     }
     const devices = await store.listDevices({ spaceId: space.id });
-    const actions = devices.flatMap((d) =>
+    const operable = devices.filter((d) =>
+      space.operableDeviceIds.includes(d.id),
+    );
+    const actions = operable.flatMap((d) =>
       actuators.simpleActions(d).map((a) => ({
         deviceId: d.id,
         deviceName: d.name,
@@ -152,6 +155,9 @@ export function createWatchers(
     const device = await store.getDevice(deviceId);
     if (!device || !space?.deviceIds.includes(deviceId)) {
       return `Couldn't ${action}: the device isn't in this space anymore.`;
+    }
+    if (!space.operableDeviceIds.includes(deviceId)) {
+      return `Didn't ${action}: Klaus isn't allowed to operate the ${device.name}.`;
     }
     const key = `${deviceId}/${action}`;
     const now = options.now();
@@ -194,10 +200,11 @@ export function createWatchers(
       for (const action of output.actions) {
         outcomes.push(await run(spaceId, watch, action));
       }
-      const tail = outcomes.map((o) => ` ${o}`).join("");
+      const tail = outcomes.map((o) => ` ${o}`).join("").slice(0, MAX_SUMMARY);
+      const room = MAX_SUMMARY - tail.length;
       await store.addFinding(spaceId, {
         deviceId,
-        summary: output.summary.slice(0, MAX_SUMMARY - tail.length) + tail,
+        summary: output.summary.slice(0, room) + tail,
         at: output.at,
       });
     }
@@ -231,9 +238,15 @@ export function createWatchers(
     if (watch.sampling) {
       return watch.sampling;
     }
-    watch.sampling = sampleOnce(spaceId, watch).finally(() => {
-      watch.sampling = undefined;
-    });
+    watch.sampling = sampleOnce(spaceId, watch)
+      .catch((error: unknown) => {
+        // The server has no logger; stderr is where a failed sample shows up.
+        // oxlint-disable-next-line no-console
+        console.error(`Watching space ${spaceId} failed:`, error);
+      })
+      .finally(() => {
+        watch.sampling = undefined;
+      });
     return watch.sampling;
   }
 

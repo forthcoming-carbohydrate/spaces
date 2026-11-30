@@ -112,6 +112,7 @@ beforeEach(() => {
           name: "Woodshop",
           instructions: "Flag anyone at the saw without eye protection.",
           deviceIds: ["shop-cam", "bench-cam", "air", "breaker"],
+          operableDeviceIds: ["breaker"],
           createdAt: T0,
           updatedAt: T0,
         },
@@ -234,6 +235,43 @@ describe("watching a space", () => {
     expect(actuatorCalls).toEqual(["breaker/cut_power"]);
     expect((await store.listFindings("shop"))[0]?.summary).toBe(
       "Danger: the table saw fell over. Ran cut_power on the Machine circuit breaker.",
+    );
+  });
+
+  test("offers and runs no actions on devices Klaus may only watch", async () => {
+    await store.updateSpace("shop", { operableDeviceIds: [] });
+    frames.set("shop-cam", newFrame(1));
+    model.outputs.push("Danger: the table saw fell over.");
+    await watchers.start("shop");
+    await watchers.sample("shop");
+
+    expect(model.streams[0]?.task.actions).toEqual([]);
+    expect(actuatorCalls).toEqual([]);
+    expect((await store.listFindings("shop"))[0]?.summary).toBe(
+      "Danger: the table saw fell over. Didn't cut_power: Klaus isn't allowed to operate the Machine circuit breaker.",
+    );
+  });
+
+  test("reopens the stream without actions when the owner turns operating off", async () => {
+    frames.set("shop-cam", newFrame(1));
+    await watchers.start("shop");
+    await watchers.sample("shop");
+    await store.updateSpace("shop", { operableDeviceIds: [] });
+    await watchers.sample("shop");
+
+    expect(model.streams.map((s) => s.task.actions.length)).toEqual([1, 0]);
+  });
+
+  test("keeps the action outcome when the summary is too long", async () => {
+    frames.set("shop-cam", newFrame(1));
+    model.outputs.push(`Danger: ${"x".repeat(3000)}`);
+    await watchers.start("shop");
+    await watchers.sample("shop");
+
+    const summary = (await store.listFindings("shop"))[0]?.summary ?? "";
+    expect(summary).toHaveLength(2000);
+    expect(summary).toEndWith(
+      " Ran cut_power on the Machine circuit breaker.",
     );
   });
 

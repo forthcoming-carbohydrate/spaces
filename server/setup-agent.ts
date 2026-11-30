@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import {
+  setupOptionSchema,
   setupProposalSchema,
   setupQuestionSchema,
 } from "../src/lib/setup-schema";
@@ -362,6 +363,14 @@ export class ScriptedSetupAgent implements SpaceSetupAgent {
       ...answer.matchAll(/"instruction": "([^"]+)"/g),
       ...answer.matchAll(/The user wrote: "([^"]+)"/g),
     ].map((m) => m[1]);
+    const chosen = /The user chose:\n(\[[\s\S]*?\n\])/.exec(answer)?.[1];
+    const operableDeviceRefs = chosen
+      ? z
+          .array(setupOptionSchema)
+          .parse(JSON.parse(chosen))
+          .filter((option) => option.mode === "act")
+          .flatMap((option) => option.deviceRefs ?? [])
+      : [];
     return {
       toolUseIds,
       step: {
@@ -370,6 +379,7 @@ export class ScriptedSetupAgent implements SpaceSetupAgent {
           name: session.place?.name ?? "New space",
           instructions: instructions.join("\n"),
           deviceRefs: session.place?.deviceRefs ?? [],
+          operableDeviceRefs,
           summary: "Review the space, then create it.",
         },
       },

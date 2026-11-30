@@ -8,6 +8,9 @@ export const spaceSchema = z.object({
   name: nameSchema,
   instructions,
   deviceIds: z.array(z.string()),
+  // Devices whose actions Klaus may run while watching. The rest it only
+  // watches and reports on.
+  operableDeviceIds: z.array(z.string()),
   guidelinesAcceptedAt: z.number().optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
@@ -19,14 +22,17 @@ export const newSpaceSchema = z.object({
   instructions: instructions.default(""),
 });
 export type NewSpaceInput = z.input<typeof newSpaceSchema>;
-// Only the setup wizard adds devices, after checking the guidelines and which
-// devices are free; the public create route can't.
 export type NewSpace = z.output<typeof newSpaceSchema> & {
   deviceIds?: Array<string>;
+  operableDeviceIds?: Array<string>;
   guidelinesAcceptedAt?: number;
 };
 export const spaceUpdateSchema = z
-  .object({ name: nameSchema, instructions })
+  .object({
+    name: nameSchema,
+    instructions,
+    operableDeviceIds: z.array(z.string()).max(100),
+  })
   .partial();
 export type SpaceUpdate = z.infer<typeof spaceUpdateSchema>;
 

@@ -1,6 +1,4 @@
-import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import { z } from "zod";
 import type { LiveDevice } from "../src/lib/device-protocol";
 import {
   setupAnswerSchema,
@@ -14,6 +12,7 @@ import type { PolicyReviewer } from "./policy";
 import { describeAnswer } from "./setup-agent";
 import type { SpaceSetupAgent } from "./setup-agent";
 import type { DeviceStore, SpaceStore } from "./store";
+import { validate } from "./validate";
 
 type Setup = SetupState & {
   sessionId: string;
@@ -27,15 +26,6 @@ type ConnectedLookup = (
 
 function claimedDevices(spaces: Array<Space>) {
   return new Set(spaces.flatMap((space) => space.deviceIds));
-}
-
-function validate<T extends z.ZodType>(schema: T) {
-  return zValidator("json", schema, (result, c) => {
-    if (!result.success) {
-      return c.json({ error: z.prettifyError(result.error) }, 400);
-    }
-    return undefined;
-  });
 }
 
 const view = ({ id, devices, step }: Setup): SetupState => ({
@@ -114,7 +104,7 @@ export function setupRoutes(
         return c.json(failure(error), 502);
       }
     })
-    .post("/setup/:setupId/answer", validate(setupAnswerSchema), async (c) => {
+    .post("/setup/:setupId/answer", validate("json", setupAnswerSchema), async (c) => {
       const setup = setups.get(c.req.param("setupId"));
       if (!setup || !agent) {
         return c.json({ error: "Setup not found" }, 404);
@@ -137,12 +127,13 @@ export function setupRoutes(
         setup.busy = false;
       }
     })
-    .post("/setup/:setupId/create", validate(setupCreateSchema), async (c) => {
+    .post("/setup/:setupId/create", validate("json", setupCreateSchema), async (c) => {
       const setup = setups.get(c.req.param("setupId"));
       if (!setup) {
         return c.json({ error: "Setup not found" }, 404);
       }
-      const { name, instructions, deviceRefs } = c.req.valid("json");
+      const { name, instructions, deviceRefs, operableDeviceRefs } =
+        c.req.valid("json");
       const byRef = new Map(setup.devices.map((d) => [d.ref, d]));
       const unknown = deviceRefs.filter((ref) => !byRef.has(ref));
       if (unknown.length > 0) {
@@ -160,6 +151,10 @@ export function setupRoutes(
         );
       }
       const chosen = deviceRefs.flatMap((ref) => byRef.get(ref) ?? []);
+      const operable = chosen.filter(
+        (device) =>
+          device.actions.length > 0 && operableDeviceRefs.includes(device.ref),
+      );
       let verdict;
       try {
         verdict = await reviewer.review({
@@ -178,6 +173,7 @@ export function setupRoutes(
         instructions,
         guidelinesAcceptedAt: Date.now(),
         deviceIds: chosen.map((device) => device.ref),
+        operableDeviceIds: operable.map((device) => device.ref),
       });
       setups.delete(setup.id);
       return c.json({ created: true as const, space }, 201);

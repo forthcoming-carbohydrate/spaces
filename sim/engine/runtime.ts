@@ -250,7 +250,6 @@ export class Runtime {
     const h = clientHeight * scale;
     this.size = { width: w, height: h };
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
     // Centre the room in the space left of the devices panel.
     const panel = this.mode === "full" ? PANEL_WIDTH * scale : 0;
     this.camera.setViewOffset(w + panel, h, panel, 0, w, h);

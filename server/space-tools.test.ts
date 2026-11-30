@@ -47,6 +47,7 @@ beforeEach(async () => {
           name: "Woodshop",
           instructions: "Flag spills.",
           deviceIds: ["cam"],
+          operableDeviceIds: [],
           createdAt: T0,
           updatedAt: T0,
         },

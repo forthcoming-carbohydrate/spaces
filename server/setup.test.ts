@@ -119,7 +119,11 @@ describe("setup", () => {
     const { body } = await walkToProposal();
     expect(body.step).toMatchObject({
       type: "proposal",
-      proposal: { name: "Greenhouse", deviceRefs: ["soil", "valve"] },
+      proposal: {
+        name: "Greenhouse",
+        deviceRefs: ["soil", "valve"],
+        operableDeviceRefs: ["valve"],
+      },
     });
   });
 
@@ -137,7 +141,24 @@ describe("setup", () => {
     expect(res.status).toBe(201);
     expect(res.body.space.guidelinesAcceptedAt).toBeNumber();
     expect(res.body.space.deviceIds).toEqual(["soil", "valve"]);
+    expect(res.body.space.operableDeviceIds).toEqual([]);
     expect((await post("/setup/" + body.id + "/create", {})).status).toBe(400);
+  });
+
+  test("lets Klaus operate only chosen devices that have actions", async () => {
+    const { body } = await walkToProposal();
+    const res = await post<{ created: true; space: Space }>(
+      `/setup/${body.id}/create`,
+      {
+        name: "Greenhouse",
+        instructions: "Water when dry.",
+        deviceRefs: ["soil", "valve"],
+        operableDeviceRefs: ["soil", "valve", "freezer"],
+        acceptGuidelines: true,
+      },
+    );
+    expect(res.status).toBe(201);
+    expect(res.body.space.operableDeviceIds).toEqual(["valve"]);
   });
 
   test("requires agreeing to the guidelines", async () => {

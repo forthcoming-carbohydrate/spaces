@@ -13,7 +13,7 @@ $ARGUMENTS
    describing the change. Symlink `.env` into it (`ln -s /Users/goconnor/claude-spaces/.env .env`), run
    `bun install`, and do all further work inside that worktree.
 2. **Implement** the change. Follow CLAUDE.md.
-3. **Checks.** Run `bun run lint`, `bun test` and `bunx tsc --noEmit`. Fix anything that fails.
+3. **Checks.** Run `bun run lint`, `bun test` and `bunx --bun tsc --noEmit`. Fix anything that fails.
 4. **Dev server.** Start a new dev server for this worktree in the background on free ports, so it
    doesn't collide with servers for other worktrees: pick an unused `PORT` (API, from 3001 up) and
    `VITE_PORT` (from 5174 up), checking with `lsof -i :<port>`, then run

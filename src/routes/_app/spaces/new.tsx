@@ -53,11 +53,13 @@ function NewSpacePage() {
       const seen = instructionModes(state.step.question);
       setModes((m) => new Map([...m, ...seen]));
     } else {
-      const { name, instructions, deviceRefs } = state.step.proposal;
+      const { name, instructions, deviceRefs, operableDeviceRefs } =
+        state.step.proposal;
       setReview({
         name,
         instructions,
         deviceRefs,
+        operableDeviceRefs,
         acceptGuidelines: false,
       });
     }

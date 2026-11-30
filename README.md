@@ -193,9 +193,9 @@ v1 supports a narrow set of hardware and a wide range of jobs.
    owner's standing instructions.
 4. **Tools beyond the room.** Standard MCP connectors, so things Klaus
    observes turn into digital work.
-5. **Guardrails by default.** Klaus acts on a device only when the owner's
-   standing instructions call for it, and only through the actions the device
-   offers. Anything else that moves things or spends money needs the owner's
+5. **Guardrails by default.** Klaus acts on a device only when the owner has
+   let it operate that device and the owner's standing instructions call for
+   it, and only through the actions the device offers. Anything else that moves things or spends money needs the owner's
    approval, and every action is recorded with the finding that triggered it.
 
 **Not in v1:** our own hardware, replacing certified safety systems (smoke
