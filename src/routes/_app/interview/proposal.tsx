@@ -59,8 +59,7 @@ function ProposalPage() {
           device that saw it and the time it happened.
         </li>
         <li>
-          <strong>Actions:</strong> what Klaus can do in the place by calling
-          its devices, such as sending the robot vacuum to the kitchen.
+          <strong>Actions:</strong> what Klaus can tell the devices to do.
         </li>
       </ul>
       <p>A Space gives Klaus three things it doesn’t have in a chat:</p>

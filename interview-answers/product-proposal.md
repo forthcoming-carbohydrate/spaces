@@ -21,7 +21,7 @@ A Klaus Space is a physical place, such as a workshop, a home or a studio, conne
 - **Devices:** the cameras, sensors and connected machines in the place. Each device describes its readings and the actions it supports.
 - **Instructions:** the owner's standing guidance in plain language: how the place runs, its rules, and what to watch for.
 - **Findings:** what Klaus has noticed, each tied to the device that saw it and the time it happened.
-- **Actions:** what Klaus can do in the place by calling its devices, such as sending the robot vacuum to the kitchen.
+- **Actions:** what Klaus can tell the devices to do.
 
 A Space gives Klaus three things it doesn't have in a chat:
 
