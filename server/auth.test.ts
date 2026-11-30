@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Hono } from "hono";
-import { authRoutes, requireSession, SESSION_COOKIE } from "./auth";
+import { authRoutes, HEALTH_PATH, requireSession, SESSION_COOKIE } from "./auth";
 
 const ACCESS_CODE = "abc-123";
 const MIN_CHECK_MS = 100;
@@ -16,7 +16,8 @@ const app = new Hono()
       minCheckMs: MIN_CHECK_MS,
     }),
   )
-  .get("/api/secret", (c) => c.text("secret"));
+  .get("/api/secret", (c) => c.text("secret"))
+  .get(HEALTH_PATH, (c) => c.json({ ok: true }));
 
 const login = (accessCode: string) =>
   app.request("/api/auth/login", {
@@ -34,6 +35,10 @@ describe("access code auth", () => {
   test("rejects requests without a session", async () => {
     expect((await app.request("/api/secret")).status).toBe(401);
     expect((await app.request("/api/auth/session")).status).toBe(401);
+  });
+
+  test("answers the health check without a session", async () => {
+    expect((await app.request(HEALTH_PATH)).status).toBe(200);
   });
 
   test("rejects a wrong access code without setting a cookie", async () => {
